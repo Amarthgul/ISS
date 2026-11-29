@@ -109,8 +109,8 @@ class Surface:
         self._radiusDirection = None
 
         """Inverse transform matrix to offset the incident when the surface is off axis"""
-        self._inverseTransform = bd.identity(4)
-        # If the surface is on axis, then use the identity matrix
+        self._inverseTransform = None
+        self._forwardTransform = None
         # Assumes X-Y-Z rotation order, gimbal lock is possible at extreme cases
 
         """Type of the curvature. By default it is standard spherical surface"""
@@ -179,19 +179,15 @@ class Surface:
         # This semi diameter thickness might be inaccurate, due to potnetial transformation of the surface.
         self.sdThickness = self.cumulativeThickness + self.radius + bd.sqrt(self.radius**TWO - self.clearSemiDiameter**TWO) * bd.sign(-self.radius)
         
-        self.LocalTransform(bd.array([ZERO, ZERO, ZERO]), bd.array([ZERO, ZERO, ZERO]))
 
 
-    def LocalTransform(self, translation, rotation):
+    def LocalTransform(self, translation=bd.array([0, 0, 0]), rotation=bd.array([0, 0, 0])):
         """
         Set up a local transform of the surface. This transform affects mostly the imaging result and is generally skipped during initial prescription data calculation. In a way, it is more like random manufacturing error.
 
-        :param translation: Translation vector (x, y, z) in millimeter.
-        :param rotation: Rotation vector (x, y, z) in degrees.
+        :param translation: Translation array (x, y, z) in millimeter.
+        :param rotation: Rotation array (x, y, z) in degrees.
         """
-
-        translation = bd.asarray(translation).reshape(3)
-        rotation = bd.asarray(rotation).reshape(3)
 
         # Degrees -> radians
         rx, ry, rz = rotation * (bd.pi / 180.0)
@@ -201,23 +197,17 @@ class Surface:
         cz, sz = bd.cos(rz), bd.sin(rz)
 
         # Standard axis rotation matrices
-        Rx = bd.array([
-            [1.0, 0.0, 0.0],
-            [0.0, cx, -sx],
-            [0.0, sx, cx]
-        ])
+        Rx = bd.identity(3)
+        Rx[1, 1], Rx[1, 2] = cx, -sx
+        Rx[2, 1], Rx[2, 2] = sx, cx
 
-        Ry = bd.array([
-            [cy, 0.0, sy],
-            [0.0, 1.0, 0.0],
-            [-sy, 0.0, cy]
-        ])
+        Ry = bd.identity(3)
+        Ry[0, 0], Ry[0, 2] = cy, sy
+        Ry[2, 0], Ry[2, 2] = -sy, cy
 
-        Rz = bd.array([
-            [cz, -sz, 0.0],
-            [sz, cz, 0.0],
-            [0.0, 0.0, 1.0]
-        ])
+        Rz = bd.identity(3)
+        Rz[0, 0], Rz[0, 1] = cz, -sz
+        Rz[1, 0], Rz[1, 1] = sz, cz
 
         # Forward local-to-world rotation:
         # first X, then Y, then Z
@@ -237,6 +227,9 @@ class Surface:
         M[:3, 3] = t_inv
 
         self._inverseTransform = M
+        self._forwardTransform = bd.identity(4)
+        self._forwardTransform[:3, :3] = R
+        self._forwardTransform[:3, 3] = translation
 
 
     def AddDust(self, dustCount=2, pupilDist=0.2, maxSize=.01, maxOpacity=1, primaryEffect=1):
@@ -530,11 +523,22 @@ class Surface:
         :return: a raybatch of primary imaging rays (typically refracted), a bool array indicating TIR, a bool array indicating vignetted, and a raybatch that contains all the stray rays
         """
 
+        if self._inverseTransform is None or incidentRaybatch.value is None:
+            return self._TraceLocal(incidentRaybatch, previousRI, inverted, reflection, useClearBoundary)
+
+        localRB = RayBatch(incidentRaybatch.value.copy()).Transform(self._inverseTransform)
+        mainRB, tir, vignetted, strayRB = self._TraceLocal(localRB, previousRI, inverted, reflection, useClearBoundary)
+        if mainRB.value is not None:
+            mainRB.Transform(self._forwardTransform)
+        if strayRB is not None and strayRB.value is not None:
+            strayRB.Transform(self._forwardTransform)
+        return mainRB, tir, vignetted, strayRB
+
+    def _TraceLocal(self, incidentRaybatch, previousRI, inverted=False, reflection=False, useClearBoundary=False):
         if (self.material.name == MIRROR):
             return self.TraceMirror(incidentRaybatch, previousRI, inverted, reflection)
 
 
-        # incidentRaybatch = incidentRaybatch.Transform(self._inverseTransform)
 
         # First find the intersections 
         intersections, _temp, boolVig = self.Intersection(incidentRaybatch)

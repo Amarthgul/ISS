@@ -105,6 +105,63 @@ def FocusFalloffLenSelect(lensPath, renderTime = 20*60, focusDistance=5000, file
         recorder = time.time()
 
 
+def ShiftTarget():
+    from ImagingSystem import ImagingSystem
+    from Imagers.PDA import PDA
+    from Imagers.Standard import StdImager
+    from ObjectSpace.Image2DFlat import Image2DFlat
+
+    lensC1 = LensFromZmx(RectPath(r"resources/Zmx/Helios-44.zmx")).GetLens()
+    lensC1.AddSurfaceDefect(0.2)
+    lensC2 = LensFromZmx(RectPath(r"resources/Zmx/Helios-44.zmx")).GetLens()
+    lensC2.AddSurfaceDefect(0.2)
+    lensC2.surfaces[2].LocalTransform(bd.array([0.8, 0, 0]))
+    lensC2.surfaces[3].LocalTransform(bd.array([0.8, 0, 0]))
+    lensC2.surfaces[4].LocalTransform(bd.array([0.8, 0, 0]))
+
+    objectIm = Image2DFlat()
+    objectIm.distance = 13500
+    objectIm.LoadFrom8BitPNG(RectPath(r"resources/Target.png"))
+
+    D1 = PDA(horiPx=2560)
+    D2 = PDA(horiPx=2560)
+
+    IS1 = ImagingSystem(lensC1, D1)
+    IS1.object = objectIm
+    IS2 = ImagingSystem(lensC2, D2)
+    IS2.object = objectIm
+
+    #IS1.Render(focusDistance=1350, renderTime=8 * 60, fileName="Target")
+    IS2.Render(focusDistance=1350, renderTime=12 * 60, fileName="TargetT")
+
+
+def SoftFocusSim():
+    from ObjectSpace.ImageStack import ExampleStackSpotGrid
+    from ImagingSystem import ImagingSystem
+    from Imagers.PDA import PDA
+    from Imagers.Standard import StdImager
+
+    lensC1 = LensFromZmx(RectPath(r"resources/Zmx/CanonFD85f2.8SoftFocus.zmx")).GetLens(configuration=1)
+    lensC1.AddSurfaceDefect(0.2)
+    lensC2 = LensFromZmx(RectPath(r"resources/Zmx/CanonFD85f2.8SoftFocus.zmx")).GetLens(configuration=2)
+    lensC2.AddSurfaceDefect(0.2)
+
+    print(lensC2.GetInfo())
+    print(lensC2.BestFocusBFD(1390))
+
+    D1 = PDA(horiPx=2560)
+    D2 = PDA(horiPx=2560)
+
+    IS1 = ImagingSystem(lensC1, D1)
+    IS1.object = ExampleStackSpotGrid(horizontalAoV=lensC1.GetAoV()[0]*2)
+
+    IS2 = ImagingSystem(lensC2, D2)
+    IS2.object = ExampleStackSpotGrid(horizontalAoV=lensC2.GetAoV()[0]*2)
+
+    # IS1.Render(focusDistance=1890, renderTime=32 * 60, fileName="Canon85")
+    IS2.Render(focusDistance=1300, renderTime=36 * 60, fileName="Canon85SFT")
+
+
 def LensPolarization():
     from ImagingSystem import ImagingSystem
     from Imagers.PDA import PDA
@@ -315,8 +372,6 @@ def DualSystemTest():
     DS.RenderParaxial(fileName="DualSystemTest")
 
 
-
-
 def FlareTest():
     from ImagingSystem import ImagingSystem
     from Imagers.PDA import PDA
@@ -355,17 +410,12 @@ def main():
     # 11h = 39600s, 7 images, 5657 per image
 
     i = 7
-    # StackTestDigital(renderTime, distance[18], "NewRacking", realTimeUpdate=False, infoArg=1)
-    # StackTestDigital(renderTime, distance[19], "NewRacking", realTimeUpdate=False, infoArg=1)
-    # StackTestDigital(renderTime, distance[20], "NewRacking", realTimeUpdate=False, infoArg=1)
-    # ISAnamorphicTest()
-    # ISSphericalTest()
-    # HeliosComparison()
+
     # FlareTest()
     # eliosComparison()
     # ZonalAssembly()
     # ZonalRender()
-    DualSystemTest()
+    ShiftTarget()
     # PDAT()
 
 
@@ -375,31 +425,6 @@ def main():
 
     return
 
-    # FocusFalloffLenSelect(r"resources/Zmx/SpeedMaster50f0.95.zmx", 30 * 60, 1500, "SpeedMaster50FallOff" , realTimeUpdate=False)
-
-    # "SpeedPanchro50f2.zmx",
-    # "SPii50mmf2.zmx",
-    # "CanonNFD50f1.4.zmx",
-    # "LeicaSummicron50f2.zmx"
-    # "CanonEF50f1.2L.zmx",
-
-    # for p in ["Industar-50.zmx",
-    #           "Helios-44.zmx",
-    #           "Biotar50f1.4.zmx"]:
-    #     StackTestDigitalLenSelect(r"resources/Zmx/"+p, renderTime, distance[i], "LensTest"+p, realTimeUpdate=True)
-        # FocusFalloffLenSelect(r"resources/Zmx/"+p, renderTime, 1250, "FalloffTest"+p, realTimeUpdate=True)
-        # ImgRefLenSelect(r"resources/Zmx/"+p, 120, distance[i], "RefComp"+p, realTimeUpdate=False)
-
-    for a in [None, 1.22, 1.4, 1.8]: #1.22, 1.4, 1.8, 2, 2.8 , 4, 5.6
-        StackTestDigital(renderTime, distance[0], "MatteBox"+str(a), aperture=a, realTimeUpdate=False)
-        i +=1
-
-
-    # StackTest(renderTime, distance[i], "Focus" + str(distance[i]), realTimeUpdate=False)
-
-    # BladeTest()
-    # StereoImageTest()
-    # StackTest()
 
 
 if __name__ == "__main__":

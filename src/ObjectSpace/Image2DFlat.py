@@ -25,6 +25,7 @@ class Image2DFlat(Image2D):
         """Height/width of each pixel, assuming square pixels"""
         self.pixelPitch = None
 
+
     def SetupTransitionTest(self, rotateDegree=45, scale=2):
         """
         This method adjusts the anchor points thus tilting the image. The tilted image can then be used to test transition.
@@ -158,6 +159,7 @@ class Image2DFlat(Image2D):
     def _EXRLoaded(self):
         self._GeneratePointSources()
 
+
     def _GeneratePointSources(self):
         """
         Using the RGB and position data, generate a point source object that cooresponds to all the pixel/samples from the image input.
@@ -228,6 +230,7 @@ class Image2DFlat(Image2D):
         # gridPositions = bd.concatenate([gridPositions, gridColors], axis=1)
         #
         # self.pointSource = PointsSource(gridPositions)
+
 
     def _CreateAnchors(self, zDist=None):
 

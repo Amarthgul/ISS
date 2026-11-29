@@ -93,81 +93,6 @@ def ISO12233Test(lens, imageDistance = 200000, computeTime = 4096, realTimeUpdat
     return elpased 
 
 
-def SpotTesting(lens, objectDistance = 13500, focusDistance = 1500, computeTime = 5120, realTimeUpdate = False, lensName=None):
-    global FrameCount
-
-
-    print("Start spot testing")
-    source = PointsSource()
-    source.isCartesian = False
-    ratio = 0.92
-    xAngle = ratio * lens.GetAoV()[0] # 19*ratio
-    yAngle = ratio * lens.GetAoV()[1] #12*ratio
-    sample = 9
-    source.GenerateGridSpots(xAngle, yAngle, dist=objectDistance, sampleField=sample)
-
-    # AddRearGroup AddFrontGroup
-    # lens.AddFrontGroup([
-    #     Surface(100, 5, 15, "FK5"),
-    #     Surface(INFINITY, 1, 15)
-    # ])
-    # lens.UpdateLens()
-    # print(lens.GetInfo())
-
-    # imager = StdImager(73 , horiPx=6000)
-    imager = StdImager(lens.BestFocusBFD(focusDistance), horiPx=6000)
-    imager.SetLensLength(lens.totalAxialLength)
-    image = imager.AcquireEmpty()
-
-    start = time.time()
-
-
-
-    iterationCount = 0
-    if(realTimeUpdate):
-        plt.ion()  # Turn on interactive mode
-        fig, ax = plt.subplots()
-        im = ax.imshow(ImageConversion(image))
-        
-
-    while(True):
-        mainRB = source.EmitSamplesToward(lens.entrancePupil.GetSamplePoints(2048), sample*sample, addSecondary=9)
-
-        mainRB, mainRP, _ = lens.Propagate(mainRB)
-
-        print("Size of exiting RB: ", mainRB.value.shape)
-
-        # DrawRaybatch(mainRB)
-        # plt.draw()
-        # plt.pause(5)
-
-        image = imager.IntegralRays(mainRB, baseImg=image)
-        
-        #print(source.sampleRecord)
-        elpased = time.time() - start
-
-        print("- Focusing ", focusDistance, " for obj at ", objectDistance,  
-            "  \t\tAt ", str(iterationCount), "th iteration after ", str(elpased) )
-        ProgressBar(elpased / computeTime, 100)
-
-        if(realTimeUpdate):
-            print("Max ", bd.max(image))
-            im.set_data(ImageConversion(image, maxModifier=0.5)) #0.002
-            plt.draw()
-            plt.pause(0.01)
-
-        if(elpased > computeTime):
-            fn = ((r"JupiterSpot" if lensName is None else lensName)+
-                  str(objectDistance)+"_"+str(focusDistance))
-            SaveAsEXR(image, r"resources/Results", fn)
-            break
-
-        iterationCount += 1
-
-
-    FrameCount +=1
-
-
 def RayPathTesting(lens, AoV, imageDistance = 200000, imageMinSample = 320, realTimeUpdate = False):
 
     lens.DrawLens()
@@ -303,9 +228,9 @@ def Para502():
 
 def EFL():
     # lens = ZeissHologon15mmf8()
-    from Util.Analysis.SurfaceData import displayConfigAberrations, displayConfigSeidelC
+    from Util.Analysis.SurfaceData import displayConfigAberrations, displayConfigAberrations4thOrder, displayConfigAberrations6thOrder, displayConfigAberrations8thOrder
 
-    lens = LensFromZmx(RectPath(r"resources/Zmx/ZeissUltron50f1.8E3.zmx")).GetLens()
+    lens = LensFromZmx(RectPath(r"resources/Zmx/SummicronM50f2.zmx")).GetLens()
 
     print(lens.GetInfo())
 
@@ -319,9 +244,9 @@ def EFL():
     # print(result.wavefront.ForOrder(5).AsDict())
 
     lens.PlotSurfaceData(
-        # DisplayConfig=displayConfigAberrations,
+        DisplayConfig=displayConfigAberrations4thOrder,
         SeidelReferenceField=23.0,
-        PlotTrackLength=79,
+        PlotTrackLength=74,
         DataTrackHeight=0.9
     )
 

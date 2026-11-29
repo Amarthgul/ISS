@@ -72,7 +72,7 @@ class Lens:
 
         self._lastSurfaceIndex = 0
 
-        self._temp = None # Variable for developing and not to be taken serieously 
+        self._temp = None # Variable for developing and not to be taken seriously
 
 
 

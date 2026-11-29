@@ -121,7 +121,7 @@ class Stop(Surface):
         return RB, _TIR, _vig
 
 
-    def Trace(self, incidentRaybatch, previousRI, inverted=False, reflection=False, useClearBoundary=False):
+    def _TraceLocal(self, incidentRaybatch, previousRI, inverted=False, reflection=False, useClearBoundary=False):
 
         if self.material.name == MIRROR:
             return self.TraceMirror(incidentRaybatch, previousRI, inverted, reflection)

@@ -43,6 +43,7 @@ class DualSystem:
 
         self._arrowSize = 1  # Arrowhead scale relative to the standard quiver head.
         self._arrowLine = 0.002  # Shaft width as a fraction of axes width; None uses autosizing.
+        self.unmatchedOpacity = [0.4, 0.4]  # First and second spot, respectively (0–1).
         self._plotDPI = 300
 
 
@@ -115,17 +116,20 @@ class DualSystem:
             paths.append(stem.parent / (base + ".exr"))
 
         plot = stem.parent / (stem.name + "_Shift.png")
-        start, end = xyA[a], xyB[b]
+        start = xyA[a]
         offset = None
         if len(ids):
             direction = np.tan(np.deg2rad(self.fieldAngles))
             norm = np.linalg.norm(direction)
             if norm:
                 direction /= norm
-            offset = (end - start).mean(axis=0) @ direction
+            offset = (xyB[b] - start).mean(axis=0) @ direction
             if self.matchCentroids:
-                end -= offset * direction
-        self._Plot(plot, names, start, end, ids, NumpyConversion(channels), counts, offset)
+                xyB = xyB - offset * direction
+        onlyA = ~np.isin(idsA, ids, assume_unique=True)
+        onlyB = ~np.isin(idsB, ids, assume_unique=True)
+        self._Plot(plot, names, start, xyB[b], ids, NumpyConversion(channels), counts, offset,
+                   unmatched=((xyA[onlyA], idsA[onlyA]), (xyB[onlyB], idsB[onlyB])))
         return paths[0], paths[1], plot
 
 
@@ -156,9 +160,15 @@ class DualSystem:
         return image, ids, xy
 
 
-    def _Plot(self, path, names, start, end, ids, channels, counts, offset):
+    def _Plot(self, path, names, start, end, ids, channels, counts, offset, *, unmatched):
         fig, ax = plt.subplots(figsize=(8, 6), constrained_layout=True)
-        colors = ("tab:red", "tab:green", "tab:blue")
+        colors = np.array(["tab:red", "tab:green", "tab:blue"])
+        for side, (points, rayIDs) in enumerate(unmatched):
+            if len(points):
+                color = ("0.4" if names[side] == "Paraxial" else
+                         colors[channels[rayIDs % len(self.wavelengths)]])
+                ax.scatter(*points.T, s=32, marker=("o", "x")[side], color=color,
+                           alpha=self.unmatchedOpacity[side], label=f"{names[side]} only")
         for i, wavelength in enumerate(self.wavelengths):
             mask = ids % len(self.wavelengths) == i
             origin, target = start[mask], end[mask]

@@ -23,7 +23,7 @@ class ManualAperture(Surface):
         self._plotColor = 'r'
 
 
-    def Trace(self, incidentRaybatch, previousRI, inverted=False, reflection=False, useClearBoundary=False):
+    def _TraceLocal(self, incidentRaybatch, previousRI, inverted=False, reflection=False, useClearBoundary=False):
         """
         This surface only performs geometric clipping.
         Rays are intersected with the underlying plane / sphere exactly like a normal

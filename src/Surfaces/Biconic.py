@@ -135,12 +135,12 @@ class BiconicSurface(Surface):
         return self.cumulativeThickness + sagMin, self.cumulativeThickness + sagMax
 
 
-    def Trace(self, incidentRaybatch, previousRI, inverted=False, reflection=False, useClearBoundary=False):
+    def _TraceLocal(self, incidentRaybatch, previousRI, inverted=False, reflection=False, useClearBoundary=False):
 
         if self.fieldStop != FieldStopType.Rectangular:
-            return super().Trace(incidentRaybatch, previousRI, inverted, reflection, useClearBoundary)
+            return super()._TraceLocal(incidentRaybatch, previousRI, inverted, reflection, useClearBoundary)
 
-        mainRB, TIR, boolVig, strayRB = super().Trace(
+        mainRB, TIR, boolVig, strayRB = super()._TraceLocal(
             incidentRaybatch,
             previousRI,
             inverted,

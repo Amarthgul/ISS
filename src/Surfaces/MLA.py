@@ -90,7 +90,7 @@ class MLA(Surface):
         pass
 
 
-    def Trace(self, incidentRaybatch, previousRI, inverted=False, reflection=False, useClearBoundary=False):
+    def _TraceLocal(self, incidentRaybatch, previousRI, inverted=False, reflection=False, useClearBoundary=False):
         """
         Trace through the MLA and get the different types of rays and flags.
 

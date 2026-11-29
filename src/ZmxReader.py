@@ -41,7 +41,10 @@ class LensFromZmx:
         self.ConvertIntoLens()
 
 
-    def GetLens(self, exchangeAxis=False, autoUpdate=True):
+    def GetLens(self, exchangeAxis=False, autoUpdate=True, configuration=None):
+        """Select a 1-based Zemax configuration, or use the file's DISZ values when omitted."""
+        if configuration != self._configuration:
+            self.ConvertIntoLens(configuration)
 
         if isinstance(self.lens, AnamorphicLens) and exchangeAxis != self._axisExchanged:
             self._ExchangeAnamorphicAxis()
@@ -72,6 +75,7 @@ class LensFromZmx:
 
         blocks = re.split(r'(?=^SURF\s)', self.content, flags=re.MULTILINE)
         surfaces = []
+        self._thicknessByConfiguration = {}
 
         for block in blocks:
             block = block.strip()
@@ -93,6 +97,11 @@ class LensFromZmx:
                     continue
 
                 key, *values = parts
+
+                if key == "THIC":
+                    surface, configuration, thickness = values[:3]
+                    self._thicknessByConfiguration.setdefault(int(configuration), {})[int(surface)] = float(thickness)
+                    continue
 
                 # Special handling for PARM rows: "PARM <idx> <value>"
                 if key == "PARM" and len(values) >= 2:
@@ -137,18 +146,22 @@ class LensFromZmx:
         return self._SurfDict
 
 
-    def ConvertIntoLens(self):
+    def ConvertIntoLens(self, configuration=None):
         """
         Convert the read data into a Lens class object.
         """
 
         parsedSurfaces = []
+        thicknesses = self._thicknessByConfiguration.get(configuration, {})
         powerAxis = [] # For recording anamorphic power directions
 
         # I cannot guarantee the correctness of these rules, you (whoever not me that's using this) might need to check with the Zemax version you're working with and see if your ZMX files use the same kind of notation.
         sCounter = -1
 
         for d in self._SurfDict:
+            surfaceNumber = int(d["SURF"][0])
+            if surfaceNumber in thicknesses:
+                d = {**d, "DISZ": [thicknesses[surfaceNumber]]}
             #print("\nNext:\n")
             #self._PrintDict(d)
             sCounter += 1
@@ -188,6 +201,8 @@ class LensFromZmx:
             lens.AddSurface(surface)
 
         self.lens = lens
+        self._configuration = configuration
+        self._axisExchanged = False
         return lens
 
     # ==================================================================

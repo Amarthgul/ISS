@@ -35,6 +35,9 @@ class ImagingSystem:
         """Number of iterations for each frame. This ensures exposure but may produce uneven time due to hardware performance fluctuation. """
         self.renderIteration = 32
 
+        self.OverrideBFD = None
+
+
         """Most system does not have 100% transmission. Direct image will be darker, so this is the transmission compensator."""
         self._transmissionLoss = 0.8
 
@@ -42,7 +45,7 @@ class ImagingSystem:
         # I have no idea why this is needed, the sample ratio should have normalized the output image brightness, but still, a 10-stop compensator is required.
 
 
-        self.sourcePerSample = 4096
+        self.sourcePerSample = 6000
 
 
         self.pupilPerSample = 512
