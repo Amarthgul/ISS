@@ -105,7 +105,7 @@ def FocusFalloffLenSelect(lensPath, renderTime = 20*60, focusDistance=5000, file
         recorder = time.time()
 
 
-def ShiftTarget():
+def ElementShiftTarget():
     from ImagingSystem import ImagingSystem
     from Imagers.PDA import PDA
     from Imagers.Standard import StdImager
@@ -360,16 +360,16 @@ def DualSystemTest():
     from Imagers.Standard import StdImager
 
     DG = LensFromZmx(RectPath(r"resources/Zmx/CanonNFD50f1.4.zmx")).GetLens()  # SonnarOptonContax50f1.5 CanonNFD50f1.4
-    DG.AddSurfaceDefect(0.2)
+    #DG.AddSurfaceDefect(0.2)
     imager = StdImager(horiPx=3000, w=24, h=48)
 
     DGIS = ImagingSystem(DG, imager)
 
 
     DS = DualSystem(systemOne=DGIS)
-    DS.pupilSampleCount = 512
-    DS.fieldAngles = [0, 22]
-    DS.RenderParaxial(fileName="DualSystemTest")
+    DS.pupilSampleCount = 720
+    DS.fieldAngles = [0, 0]
+    DS.RenderParaxial(fileName="DualSystem")
 
 
 def FlareTest():
@@ -415,7 +415,7 @@ def main():
     # eliosComparison()
     # ZonalAssembly()
     # ZonalRender()
-    ShiftTarget()
+    DualSystemTest()
     # PDAT()
 
 

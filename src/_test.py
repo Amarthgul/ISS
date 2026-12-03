@@ -176,16 +176,15 @@ def MaterialLookUpTest():
     # Example usage:
     excel_file = ReadSheet()
 
-    line = 'e'
+    line = 'd'
     stats = [
-        [1.652 ,   33.78],
-        [1.8   , 34.95],
-        [1.88  ,  40.75],
-        [1.77  ,  49.58],
-        [1.67  ,  32.03],
-        [1.73  ,  28.52],
-        [1.73  ,  54.66],
-        [1.81  ,  40.59]
+        [1.6385 ,   55.5],
+        [1.5487 ,   45.4],
+        [1.699  ,  30.1],
+        [1.6223 ,   53.1],
+        [1.6237 ,   47],
+        [1.621  ,  36],
+        [1.699  ,  30.1]
     ]
 
     result_df = FindClosestMaterialsBatch(excel_file, line, stats, top_k=12, writePath=RectPath("resources/")).to_string(index=False)
@@ -211,19 +210,6 @@ def CurvTest():
         [1.67003 ,  47.2]
     ],
         writeFile=True)
-
-
-def Para502():
-    from Surfaces.Lite import LiteSystem, LiteElement, LiteStop
-
-    system = LiteSystem()
-    system.elements = [LiteElement(f=100, t=40),
-                       LiteStop(f=-100, t=60, sd=10),
-                       LiteElement(f=100)]
-    system.referenceField = 12
-    system.Update()
-    system.getYNU()
-    print(system.GetSystemData())
 
 
 def EFL():

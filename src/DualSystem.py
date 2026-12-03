@@ -31,8 +31,8 @@ class DualSystem:
         self.systemOne = systemOne
         self.systemTwo = systemTwo
 
-        self.objectDistance = [1350, 1350]
-        self.focusDistance = [13500, 13500]
+        self.objectDistance = [13500, 13500]
+        self.focusDistance = [1350, 1350]
         self.fNumber = [None, None]
 
         self.fieldAngles = [0, 0]
