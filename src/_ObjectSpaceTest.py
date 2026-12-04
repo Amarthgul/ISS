@@ -302,12 +302,13 @@ def ISSphericalTest():
     # imager = StdImager(horiPx=2560)
 
     IS = ImagingSystem(lens, imager)
-    # IS.object = ExampleStack3D()
-    IS.object = ExampleStackSpotGrid(36, gridRatio=0.9)
+    IS.object = ExampleStack3D()
+    # IS.object = ExampleStackSpotGrid(36, gridRatio=0.9)
 
     RefreshRNG(3452345)
     # Render the scene into an image
-    IS.Render(focusDistance=1350, renderTime=2*60, fileName="Helios2min", realTimeUpdate=False, flareGlare=False)
+    # IS.Render(focusDistance=1350, renderTime=2*60, fileName="Helios2min", realTimeUpdate=False, flareGlare=False)
+    IS.T_Lightfield(maxRayCount=1000000, fileName="LightFieldHelios")
     # IS.RenderFlareOnly(focusDistance=1000, renderTime= 40 * 60, fileName="AnamorphicBlueShort", realTimeUpdate=False, flareGlare=True)
 
 
@@ -415,7 +416,7 @@ def main():
     # eliosComparison()
     # ZonalAssembly()
     # ZonalRender()
-    DualSystemTest()
+    ISSphericalTest()
     # PDAT()
 
 

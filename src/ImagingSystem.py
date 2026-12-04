@@ -7,6 +7,9 @@ import matplotlib.pyplot as plt
 from Util.Backend import backend as bd
 from Util.Backend import backend_name
 from Util.ImageIO import ImageConversion
+from Util.LightfieldIO import LightfieldIO
+from Util.Globals import RNG
+from Raytracing.RayBatch import RayBatch
 from Util.Misc import ProgressBar
 from ObjectSpace.ImageStack import ImageStack
 
@@ -575,10 +578,7 @@ class ImagingSystem:
     def T_Polarization(self, objectDistance=None, focusDistance=None, fNumber=None, renderTime=None, iteration=None, fileName=None, realTimeUpdate=False, flareGlare=False):
         """Render a uniform white field and save I plus _Q/_U/_AoLP/_DoLP.
 
-        Stokes powers accumulate before deriving polarization. Raw AoLP radians
-        and DoLP fractions pass through the imager's output filters before
-        saving. The primary normalized/filtered maps are retained on the imager.
-        Optional flare/glare maps use the additional FlareGlare filename suffix.
+        Stokes powers accumulate before deriving polarization. Raw AoLP radians and DoLP fractions pass through the imager's output filters before saving. The primary normalized/filtered maps are retained on the imager. Optional flare/glare maps use the additional FlareGlare filename suffix.
         """
         from ObjectSpace.Images import EmptyImageSource
 
@@ -651,6 +651,44 @@ class ImagingSystem:
                 self.imager.image = intensity
                 self.imager.Q, self.imager.U = q, u
                 self.imager.AoLP, self.imager.DoLP = aolp, dolp
+
+
+    def T_Lightfield(self, maxRayCount: int, fileName, fNumber=None):
+        """Export exactly maxRayCount transmitted rays to a .csv or .npz path.
+
+        Use the configured object, sourcePerSample and pupilPerSample. The
+        reference plane is the lens' last vertex, totalAxialLength. Focus is
+        chosen downstream by the viewer's detector plane, so no imager or
+        focus-distance setup is needed. Stored power weights are unchanged.
+
+        maxRayCount is a nonnegative integer. The scene must transmit rays
+        for a positive quota to be reached; empty passes are skipped. A final
+        oversized pass is sampled uniformly without replacement, avoiding
+        source/channel ordering bias. Return the saved file's Path.
+        """
+        if fNumber is not None:
+            self.lens.SetAperture(fNumber)
+
+        field = LightfieldIO(float(self.lens.totalAxialLength))
+        rayCount = 0
+        while rayCount < maxRayCount:
+            targets = self.lens.entrancePupil.GetSamplePoints(self.pupilPerSample)
+            mainRB = self.object.EmitTowards(targets, self.sourcePerSample)
+            mainRB, _mainRP, _reflectedRB = self.lens.Propagate(
+                mainRB, recordPath=False, reflection=False)
+            if mainRB.IsNoneType():
+                continue
+
+            remaining = maxRayCount - rayCount
+            if len(mainRB.value) > remaining:
+                indices = RNG.choice(len(mainRB.value), size=remaining, replace=False)
+                mainRB = RayBatch(mainRB.value[indices])
+            field.Append(mainRB)
+            rayCount += len(mainRB.value)
+            ProgressBar(rayCount / maxRayCount, 100)
+
+        return field.Save(fileName)
+
 
     # ==================================================================
     """ ====================== Private Methods ===================== """

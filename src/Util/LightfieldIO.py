@@ -25,12 +25,21 @@ class LightfieldIO:
     Coordinates retain their input units. Files must use this eight-column
     format; previous seven- or nine-column files must be regenerated.
 
-    Read(path, asRB=False) returns (rays, reference_z) as NumPy arrays for
-    direct scalar accumulation. Read(path) returns an (N, 12) RayBatch on
-    the configured backend, with Cxx=Cyy=irradiance/2 and Cxy=0. Surface
-    index is zero, RGB channel is restored, and there are no AOVs. Polarization and
-    original origins are lost: recovered origins lie on the reference plane.
-    Export after polarization-dependent optics for scalar refocusing.
+    Read(path) returns (rays, reference_z) as NumPy arrays. Polarization and
+    original origins are lost. Export after polarization-dependent optics.
+
+    Accumulate iterations on one fixed reference plane before saving::
+
+        field = LightfieldIO(referenceZ=10.0)
+        field.Append(firstBatch)
+        field.Append(secondBatch)
+        field.Save("scene.npz")
+        rays, reference_z = LightfieldIO.Read("scene.npz")
+
+    Append snapshots each batch into independent float32 CPU storage. Chunks
+    remain in memory until the object is discarded. Save retains them for
+    subsequent appends or saves. CSV writes chunks directly; NPZ joins them
+    once at save time, temporarily requiring another full array in memory.
 
     Inputs include the color channel at index 11 and use the configured
     NumPy/CuPy backend and finite values whose
@@ -40,16 +49,18 @@ class LightfieldIO:
 
     _COLUMNS = "x,y,dx,dy,dz,wavelength,irradiance,channel"
 
-    @staticmethod
-    def Write(raybatch: RayBatch, filePath: str | Path, referenceZ: float) -> Path:
-        """Project onto the float32 reference plane and save without mutation.
+    def __init__(self, referenceZ: float):
+        self._reference = np.asarray(referenceZ, dtype=np.float32)
+        self._chunks = []
+
+    def Append(self, raybatch: RayBatch):
+        """Snapshot rays projected onto the object's fixed reference plane.
 
         Projection is p + ((referenceZ - p.z) / d.z) * d, including negative
         distances. Directions are unchanged. Parallel rays already on the
         plane retain their x/y; parallel rays off the plane cannot be projected.
+        Returns self for chaining. The input batch is not modified or retained.
         """
-        path = Path(filePath)
-        reference = np.asarray(referenceZ, dtype=np.float32)
         if raybatch.value is None:
             values = np.empty((0, 12))
         elif Backend.backend_name == "cupy":
@@ -57,7 +68,7 @@ class LightfieldIO:
         else:
             values = raybatch.value[:, :12]
         values = np.asarray(values, dtype=np.float64)
-        offset = float(reference) - values[:, 2]
+        offset = float(self._reference) - values[:, 2]
         parallel = values[:, 5] == 0
         if np.any(parallel & (offset != 0)):
             raise ValueError("Rays parallel to the reference plane cannot be projected.")
@@ -69,18 +80,34 @@ class LightfieldIO:
         rays[:, 6] = values[:, 7] + values[:, 8]
         rays[:, 7] = values[:, 11]
 
+        if len(rays):
+            self._chunks.append(rays)
+        return self
+
+    def Save(self, filePath: str | Path) -> Path:
+        """Write all appended rays in order, overwriting the destination."""
+        path = Path(filePath)
         if path.suffix.lower() == ".npz":
+            rays = (np.concatenate(self._chunks, axis=0) if self._chunks
+                    else np.empty((0, 8), dtype=np.float32))
             with path.open("wb") as stream:
-                np.savez(stream, rays=rays, reference_z=reference)
+                np.savez(stream, rays=rays, reference_z=self._reference)
         else:
-            header = f"reference_z,{float(reference):.9g}\n{LightfieldIO._COLUMNS}"
-            np.savetxt(path, rays, delimiter=",", fmt="%.9g", header=header,
-                       encoding="utf-8")
+            with path.open("w", encoding="utf-8") as stream:
+                stream.write(f"# reference_z,{float(self._reference):.9g}\n"
+                             f"# {self._COLUMNS}\n")
+                for rays in self._chunks:
+                    np.savetxt(stream, rays, delimiter=",", fmt="%.9g")
         return path
 
     @staticmethod
-    def Read(filePath: str | Path, asRB: bool = True):
-        """Return a RayBatch, or (N-by-8 scalar rays, reference_z) if asRB=False."""
+    def Write(raybatch: RayBatch, filePath: str | Path, referenceZ: float) -> Path:
+        """Convenience method to append and save a single batch."""
+        return LightfieldIO(referenceZ).Append(raybatch).Save(filePath)
+
+    @staticmethod
+    def Read(filePath: str | Path):
+        """Return (N-by-8 scalar rays, reference_z) as NumPy arrays."""
         path = Path(filePath)
         if path.suffix.lower() == ".npz":
             with np.load(path, allow_pickle=False) as archive:
@@ -97,12 +124,4 @@ class LightfieldIO:
                 else:
                     rays = np.empty((0, 8), dtype=np.float32)
 
-        if not asRB:
-            return rays, reference
-        values = np.zeros((len(rays), 12), dtype=np.float32)
-        values[:, :2] = rays[:, :2]
-        values[:, 2] = reference
-        values[:, 3:7] = rays[:, 2:6]
-        values[:, 7:9] = rays[:, 6:7] * 0.5
-        values[:, 11] = rays[:, 7]
-        return RayBatch(Backend.backend.asarray(values))
+        return rays, reference
