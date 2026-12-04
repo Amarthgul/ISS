@@ -23,23 +23,23 @@ The novelty of the thesis is that, unlike most rendering applications, **_the co
 
 This repo can be viewed as an abridged and open-source version of [FRED](https://photonengr.com/) with additional specializations in media production compatibility. It is suggested to **not use this thing directly in production**. If you are a production studio, reference the documentations linked below, use your technical team and AI to rewrite it in a way that fits your software packages and pipeline.
 
-- [1 - General Background](Docs/Doc1.md)
+- [1 - General Background](docs/Doc1.md)
 
-- [2 - Algorithm Core](Docs/Doc2.md)
+- [2 - Algorithm Core](docs/Doc2.md)
 
-  - [2.1 - Optical Material](Docs/Doc2.1.md)
+  - [2.1 - Optical Material](docs/Doc2.1.md)
 
-  - [2.2 - Refraction, Reflection, and Polarization](Docs/Doc2.2.md)
+  - [2.2 - Refraction, Reflection, and Polarization](docs/Doc2.2.md)
 
-  - [2.3 - Surface](Docs/Doc2.3.md)
+  - [2.3 - Surface](docs/Doc2.3.md)
 
-  - [2.4 - Tracing Over the Lens](Docs/Doc2.4.md)
+  - [2.4 - Tracing Over the Lens](docs/Doc2.4.md)
 
-  - [2.5 - Object Space](Docs/Doc2.5.md)
+  - [2.5 - Object Space](docs/Doc2.5.md)
 
-  - [2.6 - Imager](Docs/Doc2.6.md)
+  - [2.6 - Imager](docs/Doc2.6.md)
 
-  - [2.7 - Imaging System](Docs/Doc2.7.md)
+  - [2.7 - Imaging System](docs/Doc2.7.md)
 
 An older version of the documentation is also held on [Notion](https://muddy-mouse-6bd.notion.site/2-Geometric-Optics-162ee08ae1108055a5e0d884d1a1cc02). While lagged behind, it supports the `\tag{}` grammar and is thus mildly more helpful for human readers to understand the algorithms. 
 

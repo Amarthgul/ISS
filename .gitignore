@@ -16,24 +16,21 @@ resources/Saves/
 tests/*
 /tests
 /tests/*
-/tests
+/outputs
 
 .DS_Store
 ._.DS_Store
 **/.DS_Store
 **/._.DS_Store
 
+*.ZDA
+
+src/YNU.csv
+AGENTS.md
+
 # Specific files
 MaterialLookUprResult.csv
 CurvatureOperands.csv
 tests/MitsubaDev.py
 
-*.ZDA
-
-
-/outputs
-
-
-src/YNU.csv
-AGENTS.md
 
