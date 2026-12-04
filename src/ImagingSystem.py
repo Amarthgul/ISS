@@ -654,7 +654,7 @@ class ImagingSystem:
 
 
     def T_Lightfield(self, maxRayCount: int, fileName, fNumber=None):
-        """Export exactly maxRayCount transmitted rays to a .csv or .npz path.
+        """Export exactly maxRayCount transmitted rays to an uncompressed .lfb binary file.
 
         Use the configured object, sourcePerSample and pupilPerSample. The
         reference plane is the lens' last vertex, totalAxialLength. Focus is

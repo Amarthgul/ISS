@@ -8,14 +8,10 @@
 :root { color-scheme: dark; font-family: Inter, "Segoe UI", sans-serif; background: #101113; color: #eeede8; }
 * { box-sizing: border-box; }
 body { margin: 0; min-height: 100vh; }
-main { width: min(1120px, 100%); margin: auto; padding: 38px 40px 24px; }
-header { display: flex; justify-content: space-between; align-items: end; gap: 20px; margin-bottom: 25px; }
-.eyebrow { font-size: 10px; text-transform: uppercase; letter-spacing: .22em; color: #aaa9a1; }
-h1 { margin: 10px 0 0; font-size: 34px; font-weight: 450; letter-spacing: -.045em; }
-h1 span { color: #777a7b; font-weight: 350; }
-.badge { color: #c4cfad; font-size: 11px; border: 1px solid #41463b; border-radius: 20px; padding: 8px 12px; white-space: nowrap; }
-.stage { position: relative; background: #060708; border: 1px solid #303235; border-radius: 7px; overflow: hidden; display: grid; place-items: center; min-height: 200px; }
-canvas { display: block; width: 100%; height: auto; aspect-ratio: 3 / 2; image-rendering: pixelated; }
+main { width: min(calc(var(--visualization-width) + 80px), 100%); margin: auto; padding: 38px 40px 24px; }
+h1 { margin: 0 0 24px; font-size: 24px; font-weight: 450; }
+.stage { position: relative; width: 100%; aspect-ratio: var(--visualization-ratio); background: #060708; border: 1px solid #303235; border-radius: 7px; overflow: hidden; }
+canvas { display: block; width: 100%; height: 100%; object-fit: contain; image-rendering: pixelated; }
 .overlay { position: absolute; inset: 0; display: grid; place-content: center; text-align: center; background: #101113; gap: 14px; padding: 24px; }
 .overlay[hidden] { display: none; }
 .overlay strong { font-weight: 400; font-size: 18px; }
@@ -29,29 +25,28 @@ progress::-webkit-progress-value { background: #bccc9d; }
 label { font-size: 13px; }
 output { font-family: "SFMono-Regular", Consolas, monospace; font-size: 14px; color: #d3ddbf; }
 input[type=range] { width: 100%; margin: 0; accent-color: #c4d2aa; cursor: ew-resize; height: 20px; }
-input:focus-visible { outline: 2px solid #c4d2aa; outline-offset: 5px; }
+input:focus-visible, select:focus-visible { outline: 2px solid #c4d2aa; outline-offset: 5px; }
 input:disabled { opacity: .35; cursor: wait; }
+.field-selection { margin-bottom: 24px; display: flex; align-items: center; gap: 16px; }
+select { padding: 8px 12px; background: #191b1d; color: inherit; border: 1px solid #41463b; border-radius: 5px; font: inherit; }
 .ends { display: flex; justify-content: space-between; font-size: 10px; color: #777c77; margin-top: 9px; }
 footer { margin-top: 34px; color: #777c77; font-size: 12px; line-height: 1.7; }
-@media (min-width: 1000px) { .stage { max-width: 900px; margin: auto; } canvas { max-height: 60vh; width: auto; max-width: 100%; } }
-@media (max-width: 600px) { main { padding: 24px 18px; } h1 { font-size: 28px; } .controls { grid-template-columns: 1fr; gap: 26px; } .badge { display: none; } .caption { font-size: 10px; } }
+@media (max-width: 600px) { main { padding: 24px 18px; } .controls { grid-template-columns: 1fr; gap: 26px; } .caption { font-size: 10px; } }
 </style>
 </head>
 <body>
 <main>
-  <header>
-    <div><div class="eyebrow">Recorded rays / interactive study</div><h1>Helios <span>Light field</span></h1></div>
-    <div class="badge">A scene, carried by light</div>
-  </header>
+  <h1>Lightfield visualization</h1>
   <div class="stage">
-    <canvas id="image" aria-label="Refocused RGB image of the recorded Helios light field"></canvas>
+    <canvas id="image" aria-label="Refocused RGB image of the selected lightfield"></canvas>
     <div id="loading" class="overlay" role="status" aria-live="polite">
       <strong id="loadTitle">Gathering the light</strong>
-      <progress id="progress" max="1" value="0"></progress>
+      <progress id="progress" max="1"></progress>
       <small id="loadDetail">Loading the recorded rays…</small>
     </div>
   </div>
-  <div class="caption"><span id="rayCount">HELIOS / RECORDED LIGHT FIELD</span><span id="renderStatus">Waiting for rays</span></div>
+  <div class="caption"><span id="rayCount">RECORDED LIGHT FIELD</span><span id="renderStatus">Waiting for rays</span></div>
+  <div class="field-selection"><label for="lightfield">Lightfield</label><select id="lightfield"></select></div>
   <section class="controls" aria-label="Light field controls">
     <div>
       <div class="label-row"><label for="position">Detector position</label><output id="positionValue" for="position"></output></div>
@@ -70,8 +65,17 @@ footer { margin-top: 34px; color: #777c77; font-size: 12px; line-height: 1.7; }
 // Serve this directory over HTTP (e.g. python -m http.server 8000).
 // All scene/detector settings live here, not in viewer controls. Z is absolute,
 // in the same millimetre coordinate system as reference_z in LightFieldHelios.
+// Add entries as "filename.lfb": "Display name" (paths relative to this page).
+const LIGHTFIELDS = Object.freeze({
+  "LightFieldHelios.lfb": "Helios"
+});
+// Display dimensions in CSS pixels; scales down to fit smaller screens.
+// These source-only settings have no browser UI controls. The detector image
+// retains its own aspect ratio if the visualization dimensions are changed.
+const VISUALIZATION = Object.freeze({width: 900, height: 600});
+document.documentElement.style.setProperty("--visualization-width", `${VISUALIZATION.width}px`);
+document.documentElement.style.setProperty("--visualization-ratio", `${VISUALIZATION.width} / ${VISUALIZATION.height}`);
 const CONFIG = Object.freeze({
-  file: "LightFieldHelios",
   detectorWidth: 36, detectorHeight: 24,
   pixelWidth: 300, pixelHeight: 200,
   initialZ: 80.5, minZ: 76, maxZ: 90, zStep: 0.01,
@@ -80,7 +84,7 @@ const CONFIG = Object.freeze({
 
 // Inline worker keeps parsing and integration off the UI thread; no dependencies.
 function lightfieldWorker() {
-  let config, referenceZ, chunks = [], rayCount = 0;
+  let config, referenceZ, groups = [], rayCount = 0;
   let sums, lastZ, hits = 0;
 
   async function load(url) {
@@ -90,39 +94,25 @@ function lightfieldWorker() {
       postMessage({type: "error", message: `Could not load the ray file (HTTP ${response.status}).`});
       return;
     }
-    const total = Number(response.headers.get("Content-Length"));
-    const reader = response.body.getReader();
-    const decoder = new TextDecoder();
-    let pending = "", bytes = 0, lineNumber = 0;
-    let chunk = new Float32Array(16384 * 6), used = 0;
-    function line(text) {
-      if (lineNumber++ === 0) { referenceZ = Number(text.split(",")[1]); return; }
-      if (lineNumber === 2 || !text.trim()) return;
-      const v = text.split(",").map(Number);
-      // Cache slopes; wavelength is already encoded in the assigned channel/weight.
-      // Parallel rays cannot reach a detector plane behind the reference plane.
-      if (v[4] <= 0) return;
-      chunk[used++] = v[0]; chunk[used++] = v[1];
-      chunk[used++] = v[2] / v[4]; chunk[used++] = v[3] / v[4];
-      chunk[used++] = v[6]; chunk[used++] = v[7];
-      rayCount++;
-      if (used === chunk.length) { chunks.push(chunk); chunk = new Float32Array(16384 * 6); used = 0; }
-    }
-    while (true) {
-      const {value, done} = await reader.read();
-      if (done) break;
-      bytes += value.byteLength;
-      pending += decoder.decode(value, {stream: true});
-      let start = 0, end;
-      while ((end = pending.indexOf("\n", start)) !== -1) {
-        line(pending.slice(start, end)); start = end + 1;
+    const buffer = await response.arrayBuffer();
+    const header = new DataView(buffer);
+    // LFQ1: RGB counts at 4, reference z at 16, minima at 24, steps at 64.
+    // Decode once; no text parsing, decompression or per-frame unpacking.
+    referenceZ = header.getFloat64(16, true);
+    const minimum = Array.from({length: 5}, (_, i) => header.getFloat64(24 + i * 8, true));
+    const step = Array.from({length: 5}, (_, i) => header.getFloat64(64 + i * 8, true));
+    let offset = 104;
+    for (let channel = 0; channel < 3; channel++) {
+      const count = header.getUint32(4 + channel * 4, true);
+      const rays = new Float32Array(count * 5);
+      for (let i = 0; i < rays.length; i += 5) {
+        for (let field = 0; field < 5; field++, offset += 2) {
+          rays[i + field] = minimum[field] + header.getUint16(offset, true) * step[field];
+        }
       }
-      pending = pending.slice(start);
-      postMessage({type: "progress", fraction: total ? bytes / total : 0, bytes});
+      groups.push(rays);
+      rayCount += count;
     }
-    pending += decoder.decode();
-    if (pending.trim()) line(pending);
-    if (used) chunks.push(chunk.slice(0, used));
     sums = new Float32Array(config.pixelWidth * config.pixelHeight * 3);
     postMessage({type: "ready", rayCount});
   }
@@ -134,15 +124,16 @@ function lightfieldWorker() {
       sums.fill(0); hits = 0;
       const distance = z - referenceZ;
       const sx = w / config.detectorWidth, sy = h / config.detectorHeight;
-      for (const rays of chunks) {
-        for (let i = 0; i < rays.length; i += 6) {
+      for (let channel = 0; channel < 3; channel++) {
+        const rays = groups[channel];
+        for (let i = 0; i < rays.length; i += 5) {
           const x = Math.floor((rays[i] + distance * rays[i + 2]) * sx + w / 2);
           const y = Math.floor((rays[i + 1] + distance * rays[i + 3]) * sy + h / 2);
           if (x < 0 || x >= w || y < 0 || y >= h) continue;
           // Display convention: undo optical horizontal inversion; canvas rows
           // increase downwards, giving an upright scene preview.
           const pixel = (y * w + (w - 1 - x)) * 3;
-          sums[pixel + rays[i + 5]] += rays[i + 4];
+          sums[pixel + channel] += rays[i + 4];
           hits++;
         }
       }
@@ -171,7 +162,6 @@ function lightfieldWorker() {
 
 const canvas = document.querySelector("#image");
 canvas.width = CONFIG.pixelWidth; canvas.height = CONFIG.pixelHeight;
-canvas.style.aspectRatio = `${CONFIG.pixelWidth} / ${CONFIG.pixelHeight}`;
 const context = canvas.getContext("2d", {alpha: false});
 const position = document.querySelector("#position");
 const exposure = document.querySelector("#exposure");
@@ -179,8 +169,11 @@ position.min = CONFIG.minZ; position.max = CONFIG.maxZ;
 position.step = CONFIG.zStep; position.value = CONFIG.initialZ;
 let ready = false, busy = false, revision = 0;
 const workerURL = URL.createObjectURL(new Blob([`(${lightfieldWorker.toString()})()`], {type: "text/javascript"}));
-const worker = new Worker(workerURL);
-URL.revokeObjectURL(workerURL);
+let worker;
+const lightfield = document.querySelector("#lightfield");
+for (const [file, name] of Object.entries(LIGHTFIELDS)) {
+  lightfield.add(new Option(name, file));
+}
 function labels() {
   document.querySelector("#positionValue").textContent = `${Number(position.value).toFixed(2)} mm`;
   const ev = Number(exposure.value);
@@ -202,30 +195,42 @@ function loadError(message) {
   document.querySelector("#progress").hidden = true;
   position.disabled = exposure.disabled = true;
 }
-worker.onerror = event => loadError(event.message);
-worker.onmessage = ({data}) => {
-  if (data.type === "progress") {
-    document.querySelector("#progress").value = data.fraction;
-    document.querySelector("#loadDetail").textContent = `${(data.bytes / 1e6).toFixed(1)} MB loaded`;
-  } else if (data.type === "ready") {
-    ready = true;
-    document.querySelector("#rayCount").textContent = `${data.rayCount.toLocaleString()} recorded rays · Helios`;
-    document.querySelector("#loadDetail").textContent = "Forming the first image…";
-    requestFrame();
-  } else if (data.type === "frame") {
-    context.putImageData(new ImageData(data.pixels, CONFIG.pixelWidth, CONFIG.pixelHeight), 0, 0);
-    document.querySelector("#loading").hidden = true;
-    document.querySelector("#renderStatus").textContent = `${data.hits.toLocaleString()} detector hits · ${Math.round(data.ms)} ms`;
-    position.disabled = exposure.disabled = false;
-    busy = false;
-    if (data.id !== revision) requestFrame(); // Coalesce rapid slider events to the latest state.
-  } else if (data.type === "error") loadError(data.message);
-};
-if (location.protocol === "file:") {
-  loadError("Open this page through a local HTTP server so it can load LightFieldHelios.");
-} else {
-  worker.postMessage({type: "load", url: new URL(CONFIG.file, location.href).href, config: CONFIG});
+function loadLightfield() {
+  if (worker) worker.terminate();
+  ready = busy = false;
+  position.disabled = exposure.disabled = true;
+  document.querySelector("#loading").hidden = false;
+  document.querySelector("#loadTitle").textContent = "Gathering the light";
+  document.querySelector("#loadDetail").textContent = "Loading the recorded rays...";
+  document.querySelector("#progress").hidden = false;
+  document.querySelector("#rayCount").textContent = LIGHTFIELDS[lightfield.value];
+  document.querySelector("#renderStatus").textContent = "Waiting for rays";
+  canvas.setAttribute("aria-label", `Refocused RGB image of ${LIGHTFIELDS[lightfield.value]}`);
+  worker = new Worker(workerURL);
+  worker.onerror = event => loadError(event.message);
+  worker.onmessage = ({data}) => {
+    if (data.type === "ready") {
+      ready = true;
+      document.querySelector("#rayCount").textContent = `${data.rayCount.toLocaleString()} recorded rays · ${LIGHTFIELDS[lightfield.value]}`;
+      document.querySelector("#loadDetail").textContent = "Forming the first image…";
+      requestFrame();
+    } else if (data.type === "frame") {
+      context.putImageData(new ImageData(data.pixels, CONFIG.pixelWidth, CONFIG.pixelHeight), 0, 0);
+      document.querySelector("#loading").hidden = true;
+      document.querySelector("#renderStatus").textContent = `${data.hits.toLocaleString()} detector hits · ${Math.round(data.ms)} ms`;
+      position.disabled = exposure.disabled = false;
+      busy = false;
+      if (data.id !== revision) requestFrame(); // Coalesce rapid slider events to the latest state.
+    } else if (data.type === "error") loadError(data.message);
+  };
+  if (location.protocol === "file:") {
+    loadError("Open this page through a local HTTP server so it can load the selected lightfield.");
+  } else {
+    worker.postMessage({type: "load", url: new URL(lightfield.value, location.href).href, config: CONFIG});
+  }
 }
+lightfield.addEventListener("change", loadLightfield);
+loadLightfield();
 </script>
 </body>
 </html>

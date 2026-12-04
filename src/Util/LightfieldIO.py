@@ -1,7 +1,7 @@
-"""Portable scalar light fields for propagation to a detector without an analyzer."""
+"""Uncompressed, quantized light fields for a detector behind the lens."""
 
-from itertools import chain
 from pathlib import Path
+import struct
 
 import numpy as np
 
@@ -10,118 +10,101 @@ from Raytracing.RayBatch import RayBatch
 
 
 class LightfieldIO:
-    """Read/write scalar light fields as .csv or .npz files.
+    """Accumulate rays and save the compact LFQ1 binary format (.lfb).
 
-    Each row contains x, y, dx, dy, dz, wavelength (nm), irradiance, channel.
-    Irradiance is the ray power weight Cxx + Cyy, matching RayBatch.Radiance
-    and the detector without an analyzer. Sum it into the hit pixel's stored
-    channel (RayBatch column 11), without redistributing by wavelength.
-    Emission sampling and sensor response determine the ray's weight upstream;
-    this I/O applies no additional spectral response or direction cosine.
+    Five fields per ray: x, y, dx/dz, dy/dz, irradiance=Cxx+Cyy. Wavelength
+    is discarded; RGB is implicit in three consecutive channel blocks.
+    Inputs are finite forward rays (dz>0), with channels 0, 1, 2 at column 11.
+    Stored power includes upstream sampling/spectral weighting, without any
+    extra detector response, cosine factor or exposure normalization.
 
-    NPZ contains float32 arrays 'rays' (N, 8) and 'reference_z' (scalar).
-    CSV contains the same float32 values as nine-significant-digit text,
-    preceded by '# reference_z,<value>' and a commented column header.
-    Coordinates retain their input units. Files must use this eight-column
-    format; previous seven- or nine-column files must be regenerated.
+    All values are little-endian. The 104-byte header is:
+      byte 0:  'LFQ1' (four ASCII bytes, including format version)
+      byte 4:  three uint32 RGB ray counts
+      byte 16: float64 reference_z
+      byte 24: five float64 field minima
+      byte 64: five float64 quantization steps
+    Payload: R, G, B blocks of row-major uint16[N, 5], exactly 10 bytes/ray.
+    Decode each field as minimum + integer * step. A constant field has step
+    zero. Rounding error is at most half a step before float32 decoding.
+    No compression is used. Old CSV/NPZ files require explicit conversion.
 
-    Read(path) returns (rays, reference_z) as NumPy arrays. Polarization and
-    original origins are lost. Export after polarization-dependent optics.
+    Read returns (rays, reference_z, channelCounts), with float32[N, 5] rays
+    grouped by channel. The direction sign and polarization are not retained.
+    Quantization bounds span all appended batches, so appending more rays
+    and saving again can change previously saved quantized values.
 
-    Accumulate iterations on one fixed reference plane before saving::
+    field = LightfieldIO(referenceZ=10.0)
+    field.Append(firstBatch).Append(secondBatch)
+    field.Save("scene.lfb")
 
-        field = LightfieldIO(referenceZ=10.0)
-        field.Append(firstBatch)
-        field.Append(secondBatch)
-        field.Save("scene.npz")
-        rays, reference_z = LightfieldIO.Read("scene.npz")
-
-    Append snapshots each batch into independent float32 CPU storage. Chunks
-    remain in memory until the object is discarded. Save retains them for
-    subsequent appends or saves. CSV writes chunks directly; NPZ joins them
-    once at save time, temporarily requiring another full array in memory.
-
-    Inputs include the color channel at index 11 and use the configured
-    NumPy/CuPy backend and finite values whose
-    projection and total power are representable as float32. Paths end in
-    .csv or .npz. Empty batches, including RayBatch(None), are supported.
+    Append snapshots independent float32 CPU chunks. Save retains chunks and
+    writes them individually, without concatenating the whole field in memory.
+    Empty batches, including RayBatch(None), are supported.
     """
 
-    _COLUMNS = "x,y,dx,dy,dz,wavelength,irradiance,channel"
+    _HEADER = struct.Struct("<4s3Id10d")
 
     def __init__(self, referenceZ: float):
-        self._reference = np.asarray(referenceZ, dtype=np.float32)
-        self._chunks = []
+        self._reference = float(referenceZ)
+        self._groups = [[], [], []]
 
     def Append(self, raybatch: RayBatch):
-        """Snapshot rays projected onto the object's fixed reference plane.
-
-        Projection is p + ((referenceZ - p.z) / d.z) * d, including negative
-        distances. Directions are unchanged. Parallel rays already on the
-        plane retain their x/y; parallel rays off the plane cannot be projected.
-        Returns self for chaining. The input batch is not modified or retained.
-        """
+        """Project a batch to the fixed reference plane; return self."""
         if raybatch.value is None:
-            values = np.empty((0, 12))
-        elif Backend.backend_name == "cupy":
+            return self
+        if Backend.backend_name == "cupy":
             values = Backend.backend.asnumpy(raybatch.value[:, :12])
         else:
             values = raybatch.value[:, :12]
+        if not len(values):
+            return self
         values = np.asarray(values, dtype=np.float64)
-        offset = float(self._reference) - values[:, 2]
-        parallel = values[:, 5] == 0
-        if np.any(parallel & (offset != 0)):
-            raise ValueError("Rays parallel to the reference plane cannot be projected.")
-        distance = np.divide(offset, values[:, 5],
-                             out=np.zeros_like(offset), where=~parallel)
-        rays = np.empty((len(values), 8), dtype=np.float32)
-        rays[:, :2] = values[:, :2] + distance[:, None] * values[:, 3:5]
-        rays[:, 2:6] = values[:, 3:7]
-        rays[:, 6] = values[:, 7] + values[:, 8]
-        rays[:, 7] = values[:, 11]
-
-        if len(rays):
-            self._chunks.append(rays)
+        if np.any(values[:, 5] == 0):
+            raise ValueError("Parallel rays cannot be represented by finite slopes.")
+        slopes = values[:, 3:5] / values[:, 5:6]
+        rays = np.empty((len(values), 5), dtype=np.float32)
+        rays[:, :2] = values[:, :2] + (self._reference - values[:, 2:3]) * slopes
+        rays[:, 2:4] = slopes
+        rays[:, 4] = values[:, 7] + values[:, 8]
+        for channel, group in enumerate(self._groups):
+            selected = rays[values[:, 11] == channel]
+            if len(selected):
+                group.append(selected)
         return self
 
     def Save(self, filePath: str | Path) -> Path:
-        """Write all appended rays in order, overwriting the destination."""
-        path = Path(filePath)
-        if path.suffix.lower() == ".npz":
-            rays = (np.concatenate(self._chunks, axis=0) if self._chunks
-                    else np.empty((0, 8), dtype=np.float32))
-            with path.open("wb") as stream:
-                np.savez(stream, rays=rays, reference_z=self._reference)
+        """Overwrite filePath with LFQ1 binary data, regardless of extension."""
+        counts = [sum(len(chunk) for chunk in group) for group in self._groups]
+        chunks = [chunk for group in self._groups for chunk in group]
+        if chunks:
+            minimum = np.min([chunk.min(axis=0) for chunk in chunks], axis=0).astype(np.float64)
+            maximum = np.max([chunk.max(axis=0) for chunk in chunks], axis=0).astype(np.float64)
+            step = (maximum - minimum) / 65535
         else:
-            with path.open("w", encoding="utf-8") as stream:
-                stream.write(f"# reference_z,{float(self._reference):.9g}\n"
-                             f"# {self._COLUMNS}\n")
-                for rays in self._chunks:
-                    np.savetxt(stream, rays, delimiter=",", fmt="%.9g")
+            minimum = np.zeros(5)
+            step = np.zeros(5)
+        divisor = np.where(step == 0, 1, step)
+        path = Path(filePath)
+        with path.open("wb") as stream:
+            stream.write(self._HEADER.pack(b"LFQ1", *counts, self._reference, *minimum, *step))
+            for chunk in chunks:
+                quantized = np.rint((chunk - minimum) / divisor).astype("<u2")
+                stream.write(quantized.tobytes())
         return path
 
     @staticmethod
     def Write(raybatch: RayBatch, filePath: str | Path, referenceZ: float) -> Path:
-        """Convenience method to append and save a single batch."""
+        """Convenience method to append and save one batch."""
         return LightfieldIO(referenceZ).Append(raybatch).Save(filePath)
 
     @staticmethod
     def Read(filePath: str | Path):
-        """Return (N-by-8 scalar rays, reference_z) as NumPy arrays."""
-        path = Path(filePath)
-        if path.suffix.lower() == ".npz":
-            with np.load(path, allow_pickle=False) as archive:
-                reference = archive["reference_z"]
-                rays = archive["rays"]
-        else:
-            with path.open("r", encoding="utf-8") as stream:
-                reference = np.asarray(stream.readline().split(",")[1], dtype=np.float32)
-                stream.readline()  # Column header.
-                first = stream.readline()
-                if first:
-                    rays = np.loadtxt(chain((first,), stream), delimiter=",",
-                                      dtype=np.float32, ndmin=2)
-                else:
-                    rays = np.empty((0, 8), dtype=np.float32)
-
-        return rays, reference
+        """Read LFQ1: return (float32[N,5] rays, reference_z, RGB counts)."""
+        with Path(filePath).open("rb") as stream:
+            header = LightfieldIO._HEADER.unpack(stream.read(LightfieldIO._HEADER.size))
+            counts = np.asarray(header[1:4], dtype=np.uint32)
+            minimum, step = np.asarray(header[5:10]), np.asarray(header[10:15])
+            quantized = np.fromfile(stream, dtype="<u2", count=int(counts.sum()) * 5).reshape(-1, 5)
+        rays = (minimum + quantized * step).astype(np.float32)
+        return rays, header[4], counts

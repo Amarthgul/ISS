@@ -308,7 +308,7 @@ def ISSphericalTest():
     RefreshRNG(3452345)
     # Render the scene into an image
     # IS.Render(focusDistance=1350, renderTime=2*60, fileName="Helios2min", realTimeUpdate=False, flareGlare=False)
-    IS.T_Lightfield(maxRayCount=1000000, fileName="LightFieldHelios")
+    IS.T_Lightfield(maxRayCount=8000000, fileName="LightFieldHelios.lfb")
     # IS.RenderFlareOnly(focusDistance=1000, renderTime= 40 * 60, fileName="AnamorphicBlueShort", realTimeUpdate=False, flareGlare=True)
 
 
