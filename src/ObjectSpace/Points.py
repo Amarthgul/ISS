@@ -25,6 +25,11 @@ class PointsSource:
     Where D is the distance from the front vertex of the lens, which in this case is the polar origin.
     """
 
+    def Resize(self, width: int):
+        """Point-only sources have no raster to resize."""
+        return self
+
+
     def __init__(self, data=None):
         self.value = data
 

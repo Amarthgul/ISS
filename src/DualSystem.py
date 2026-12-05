@@ -18,12 +18,9 @@ from Util.Sampling import PolarDistribution
 class DualSystem:
     """Sparse spot comparison at fieldAngles = [horizontal, vertical] in degrees.
 
-    objectDistance and focusDistance are in mm, with one entry per system.
-    A None fNumber uses that lens's configured aperture.
+    objectDistance and focusDistance are in mm, with one entry per system. A None fNumber uses that lens's configured aperture.
 
-    pupilSampleCount is a target rounded up to complete polar rings. wavelengths
-    is a sequence in nm. The closest of C, e and F selects the diagnostic RGB
-    channel. Each field/pupil/wavelength combination has one ID on both sides.
+    pupilSampleCount is a target rounded up to complete polar rings. wavelengths is a sequence in nm. The closest of C, e and F selects the diagnostic RGB channel. Each field/pupil/wavelength combination has one ID on both sides.
     """
 
 
@@ -50,8 +47,7 @@ class DualSystem:
     def Render(self, fileName=None):
         """Trace each configured system once at its own object distance, focus and aperture.
 
-        Return paths to the two RGB EXRs and the shift PNG. fileName is a stem,
-        relative to resources/Results or absolute.
+        Return paths to the two RGB EXRs and the shift PNG. fileName is a stem, relative to resources/Results or absolute.
         """
         return self._Render(False, fileName or "RayShift")
 

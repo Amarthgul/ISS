@@ -152,6 +152,10 @@ class Image2DFlat(Image2D):
         return self._Load8bitImage(self._fileMaster)
 
 
+    def _ImageResized(self):
+        self._GeneratePointSources()
+
+
     def _RGBLoaded(self):
         self._GeneratePointSources()
 

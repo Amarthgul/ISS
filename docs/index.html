@@ -64,10 +64,21 @@ footer { margin-top: 34px; color: #777c77; font-size: 12px; line-height: 1.7; }
 <script>
 // Serve this directory over HTTP (e.g. python -m http.server 8000).
 // All scene/detector settings live here, not in viewer controls. Z is absolute,
-// in the same millimetre coordinate system as reference_z in LightFieldHelios.
-// Add entries as "filename.lfb": "Display name" (paths relative to this page).
+// in the same millimetre coordinate system as reference_z in each lightfield.
+// File paths are relative to this page. verticalRatio is detector height / width.
+// detectorWidth is horizontal size in mm (default 36); pixelWidth is horizontal
+// pixel count (default 300). Set both explicitly for each lightfield.
+// exposureOffset is in stops; the exposure slider adjusts relative to this baseline.
+// initialZ and maxShift are in mm; the slider spans initialZ +/- maxShift.
 const LIGHTFIELDS = Object.freeze({
-  "LightFieldHelios.lfb": "Helios"
+    "Lightfields/LightFieldBatis.lfb": {name: "Batis 85mm f/1.8 Head", detectorWidth: 36, pixelWidth: 300, verticalRatio: 0.6666666666, exposureOffset: -5, initialZ: 103, maxShift: 5},
+    "Lightfields/LightFieldHelios.lfb": {name: "Helios-44 Scene", detectorWidth: 36, pixelWidth: 300, verticalRatio: 0.4166666666, exposureOffset: -5, initialZ: 78.48, maxShift: 3},
+    "Lightfields/LightFieldHeliosGrid.lfb": {name: "Helios-44 Grid", detectorWidth: 36, pixelWidth: 960, verticalRatio: 0.6666666666, exposureOffset: -5, initialZ: 78.48, maxShift: 3},
+    "Lightfields/LightFieldHologon.lfb": {name: "Hologon 15mm Grid", detectorWidth: 36, pixelWidth: 960, verticalRatio: 0.6666666666, exposureOffset: -5, initialZ: 30.53, maxShift: 1},
+    "Lightfields/LightFieldHologonUVIR.lfb": {name: "Hologon 15mm mit UVIR Grid", detectorWidth: 36, pixelWidth: 960, verticalRatio: 0.6666666666, exposureOffset: -5, initialZ: 31.8, maxShift: 1},
+    "Lightfields/LightFieldJupiter.lfb": {name: "Jupiter-12 Grid", detectorWidth: 36, pixelWidth: 960, verticalRatio: 0.6666666666, exposureOffset: -5, initialZ: 42.5, maxShift: 2},
+    "Lightfields/LightFieldSonnar.lfb": {name: "Sonnar 50mm f/1.5 Grid", detectorWidth: 36, pixelWidth: 960, verticalRatio: 0.6666666666, exposureOffset: -3, initialZ: 59, maxShift: 3},
+    "Lightfields/LightFieldVivitar.lfb": {name: "Vivitar 28mm f/2 Grid", detectorWidth: 36, pixelWidth: 960, verticalRatio: 0.6666666666, exposureOffset: -3, initialZ: 88.5, maxShift: 3}
 });
 // Display dimensions in CSS pixels; scales down to fit smaller screens.
 // These source-only settings have no browser UI controls. The detector image
@@ -76,9 +87,7 @@ const VISUALIZATION = Object.freeze({width: 900, height: 600});
 document.documentElement.style.setProperty("--visualization-width", `${VISUALIZATION.width}px`);
 document.documentElement.style.setProperty("--visualization-ratio", `${VISUALIZATION.width} / ${VISUALIZATION.height}`);
 const CONFIG = Object.freeze({
-  detectorWidth: 36, detectorHeight: 24,
-  pixelWidth: 300, pixelHeight: 200,
-  initialZ: 80.5, minZ: 76, maxZ: 90, zStep: 0.01,
+  zStep: 0.01,
   powerScale: 0.35
 });
 
@@ -140,7 +149,7 @@ function lightfieldWorker() {
       lastZ = z;
     }
     const pixels = new Uint8ClampedArray(w * h * 4);
-    const gain = config.powerScale * 2 ** exposure;
+    const gain = config.powerScale * 2 ** (config.exposureOffset + exposure);
     for (let p = 0, s = 0; p < pixels.length; p += 4, s += 3) {
       for (let c = 0; c < 3; c++) {
         const linear = sums[s + c] * gain;
@@ -161,18 +170,16 @@ function lightfieldWorker() {
 }
 
 const canvas = document.querySelector("#image");
-canvas.width = CONFIG.pixelWidth; canvas.height = CONFIG.pixelHeight;
 const context = canvas.getContext("2d", {alpha: false});
 const position = document.querySelector("#position");
 const exposure = document.querySelector("#exposure");
-position.min = CONFIG.minZ; position.max = CONFIG.maxZ;
-position.step = CONFIG.zStep; position.value = CONFIG.initialZ;
+position.step = CONFIG.zStep;
 let ready = false, busy = false, revision = 0;
 const workerURL = URL.createObjectURL(new Blob([`(${lightfieldWorker.toString()})()`], {type: "text/javascript"}));
 let worker;
 const lightfield = document.querySelector("#lightfield");
-for (const [file, name] of Object.entries(LIGHTFIELDS)) {
-  lightfield.add(new Option(name, file));
+for (const [file, field] of Object.entries(LIGHTFIELDS)) {
+  lightfield.add(new Option(field.name, file));
 }
 function labels() {
   document.querySelector("#positionValue").textContent = `${Number(position.value).toFixed(2)} mm`;
@@ -187,7 +194,6 @@ function requestFrame() {
 function update() { labels(); revision++; requestFrame(); }
 position.addEventListener("input", update);
 exposure.addEventListener("input", update);
-labels();
 function loadError(message) {
   document.querySelector("#loading").hidden = false;
   document.querySelector("#loadTitle").textContent = "The light field could not be loaded";
@@ -198,24 +204,39 @@ function loadError(message) {
 function loadLightfield() {
   if (worker) worker.terminate();
   ready = busy = false;
+  const field = LIGHTFIELDS[lightfield.value];
+  position.min = field.initialZ - field.maxShift;
+  position.max = field.initialZ + field.maxShift;
+  position.value = field.initialZ;
+  const config = {
+    ...CONFIG,
+    detectorWidth: field.detectorWidth,
+    detectorHeight: field.detectorWidth * field.verticalRatio,
+    pixelWidth: field.pixelWidth,
+    pixelHeight: Math.round(field.pixelWidth * field.verticalRatio),
+    exposureOffset: field.exposureOffset
+  };
+  canvas.width = config.pixelWidth; canvas.height = config.pixelHeight;
+  exposure.value = 0;
+  labels();
   position.disabled = exposure.disabled = true;
   document.querySelector("#loading").hidden = false;
   document.querySelector("#loadTitle").textContent = "Gathering the light";
   document.querySelector("#loadDetail").textContent = "Loading the recorded rays...";
   document.querySelector("#progress").hidden = false;
-  document.querySelector("#rayCount").textContent = LIGHTFIELDS[lightfield.value];
+  document.querySelector("#rayCount").textContent = field.name;
   document.querySelector("#renderStatus").textContent = "Waiting for rays";
-  canvas.setAttribute("aria-label", `Refocused RGB image of ${LIGHTFIELDS[lightfield.value]}`);
+  canvas.setAttribute("aria-label", `Refocused RGB image of ${field.name}`);
   worker = new Worker(workerURL);
   worker.onerror = event => loadError(event.message);
   worker.onmessage = ({data}) => {
     if (data.type === "ready") {
       ready = true;
-      document.querySelector("#rayCount").textContent = `${data.rayCount.toLocaleString()} recorded rays · ${LIGHTFIELDS[lightfield.value]}`;
+      document.querySelector("#rayCount").textContent = `${data.rayCount.toLocaleString()} recorded rays · ${field.name}`;
       document.querySelector("#loadDetail").textContent = "Forming the first image…";
       requestFrame();
     } else if (data.type === "frame") {
-      context.putImageData(new ImageData(data.pixels, CONFIG.pixelWidth, CONFIG.pixelHeight), 0, 0);
+      context.putImageData(new ImageData(data.pixels, config.pixelWidth, config.pixelHeight), 0, 0);
       document.querySelector("#loading").hidden = true;
       document.querySelector("#renderStatus").textContent = `${data.hits.toLocaleString()} detector hits · ${Math.round(data.ms)} ms`;
       position.disabled = exposure.disabled = false;
@@ -226,7 +247,7 @@ function loadLightfield() {
   if (location.protocol === "file:") {
     loadError("Open this page through a local HTTP server so it can load the selected lightfield.");
   } else {
-    worker.postMessage({type: "load", url: new URL(lightfield.value, location.href).href, config: CONFIG});
+    worker.postMessage({type: "load", url: new URL(lightfield.value, location.href).href, config});
   }
 }
 lightfield.addEventListener("change", loadLightfield);

@@ -18,7 +18,20 @@ class ImageStack:
 
         self.images = {}
 
+        self.imageDimensionOverride = None
         self.layers = 0
+
+
+    def Resize(self, width: int):
+        """Resize image layers to a positive pixel width, preserving aspect ratio.
+
+        The setting also applies to subsequently added images and to unloaded
+        images when they are loaded. Point-only sources are unchanged.
+        """
+        self.imageDimensionOverride = width
+        for image in self.images.values():
+            image.Resize(width)
+        return self
 
 
     def AddImage(self, image:Image2D, nameTag:str="Img"):
@@ -34,6 +47,9 @@ class ImageStack:
 
         elif nameTag in self.images:
             warnings.warn("An image with the same tag name already exists, this one will be overwritten.")
+
+        if self.imageDimensionOverride is not None:
+            image.Resize(self.imageDimensionOverride)
 
         self.images[nameTag] = image
 
@@ -385,7 +401,7 @@ def ExampleStackSpotGrid(horizontalAoV=40, gridDistance = 13500, gridRatio=0.92)
 
     xAngle = 0.5 * gridRatio * horizontalAoV  # Horizontal
     yAngle = 0.5 * gridRatio * horizontalAoV * (2/3)  # Vertical
-    sampleGridCount = 11
+    sampleGridCount = 9
 
     gridPointSource = PointsSource()
     gridPointSource.isCartesian = False

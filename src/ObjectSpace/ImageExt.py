@@ -379,6 +379,11 @@ class Image2DFlatHighlightExtension(Image2DVariHighlightExtension):
         self.zDistance = FAR_DISTANCE
 
 
+    def _ResizeFeatures(self, index):
+        # This subclass stores one scalar plane distance, not a depth raster.
+        self.geometry3d = None
+
+
     def _RGBLoaded(self):
         h, w, _ = self.rgbArray.shape
         flat_depth = bd.abs(bd.array(self.zDistance, dtype=PRECISION_TYPE)).reshape(-1)[0]

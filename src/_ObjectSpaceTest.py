@@ -285,13 +285,20 @@ def ISAnamorphicTest():
 def ISSphericalTest():
     from ImagingSystem import ImagingSystem
     from ObjectSpace.ImageStack import ImageStack, ExampleStack3D, ExampleStackSpotGrid
+    from ObjectSpace.Points import PointsSource
     from ExampleLenses import ZeissHologon15mmf8
     from Util.Globals import RefreshRNG
     from Imagers.PDA import PDA
 
-    lens = LensFromZmx(RectPath(r"resources/Zmx/Helios-44.zmx")).GetLens()
+    lens = LensFromZmx(RectPath(r"resources/Zmx/Jupiter-12.zmx")).GetLens() # Batis85f1.8 Helios-44 Vivitar28mmf2Pt
     # lens = ZeissHologon15mmf8()
     lens.AddSurfaceDefect()
+
+    # S1 = Surface(bd.inf, 3, 22, "UVIR")
+    # S2 = Surface(bd.inf, 0.1, 22 )
+    # lens.AddRearGroup([S1, S2])
+    # lens.UpdateLens()
+
 
     imager = PDA(horiPx=2560)
     imager.tUVIR = 2.5
@@ -301,14 +308,22 @@ def ISSphericalTest():
     imager.aperture = 2
     # imager = StdImager(horiPx=2560)
 
+    xAngle = 0.9 * lens.GetAoV()[0]  # Horizontal
+    yAngle = 0.9 * lens.GetAoV()[1]  # Vertical
+    gridPointSource = PointsSource()
+    gridPointSource.isCartesian = False
+    gridPointSource.GenerateGridSpots(xAngle, yAngle, dist=20000, sampleField=5)
+
     IS = ImagingSystem(lens, imager)
-    IS.object = ExampleStack3D()
-    # IS.object = ExampleStackSpotGrid(36, gridRatio=0.9)
+    IS.object = gridPointSource
+    # IS.object = ExampleStack3D()
+    # IS.object = ExampleStackSpotGrid(lens.GetAoV(halfAngle=False)[0], gridRatio=0.9)
+    # IS.object.Resize(450)
 
     RefreshRNG(3452345)
     # Render the scene into an image
     # IS.Render(focusDistance=1350, renderTime=2*60, fileName="Helios2min", realTimeUpdate=False, flareGlare=False)
-    IS.T_Lightfield(maxRayCount=8000000, fileName="LightFieldHelios.lfb")
+    IS.T_Lightfield(maxRayCount=300000, fileName="docs/LightFieldJupiter.lfb")
     # IS.RenderFlareOnly(focusDistance=1000, renderTime= 40 * 60, fileName="AnamorphicBlueShort", realTimeUpdate=False, flareGlare=True)
 
 

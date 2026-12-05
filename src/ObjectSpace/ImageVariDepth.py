@@ -115,6 +115,18 @@ class Image2DVariDepth(Image2D):
         return self
 
 
+    def _ResizeFeatures(self, index):
+        if self.zDistance is not None:
+            self.zDistance = self.zDistance[index]
+        self.geometry3d = None
+
+
+    def _ImageResized(self):
+        # RGB can be loaded before its separate depth image.
+        if self.zDistance is not None:
+            self.Refresh()
+
+
     def Refresh(self, appendAOV=None):
         """Rebuild point sources using the current ``emitAOVs`` setting."""
         self._GeneratePolarPointSources(appendAOV=self.emitAOVs)

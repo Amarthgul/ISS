@@ -114,6 +114,50 @@ class Image2D:
         self.alphaArray = values
 
 
+    def Resize(self, width: int):
+        """Set a positive pixel width for this image and future loads.
+
+        Loaded channels are resampled together using the EXR loader's nearest
+        sample indexing, preserving current edits and HDR values. Height is
+        truncated to an integer (at least one pixel). Resizing again operates
+        on the current raster; it does not restore discarded source detail.
+        """
+        self.imageDimensionOverride = width
+        if self.rgbArray is None:
+            return self
+
+        height, currentWidth = self.rgbArray.shape[:2]
+        if width == currentWidth:
+            return self
+
+        newHeight = max(1, int(height * width / currentWidth))
+        yIndex = bd.linspace(0, height - 1, newHeight).astype(bd.int64)
+        xIndex = bd.linspace(0, currentWidth - 1, width).astype(bd.int64)
+        index = bd.ix_(yIndex, xIndex)
+        self._ResizeFeatures(index)
+        self.rgbArray = self.rgbArray[index]
+        if self.alphaArray is not None:
+            self.alphaArray = self.alphaArray[index]
+        if self.zArray is not None:
+            self.zArray = self.zArray[index]
+        if self.AOVs is not None:
+            self.AOVs = {name: self.AOVs[name][index] for name in self.AOVNames}
+
+        self.pointSourceHigh = None
+        self.jitterPerPointHigh = None
+        self._ImageResized()
+        self.UpdateStats()
+        return self
+
+
+    def _ResizeFeatures(self, index):
+        pass
+
+
+    def _ImageResized(self):
+        pass
+
+
     def LoadFrom8bit(self, imgPath):
         """Load a normalized RGB image and preserve embedded opacity."""
         return self.LoadFrom8bitRGB(imgPath)
@@ -520,7 +564,7 @@ class Image2D:
             return image
 
         newWidth = int(self.imageDimensionOverride)
-        newHeight = int(image.height * (newWidth / image.width))
+        newHeight = max(1, int(image.height * (newWidth / image.width)))
         return image.resize((newWidth, newHeight))
 
 
@@ -617,7 +661,7 @@ class Image2D:
 
         height, width, _ = channels["rgb"].shape
         newWidth = int(self.imageDimensionOverride)
-        newHeight = int(height * (newWidth / width))
+        newHeight = max(1, int(height * (newWidth / width)))
         yIndex = bd.linspace(0, height - 1, newHeight).astype(bd.int64)
         xIndex = bd.linspace(0, width - 1, newWidth).astype(bd.int64)
         index = bd.ix_(yIndex, xIndex)
