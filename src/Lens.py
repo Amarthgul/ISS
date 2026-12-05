@@ -305,10 +305,11 @@ class Lens:
             stop.clearSemiDiameter = referenceSD * bd.sqrt(ratio)
 
 
-    def Propagate(self, rayBatch, recordPath=False, reflection=False, iteCount=2):
+    def Propagate(self, rayBatch, recordPath=False, reflection=False, iteCount=2, surfaceRecorder=None):
         """
         Propagate the raybatch through the lens.
 
+        :param surfaceRecorder: optional callback(index, outgoing rays) for centered refractive tracing. Copy retained data inside the callback.
         :param recordPath: when enabled, all paths of rays will be recorded. For production use, turn this off to avoid unnecessary memory usage.
         :param reflection: when enabled, rays will reflect based on the Fresnel reflectance, non-sequential rays propagation will also be calculated. This defaults to "False" in order to reduce time and memory consumption.
         :param iteCount: number of iterations for calculating non-sequential propagation. Due to reflected rays will also have both refraction and reflection, the number of rays will increase geometrically. Ite Count larger than 3 could potentially stagger the computer.
@@ -335,6 +336,8 @@ class Lens:
 
             # The index of main RB is where they are after a surface
             rayBatch.SetIndex(i)
+            if surfaceRecorder is not None:
+                surfaceRecorder(i, rayBatch)
 
             # If reflection is enabled, the reflected rays will be created, recorded, and returned during the process.
             if(reflection):
@@ -423,22 +426,25 @@ class Lens:
         return matrices
 
 
-    def PropagateParaxial(self, rayBatch, matrices=None):
+    def PropagateParaxial(self, rayBatch, matrices=None, surfaceRecorder=None):
         """Return transmitted primary rays at the last vertex of a centered refractive lens.
 
         Input rays travel toward +Z from object space. Matrices can be reused for
         successive batches at the same prescription and reference wavelength.
         Wavelength, channel and auxiliary columns travel with each surviving ray.
+        surfaceRecorder(index, outgoing rays) observes every surface, including
+        empty stages. The callback must copy any data it retains.
         """
-        if rayBatch.IsNoneType():
-            return rayBatch
         if matrices is None:
             matrices = self.ParaxialSurfaceMatrices()
-        for surface, matrix in zip(self.surfaces, matrices):
-            rayBatch = surface.TraceParaxial(rayBatch, matrix)
-            if rayBatch.IsNoneType():
+        for index, (surface, matrix) in enumerate(zip(self.surfaces, matrices)):
+            if not rayBatch.IsNoneType():
+                rayBatch = surface.TraceParaxial(rayBatch, matrix)
+                rayBatch.SetIndex(index)
+            if surfaceRecorder is not None:
+                surfaceRecorder(index, rayBatch)
+            elif rayBatch.IsNoneType():
                 return rayBatch
-        rayBatch.SetIndex(len(self.surfaces) - 1)
         return rayBatch
 
 

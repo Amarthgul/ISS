@@ -375,7 +375,7 @@ def DualSystemTest():
     from Imagers.PDA import PDA
     from Imagers.Standard import StdImager
 
-    DG = LensFromZmx(RectPath(r"resources/Zmx/CanonNFD50f1.4.zmx")).GetLens()  # SonnarOptonContax50f1.5 CanonNFD50f1.4
+    DG = LensFromZmx(RectPath(r"resources/Zmx/SonnarOptonContax50f1.5.zmx")).GetLens()  # SonnarOptonContax50f1.5 CanonNFD50f1.4
     #DG.AddSurfaceDefect(0.2)
     imager = StdImager(horiPx=3000, w=24, h=48)
 
@@ -384,8 +384,11 @@ def DualSystemTest():
 
     DS = DualSystem(systemOne=DGIS)
     DS.pupilSampleCount = 720
-    DS.fieldAngles = [0, 0]
-    DS.RenderParaxial(fileName="DualSystem")
+    DS.fieldAngles = [0, 22]
+    # DS.RenderParaxial(fileName="DualSystem")
+    pngs, gif, records = DS.RenderParaxialPerSurface(
+        "SurfaceComparison", fps=2, gifDPI=300, loop=0
+    )
 
 
 def FlareTest():
@@ -427,12 +430,8 @@ def main():
 
     i = 7
 
-    # FlareTest()
-    # eliosComparison()
-    # ZonalAssembly()
-    # ZonalRender()
-    ISSphericalTest()
-    # PDAT()
+
+    DualSystemTest()
 
 
     # FocusFalloffLenSelect(r"resources/Zmx/SpeedMaster50f0.95.zmx", renderTime, 1350, "FalloffTestSpeedMaster", realTimeUpdate=False)
