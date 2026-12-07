@@ -64,12 +64,12 @@ class DualSystem:
 
 
     def RenderParaxialPerSurface(self, fileName=None, *, fps=2, gifDPI=100, loop=0):
-        """Save per-surface PNGs, a GIF and raw NPZ records for system one.
+        """Save lens-surface and final detector PNGs, a GIF and raw NPZ records.
 
         The contract is the same centered refractive lens as RenderParaxial. fileName names a folder relative to resources/Results, or an absolute folder. Return (PNG paths, GIF path, NPZ path). fps is positive; loop=0 repeats forever. PNG resolution uses _plotDPI; gifDPI controls GIF size.
 
-        Records have axes (surface, route, ray ID, XYZ), with routes paraxial, geometric. Missing rays have NaN coordinates and present=False. Geometric positions are actual surface intersections, without axial projection.
-        Plot alignment never modifies these records. PNGs fit each surface spot. GIF frames share one scale and are centered on the paraxial center-pupil ray (ID 0, first wavelength). Its unclipped continuation anchors frames even after that ray is lost. No sensor intersection or image integration is performed.
+        Records have axes (stage, route, ray ID, XYZ); the last stage is the detector, with routes paraxial, geometric. Missing rays have NaN coordinates and present=False. Geometric positions are actual surface intersections, without axial projection.
+        Plot alignment never modifies these records. PNGs fit each surface spot. GIF frames share one scale and are centered on the paraxial center-pupil ray (ID 0, first wavelength). Its unclipped continuation anchors frames even after that ray is lost. The detector uses the Gaussian focus at focusDistance[0], with the same hit filtering as RenderParaxial. No image integration is performed.
         """
         pupil, indexed, channels = self._Samples()
         lens = self.systemOne.lens
@@ -78,7 +78,11 @@ class DualSystem:
             lens.SetAperture(self.fNumber[0])
         launch = self._Launch(lens, pupil, indexed, self.objectDistance[0])
         matrices = lens.ParaxialSurfaceMatrices()
-        shape = (len(lens.surfaces), 2, len(indexed.value))
+        detector = copy(self.systemOne.imager)
+        detector.SetBFD(lens.ParaxialBFD(self.focusDistance[0]))
+        detector.SetLensLength(lens.totalAxialLength)
+        surfaceCount = len(lens.surfaces)
+        shape = (surfaceCount + 1, 2, len(indexed.value))
         positions = np.full((*shape, 3), np.nan)
         directions = np.full_like(positions, np.nan)
         present = np.zeros(shape, dtype=bool)
@@ -92,8 +96,10 @@ class DualSystem:
                     present[index, side, ids] = True
             return record
 
-        lens.PropagateParaxial(launch.Copy(), matrices, surfaceRecorder=recorder(0))
-        lens.Propagate(launch.Copy(), reflection=False, surfaceRecorder=recorder(1))
+        raysA = lens.PropagateParaxial(launch.Copy(), matrices, surfaceRecorder=recorder(0))
+        raysB = lens.Propagate(launch.Copy(), reflection=False, surfaceRecorder=recorder(1))[0]
+        recorder(0)(surfaceCount, self._DetectorHits(detector, raysA, True))
+        recorder(1)(surfaceCount, self._DetectorHits(copy(detector), raysB, False))
 
         # Track the same center aim independently of clipping for display only.
         targets, _keep = lens.entrancePupil.MapNormalizedSamples(pupil[:1])
@@ -101,7 +107,8 @@ class DualSystem:
         position = NumpyConversion(anchorRay.Position())[0]
         direction = NumpyConversion(anchorRay.Direction())[0]
         slope = direction[:2] / direction[2]
-        vertexZ = np.array([float(surface.frontVertex[2]) for surface in lens.surfaces])
+        vertexZ = np.array([float(surface.frontVertex[2]) for surface in lens.surfaces]
+                           + [float(detector.frontVertex[2])])
         anchors = np.empty((len(vertexZ), 2))
         for index, (z, matrix) in enumerate(zip(vertexZ, matrices)):
             position[:2] += (z - position[2]) * slope
@@ -109,6 +116,7 @@ class DualSystem:
             anchors[index] = position[:2]
             c, d = matrix[1]
             slope = c * position[:2] + d * slope
+        anchors[-1] = position[:2] + (vertexZ[-1] - position[2]) * slope
 
         fieldDirection = np.tan(np.deg2rad(self.fieldAngles))
         norm = np.linalg.norm(fieldDirection)
@@ -143,14 +151,20 @@ class DualSystem:
                             present=present, vertexZ=vertexZ, anchors=anchors, anchorID=0,
                             wavelengths=np.asarray(self.wavelengths), pupil=NumpyConversion(pupil),
                             routes=np.array(["Paraxial", "Geometric"]),
-                            fieldAngles=self.fieldAngles, objectDistance=self.objectDistance[0])
+                            fieldAngles=self.fieldAngles, objectDistance=self.objectDistance[0],
+                            focusDistance=self.focusDistance[0],
+                            stageNames=np.array([f"Surface {i + 1}" for i in range(surfaceCount)]
+                                                + ["Detector"]))
         pngPaths, images = [], []
         for index, (start, end, ids, counts, offset, unmatched) in enumerate(frames):
-            path = folder / f"Surface_{index + 1:03d}.png"
+            isDetector = index == surfaceCount
+            path = folder / ("Detector.png" if isDetector else f"Surface_{index + 1:03d}.png")
+            title = (f"Detector · Z {vertexZ[index]:.6g} mm" if isDetector else
+                     f"Surface {index + 1}/{surfaceCount} · vertex Z {vertexZ[index]:.6g} mm")
             images.append(self._Plot(
                 path, ("Paraxial", "Geometric"), start, end, ids, channels, counts,
                 offset, unmatched=unmatched, extent=extent, gifDPI=gifDPI,
-                surfaceTitle=f"Surface {index + 1}/{len(vertexZ)} · vertex Z {vertexZ[index]:.6g} mm"))
+                surfaceTitle=title))
             pngPaths.append(path)
         gifPath = folder / "RayShift.gif"
         images[0].save(gifPath, save_all=True, append_images=images[1:],
@@ -240,29 +254,31 @@ class DualSystem:
 
     def _Capture(self, lens, detector, rays, matrices):
         if not rays.IsNoneType():
-            if matrices is None:
-                rays = lens.Propagate(rays, reflection=False)[0]
-                if not rays.IsNoneType():
-                    rays = detector.DetectorHits(rays)
-            else:
-                rays = lens.PropagateParaxial(rays, matrices)
-                if not rays.IsNoneType():
-                    rays = detector.IntersectParaxial(rays)[0]
-
+            rays = (lens.Propagate(rays, reflection=False)[0] if matrices is None else
+                    lens.PropagateParaxial(rays, matrices))
+        rays = self._DetectorHits(detector, rays, matrices is not None)
         if rays.IsNoneType():
             return detector.AcquireEmpty(), np.empty(0, dtype=int), np.empty((0, 2))
 
-        # Match the imager's half-open pixel footprint, including odd-sized detectors.
-        pitch = detector.width / detector.horizontalPx
-        size = bd.asarray([detector.horizontalPx, detector.verticalPx])
-        pixels = rays.value[:, :2] / pitch + size / 2
-        rays.Mask(bd.all((pixels >= 0) & (pixels < size), axis=1))
         ids = NumpyConversion(rays.GetAoV()[:, 0]).astype(int)
         xy = NumpyConversion(rays.Position()[:, :2])
         # The correspondence ID has no radiometric meaning. Deposit RGB only.
         rays.value = rays.value[:, :12]
         image = detector.IntegralHits(rays, overExpNoiseRemoval=None)
         return image, ids, xy
+
+
+    def _DetectorHits(self, detector, rays, paraxial):
+        """Intersect and retain the same half-open pixel footprint in both renders."""
+        if rays.IsNoneType():
+            return rays
+        rays = detector.IntersectParaxial(rays)[0] if paraxial else detector.DetectorHits(rays)
+        if not rays.IsNoneType():
+            pitch = detector.width / detector.horizontalPx
+            size = bd.asarray([detector.horizontalPx, detector.verticalPx])
+            pixels = rays.value[:, :2] / pitch + size / 2
+            rays.Mask(bd.all((pixels >= 0) & (pixels < size), axis=1))
+        return rays
 
 
     def _Plot(self, path, names, start, end, ids, channels, counts, offset, *, unmatched,
