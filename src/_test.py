@@ -216,7 +216,7 @@ def EFL():
     # lens = ZeissHologon15mmf8()
     from Util.Analysis.SurfaceData import displayConfigAberrations, displayConfigAberrations4thOrder, displayConfigAberrations6thOrder, displayConfigAberrations8thOrder
 
-    lens = LensFromZmx(RectPath(r"resources/Zmx/SummicronM50f2.zmx")).GetLens()
+    lens = LensFromZmx(RectPath(r"resources/Zmx/Retina‑XenonC80f4.zmx")).GetLens()
 
     print(lens.GetInfo())
 
@@ -230,9 +230,9 @@ def EFL():
     # print(result.wavefront.ForOrder(5).AsDict())
 
     lens.PlotSurfaceData(
-        DisplayConfig=displayConfigAberrations4thOrder,
-        SeidelReferenceField=23.0,
-        PlotTrackLength=74,
+        DisplayConfig=displayConfigAberrations,
+        SeidelReferenceField=15.0,
+        PlotTrackLength=102,
         DataTrackHeight=0.9
     )
 

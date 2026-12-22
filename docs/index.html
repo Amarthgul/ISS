@@ -31,6 +31,7 @@ input:disabled { opacity: .35; cursor: wait; }
 select { padding: 8px 12px; background: #191b1d; color: inherit; border: 1px solid #41463b; border-radius: 5px; font: inherit; }
 .ends { display: flex; justify-content: space-between; font-size: 10px; color: #777c77; margin-top: 9px; }
 footer { margin-top: 34px; color: #777c77; font-size: 12px; line-height: 1.7; }
+footer a { display: block; width: fit-content; margin-top: 10px; color: #c4d2aa; text-underline-offset: 3px; }
 @media (max-width: 600px) { main { padding: 24px 18px; } .controls { grid-template-columns: 1fr; gap: 26px; } .caption { font-size: 10px; } }
 </style>
 </head>
@@ -59,7 +60,14 @@ footer { margin-top: 34px; color: #777c77; font-size: 12px; line-height: 1.7; }
       <div class="ends"><span>Darker</span><span>Brighter</span></div>
     </div>
   </section>
-  <footer>Move the detector to explore focus. Every image is formed from the same recorded rays.</footer>
+  <footer>
+    <div>
+      Move the detector to explore focus. Every image is formed from the same recorded rays.
+    </div>
+    <div>
+        Since this repo is for media production and imaging lens analysis, the light field here is a forward light field, where the image is formed by integrating all the rays that hits the detector. Alternatively, the rendering can also be down backward by interpolating the rays starting from the camera. Such method would  allow a free moving camera at the cost of losing field dependent information such as optical aberrations. An example would be the Stanford Lifeview light field, which is also ported here: <a href="Lightfields/StanfordLifeview.html">Explore Stanford light fields →</a>
+    </div>
+  </footer>
 </main>
 <script>
 // Serve this directory over HTTP (e.g. python -m http.server 8000).

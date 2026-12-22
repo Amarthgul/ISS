@@ -1,0 +1,316 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Stanford light fields</title>
+<style>
+:root { color-scheme: dark; font: 14px "Segoe UI", sans-serif; background: #101113; color: #eeede8; --accent: #c4d2aa; }
+* { box-sizing: border-box; }
+body { margin: 0; }
+main { width: min(940px, 100%); margin: auto; padding: 38px 32px; }
+header, .row, figcaption { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+header { margin-bottom: 24px; }
+h1 { margin: 0; font-size: 25px; font-weight: 450; }
+a { color: var(--accent); text-underline-offset: 4px; font-size: 13px; }
+.viewer { display: grid; grid-template-columns: minmax(0, 512px) minmax(234px, 1fr); gap: 44px; }
+figure { margin: 0; }
+.stage { position: relative; background: black; border-radius: 8px; overflow: hidden; outline: 1px solid #303235; }
+canvas { display: block; width: 100%; aspect-ratio: 1; cursor: grab; touch-action: none; }
+canvas:active { cursor: grabbing; }
+#message { position: absolute; inset: 0; display: grid; place-content: center; text-align: center; padding: 24px; background: #191b1d; }
+#message:empty { display: none; }
+figcaption { margin-top: 13px; color: #a3a8a2; font-size: 12px; }
+#resolution { white-space: nowrap; }
+label { font-size: 13px; }
+select, button { font: inherit; background: #191b1d; color: inherit; border: 1px solid #41463b; border-radius: 5px; padding: 10px 12px; cursor: pointer; }
+select { display: block; width: 100%; margin-top: 9px; }
+button { width: 100%; color: var(--accent); margin-top: 24px; }
+button:hover, select:hover { border-color: var(--accent); }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
+#details { margin-top: 9px; font-size: 12px; color: #a3a8a2; }
+fieldset { margin: 24px 0; border: solid #303235; border-width: 1px 0; padding: 22px 0; display: grid; gap: 21px; }
+output { color: var(--accent); font: 14px Consolas, monospace; }
+input[type=range] { display: block; accent-color: var(--accent); width: 100%; margin: 10px 0 0; height: 18px; cursor: ew-resize; }
+@media (max-width: 720px) {
+  main { max-width: 548px; padding: 22px 18px; }
+  h1 { font-size: 20px; }
+  header { flex-wrap: wrap; margin-bottom: 18px; }
+  .viewer { grid-template-columns: 1fr; gap: 24px; }
+}
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <h1>Stanford light fields</h1>
+    <a href="../index.html">← ISS light fields</a>
+  </header>
+  <div class="viewer">
+    <figure>
+      <div class="stage">
+        <canvas id="view" aria-label="Interactive perspective view"></canvas>
+        <div id="message" role="status">This viewer requires WebGL 2.</div>
+      </div>
+      <figcaption><span>Drag to orbit · Scroll or pinch to zoom</span><span id="resolution"></span></figcaption>
+    </figure>
+    <section aria-label="View controls">
+      <label for="field">Light field</label>
+      <select id="field"></select>
+      <div id="details"></div>
+      <fieldset>
+        <div>
+          <div class="row"><label for="yaw">Azimuth</label><output id="yawValue" for="yaw"></output></div>
+          <input type="range" id="yaw" min="-35" max="35" step="0.1" value="0">
+        </div>
+        <div>
+          <div class="row"><label for="pitch">Elevation</label><output id="pitchValue" for="pitch"></output></div>
+          <input type="range" id="pitch" min="-30" max="30" step="0.1" value="0">
+        </div>
+        <div>
+          <div class="row"><label for="zoom">Zoom</label><output id="zoomValue" for="zoom"></output></div>
+          <input type="range" id="zoom" min="0.7" max="2.5" step="0.01" value="1">
+        </div>
+      </fieldset>
+      <label for="filter">Interpolation</label>
+      <select id="filter">
+        <option value="3">Full (UV + ST)</option>
+        <option value="1">Angular (UV)</option>
+        <option value="2">Spatial (ST)</option>
+        <option value="0">Nearest sample</option>
+      </select>
+      <button id="reset" type="button">Reset view</button>
+    </section>
+  </div>
+</main>
+<script>
+// Serve docs over HTTP. Add compatible LIF files here, with orbit radius and
+// vertical field of view (degrees) for the initial framing of each scene.
+const RESOLUTION = 256;
+const LIGHTFIELDS = [
+  {file: "dragon32.lif", name: "Dragon", radius: 2.1, fov: 26},
+  {file: "buddha4c.lif", name: "Buddha", radius: 2.1, fov: 31}
+];
+
+const vertex = `#version 300 es
+out vec2 screen;
+void main() {
+    // One triangle covers the entire viewport.
+    screen = vec2((gl_VertexID << 1) & 2, gl_VertexID & 2) * 2.0 - 1.0;
+    gl_Position = vec4(screen, 0.0, 1.0);
+}`;
+
+const fragment = `#version 300 es
+precision highp float;
+precision highp int;
+uniform highp usampler2D indices;
+uniform highp sampler2D colors;
+uniform ivec4 samples;
+uniform vec4 uvOrigin, stOrigin;
+uniform vec2 uvScale, stScale;
+uniform vec3 eye;
+uniform mat3 camera;
+uniform int mode;
+in vec2 screen;
+out vec4 pixel;
+
+// Tiles and their samples are both ordered U,V,S,T with T fastest.
+vec3 lookup(ivec4 ray) {
+    ivec4 tile = ray >> 1;
+    ivec4 dims = samples >> 1;
+    int address = ((tile.x * dims.y + tile.y) * dims.z + tile.z) * dims.w + tile.w;
+    int width = textureSize(indices, 0).x;
+    int code = int(texelFetch(indices, ivec2(address % width, address / width), 0).r);
+    ivec4 bit = ray & 1;
+    int slot = 8 * bit.x + 4 * bit.y + 2 * bit.z + bit.w;
+    int i = 16 * code + slot;
+    return texelFetch(colors, ivec2(i % 1024, i / 1024), 0).bgr;
+}
+
+vec3 spatial(ivec2 uv, ivec2 a, ivec2 b, vec2 f) {
+    vec3 c = lookup(ivec4(uv, a));
+    if ((mode & 2) == 0) return c;
+    return mix(mix(c, lookup(ivec4(uv, b.x, a.y)), f.x),
+               mix(lookup(ivec4(uv, a.x, b.y)), lookup(ivec4(uv, b)), f.x), f.y);
+}
+
+vec3 interpolate(vec4 coord) {
+    vec4 p = coord * vec4(samples - 1);
+    if ((mode & 1) == 0) p.xy = round(p.xy);
+    if ((mode & 2) == 0) p.zw = round(p.zw);
+    ivec4 a = ivec4(p), b = min(a + 1, samples - 1);
+    vec4 f = fract(p);
+    vec3 c = spatial(a.xy, a.zw, b.zw, f.zw);
+    if ((mode & 1) == 0) return c;
+    return mix(mix(c, spatial(ivec2(b.x, a.y), a.zw, b.zw, f.zw), f.x),
+               mix(spatial(ivec2(a.x, b.y), a.zw, b.zw, f.zw),
+                   spatial(b.xy, a.zw, b.zw, f.zw), f.x), f.y);
+}
+
+// A homogeneous plane with w=0 measures direction (Dragon). With w=1
+// it measures the intersection with a finite plane (Buddha).
+vec2 projectRay(vec2 slope, vec4 origin, vec2 scale) {
+    vec3 start = eye * origin.w;
+    return (start.xy + (origin.z - start.z) * slope - origin.xy) * scale;
+}
+
+void main() {
+    vec3 d = camera * vec3(screen, -1.0);
+    vec2 slope = d.xy / d.z;
+    vec4 coord = vec4(projectRay(slope, uvOrigin, uvScale),
+                      projectRay(slope, stOrigin, stScale));
+    pixel = vec4(0.0, 0.0, 0.0, 1.0);
+    if (d.z < 0.0 && all(greaterThanEqual(coord, vec4(0))) && all(lessThanEqual(coord, vec4(1))))
+        pixel.rgb = interpolate(coord);
+}`;
+
+const element = id => document.getElementById(id);
+const canvas = element("view"), field = element("field"), filter = element("filter");
+const yaw = element("yaw"), pitch = element("pitch"), zoom = element("zoom");
+const message = element("message");
+const radians = Math.PI / 180;
+canvas.width = canvas.height = RESOLUTION;
+element("resolution").textContent = `${RESOLUTION} × ${RESOLUTION}`;
+LIGHTFIELDS.forEach(({name}, i) => field.add(new Option(name, i)));
+
+const gl = canvas.getContext("webgl2", {alpha: false, antialias: false, depth: false});
+const program = gl.createProgram();
+for (const [type, source] of [[gl.VERTEX_SHADER, vertex], [gl.FRAGMENT_SHADER, fragment]]) {
+  const shader = gl.createShader(type);
+  gl.shaderSource(shader, source);
+  gl.compileShader(shader);
+  gl.attachShader(program, shader);
+}
+gl.linkProgram(program);
+gl.useProgram(program);
+const uniform = name => gl.getUniformLocation(program, name);
+gl.uniform1i(uniform("colors"), 1);
+const eye = uniform("eye"), camera = uniform("camera"), mode = uniform("mode");
+const indices = gl.createTexture(), colors = gl.createTexture();
+
+function upload(unit, texture, format, width, height, channels, type, data) {
+  gl.activeTexture(gl.TEXTURE0 + unit);
+  gl.bindTexture(gl.TEXTURE_2D, texture);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.NEAREST);
+  gl.texImage2D(gl.TEXTURE_2D, 0, format, width, height, 0, channels, type, data);
+}
+
+// LIF1.0, one axis-aligned slab, uint16 indices, 2×2×2×2 VQ tiles, BGR triples.
+// Offsets are relative to the end of the NUL-terminated, space-padded header.
+function readField(buffer) {
+  const bytes = new Uint8Array(buffer);
+  const base = bytes.indexOf(0) + 1;
+  const tokens = new TextDecoder().decode(bytes.subarray(0, base - 1))
+    .replace(/#.*/g, "").split(/\s+/);
+  function numbers(key, count, start = 0) {
+    const i = tokens.indexOf(key, start) + 1;
+    return tokens.slice(i, i + count).map(Number);
+  }
+  const [nu, nv] = numbers("samples_uv", 2);
+  const [ns, nt] = numbers("samples_st", 2);
+  gl.uniform4i(uniform("samples"), nu, nv, ns, nt);
+  for (const plane of ["uv", "st"]) {
+    const v = numbers("geometry_" + plane, 24);
+    gl.uniform4fv(uniform(plane + "Origin"), v.slice(0, 4));
+    gl.uniform2f(uniform(plane + "Scale"), 1 / (v[12] - v[0]), 1 / (v[13] - v[1]));
+  }
+
+  const [indexOffset] = numbers("offset", 1, tokens.indexOf("index"));
+  const [colorOffset] = numbers("offset", 1, tokens.indexOf("rgb"));
+  const [tiles] = numbers("tiles", 1);
+  const count = nu * nv * ns * nt / 16;
+  const width = nv * nt / 4;
+  upload(0, indices, gl.R16UI, width, count / width, gl.RED_INTEGER, gl.UNSIGNED_SHORT,
+         new Uint16Array(buffer, base + indexOffset, count));
+  upload(1, colors, gl.RGB8, 1024, tiles / 64, gl.RGB, gl.UNSIGNED_BYTE,
+         new Uint8Array(buffer, base + colorOffset, tiles * 48));
+  element("details").textContent = `${nu} × ${nv} directions · ${ns} × ${nt} spatial samples`;
+}
+
+let frame = 0;
+function draw() {
+  frame = 0;
+  const {radius, fov} = LIGHTFIELDS[field.value];
+  const a = yaw.valueAsNumber * radians, e = pitch.valueAsNumber * radians;
+  const sa = Math.sin(a), ca = Math.cos(a), se = Math.sin(e), ce = Math.cos(e);
+  const scale = Math.tan(fov * radians / 2) / zoom.valueAsNumber;
+  gl.uniform3f(eye, radius * sa * ce, radius * se, radius * ca * ce);
+  // Columns are the scaled right and up vectors, then the orbit normal.
+  gl.uniformMatrix3fv(camera, false, [
+    scale * ca, 0, -scale * sa,
+    -scale * sa * se, scale * ce, -scale * ca * se,
+    sa * ce, se, ca * ce
+  ]);
+  gl.uniform1i(mode, Number(filter.value));
+  gl.drawArrays(gl.TRIANGLES, 0, 3);
+}
+function update() {
+  element("yawValue").value = yaw.value + "°";
+  element("pitchValue").value = pitch.value + "°";
+  element("zoomValue").value = zoom.valueAsNumber.toFixed(2) + "×";
+  if (!frame && !message.textContent) frame = requestAnimationFrame(draw);
+}
+function reset() {
+  yaw.value = pitch.value = 0;
+  zoom.value = 1;
+  update();
+}
+async function loadField() {
+  const scene = LIGHTFIELDS[field.value];
+  message.textContent = `Loading ${scene.name}…`;
+  element("details").textContent = "";
+  const response = await fetch(scene.file);
+  const buffer = await response.arrayBuffer();
+  if (scene !== LIGHTFIELDS[field.value]) return;
+  if (!response.ok) {
+    message.textContent = `Could not load ${scene.file} (HTTP ${response.status}).`;
+    return;
+  }
+  readField(buffer);
+  canvas.setAttribute("aria-label", `Interactive perspective view of ${scene.name}`);
+  message.textContent = "";
+  reset();
+}
+
+const pointers = new Map();
+function separation() {
+  const [a, b] = pointers.values();
+  return Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY);
+}
+canvas.onpointerdown = event => {
+  canvas.setPointerCapture(event.pointerId);
+  pointers.set(event.pointerId, event);
+};
+canvas.onlostpointercapture = event => pointers.delete(event.pointerId);
+canvas.onpointermove = event => {
+  const previous = pointers.get(event.pointerId);
+  if (!previous) return;
+  if (pointers.size === 2) {
+    const distance = separation();
+    pointers.set(event.pointerId, event);
+    if (distance) zoom.value = zoom.valueAsNumber * separation() / distance;
+  } else {
+    const degrees = 80 / canvas.clientWidth;
+    yaw.value = yaw.valueAsNumber - (event.clientX - previous.clientX) * degrees;
+    pitch.value = pitch.valueAsNumber + (event.clientY - previous.clientY) * degrees;
+    pointers.set(event.pointerId, event);
+  }
+  update();
+};
+canvas.onwheel = event => {
+  event.preventDefault();
+  zoom.value = zoom.valueAsNumber * Math.exp(-event.deltaY * 0.001);
+  update();
+};
+canvas.ondblclick = element("reset").onclick = reset;
+yaw.oninput = pitch.oninput = zoom.oninput = filter.onchange = update;
+if (location.protocol === "file:") {
+  message.textContent = "Serve this page over HTTP to load the LIF files.";
+} else {
+  field.onchange = loadField;
+  loadField();
+}
+</script>
+</body>
+</html>
