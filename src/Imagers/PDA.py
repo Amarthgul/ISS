@@ -78,6 +78,8 @@ class PDA(StdImager):
         """ ======================= Image output ======================= """
         # ==================================================================
 
+        """Linear gain applied to DNG and EXR images before saving."""
+        self.gain = 1.0
         self.outputFormat = SaveFormat.DNG
         self.dngMetadata = {
             "make": "ISS",
@@ -183,7 +185,7 @@ class PDA(StdImager):
             except KeyError as error:
                 raise ValueError(f"Unsupported PDA output format: {self.outputFormat}") from error
 
-        scaledImage = bd.asarray(image) * scalar
+        scaledImage = bd.asarray(image) * (scalar * self.gain)
         outputFolder = r"resources/Results"
 
         if outputFormat == SaveFormat.EXR:

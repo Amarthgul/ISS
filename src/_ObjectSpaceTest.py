@@ -290,7 +290,7 @@ def ISSphericalTest():
     from Util.Globals import RefreshRNG
     from Imagers.PDA import PDA
 
-    lens = LensFromZmx(RectPath(r"resources/Zmx/Retina‑XenonC80f4.zmx")).GetLens() # Batis85f1.8 Helios-44 Vivitar28mmf2Pt
+    lens = LensFromZmx(RectPath(r"resources/Zmx/Colorplan90mmf2.5.zmx")).GetLens() # Batis85f1.8 Helios-44 Vivitar28mmf2Pt
     # lens = ZeissHologon15mmf8()
     lens.AddSurfaceDefect()
 
@@ -300,29 +300,30 @@ def ISSphericalTest():
     # lens.UpdateLens()
 
 
-    imager = PDA(horiPx=2560)
+    imager = PDA(horiPx=2560, w = 56, h = 56)
     imager.tUVIR = 2.5
-    imager.lensModel = "Xenon 80mm f/4"
+    # imager.lensModel = "Xenon 80mm f/4"
     imager.ISO = 200
-    imager.focalLength = 58
-    imager.aperture = 2
+    imager.gain = 16
+    # imager.focalLength = 58
+    # imager.aperture = 2
     # imager = StdImager(horiPx=2560)
 
-    xAngle = 0.9 * lens.GetAoV()[0]  # Horizontal
-    yAngle = 0.9 * lens.GetAoV()[1]  # Vertical
+    xAngle = 32 / 2 # 0.9 * lens.GetAoV()[0]  # Horizontal
+    yAngle = 32 / 2 # 0.9 * lens.GetAoV()[1]  # Vertical
     gridPointSource = PointsSource()
     gridPointSource.isCartesian = False
-    gridPointSource.GenerateGridSpots(xAngle, yAngle, dist=20000, sampleField=5)
+    gridPointSource.GenerateGridSpots(xAngle, yAngle, dist=20000, sampleField=9)
 
     IS = ImagingSystem(lens, imager)
-    # IS.object = gridPointSource
+    IS.object = gridPointSource
     # IS.object = ExampleStack3D()
-    IS.object = ExampleStackSpotGrid(lens.GetAoV(halfAngle=False)[0], gridRatio=0.9)
+    # IS.object = ExampleStackSpotGrid(lens.GetAoV(halfAngle=False)[0], gridRatio=0.9)
     # IS.object.Resize(450)
 
     RefreshRNG(3452345)
     # Render the scene into an image
-    IS.Render(focusDistance=1930, renderTime=32*60, fileName="Xenon32min", realTimeUpdate=False, flareGlare=False)
+    IS.Render(focusDistance=1930, renderTime=4*60, fileName="ColorPan", realTimeUpdate=False, flareGlare=False)
     # IS.T_Lightfield(maxRayCount=300000, fileName="docs/LightFieldJupiter.lfb")
     # IS.RenderFlareOnly(focusDistance=1000, renderTime= 40 * 60, fileName="AnamorphicBlueShort", realTimeUpdate=False, flareGlare=True)
 
