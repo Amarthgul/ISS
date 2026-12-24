@@ -61,6 +61,7 @@ class StdImager(Surface):
         # If gate points are not set, then assume it is flat and perpendicular to the optical axis, then use the 2 following properties to calculate the gate points
         self._lensLength = 0 # Length of the lens in front of the imager
         self._zPos = 0
+        self._detectorShift = None
 
         self._Start()
 
@@ -96,6 +97,24 @@ class StdImager(Surface):
                 [self.width / 2, -self.height / 2, self._zPos]])
 
         self.frontVertex = bd.array([ZERO, ZERO, self._zPos])
+        if self._inverseTransform is not None:
+            self._CenterTransform()
+
+
+    def LocalTransform(self, translation=bd.array([0, 0, 0]), rotation=bd.array([0, 0, 0])):
+        """Rotate about the detector center in XYZ degrees, then shift in world mm."""
+        super().LocalTransform(translation, rotation)
+        self._detectorShift = translation.copy()
+        self._CenterTransform()
+
+
+    def _CenterTransform(self):
+        # Keep the detector-local plane at z = _zPos as focus changes.
+        center = bd.array([ZERO, ZERO, self._zPos])
+        rotation = self._forwardTransform[:3, :3]
+        offset = self._detectorShift + (center - rotation @ center)
+        self._forwardTransform[:3, 3] = offset
+        self._inverseTransform[:3, 3] = -rotation.T @ offset
 
 
     def SetBFD(self, BFD):
@@ -103,7 +122,9 @@ class StdImager(Surface):
 
 
     def IntersectRays(self, raybatch):
-        #self.rayBatch = raybatch
+        """Leave hits in detector coordinates for pixel and polarization integration."""
+        if self._inverseTransform is not None:
+            raybatch.Transform(self._inverseTransform)
         intersections, _tir, _vig = self.Intersection(raybatch)
         raybatch.Mask(~_vig)
         raybatch.SetPosition(intersections)
@@ -201,7 +222,12 @@ class StdImager(Surface):
 
 
     def DrawSurface(self):
-        DrawPlane(self.gatePoints, color='black')
+        points = self.gatePoints
+        if self._forwardTransform is not None:
+            points = points.copy()
+            points[:, 2] = self._zPos
+            points = points @ self._forwardTransform[:3, :3].T + self._forwardTransform[:3, 3]
+        DrawPlane(points, color='black')
 
 
     def AcquireEmpty(self, dataType=OUTPUT_TYPE):

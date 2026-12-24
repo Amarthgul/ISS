@@ -304,7 +304,7 @@ def ISSphericalTest():
     imager.tUVIR = 2.5
     # imager.lensModel = "Xenon 80mm f/4"
     imager.ISO = 200
-    imager.gain = 16
+    imager.gain = 64
     # imager.focalLength = 58
     # imager.aperture = 2
     # imager = StdImager(horiPx=2560)
@@ -323,7 +323,7 @@ def ISSphericalTest():
 
     RefreshRNG(3452345)
     # Render the scene into an image
-    IS.Render(focusDistance=1930, renderTime=4*60, fileName="ColorPan", realTimeUpdate=False, flareGlare=False)
+    IS.Render(focusDistance=1930, renderTime=8*60, fileName="ColorPan", realTimeUpdate=False, flareGlare=False)
     # IS.T_Lightfield(maxRayCount=300000, fileName="docs/LightFieldJupiter.lfb")
     # IS.RenderFlareOnly(focusDistance=1000, renderTime= 40 * 60, fileName="AnamorphicBlueShort", realTimeUpdate=False, flareGlare=True)
 

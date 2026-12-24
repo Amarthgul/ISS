@@ -170,7 +170,7 @@ def CatadioptricTest():
     plt.show()
 
 
-def MaterialLookUpTest():
+def MaterialLookUp():
     from Util.Misc import RectPath
     from Util.MaterialLookup import FindClosestMaterialsBatch, FindClosestMaterialsByLines
     # Example usage:
@@ -178,13 +178,16 @@ def MaterialLookUpTest():
 
     line = 'd'
     stats = [
-        [1.6385 ,   55.5],
-        [1.5487 ,   45.4],
-        [1.699  ,  30.1],
-        [1.6223 ,   53.1],
-        [1.6237 ,   47],
-        [1.621  ,  36],
-        [1.699  ,  30.1]
+        [1.691  ,  54.7],
+        [1.717  ,  29.5],
+        [1.713  ,  53.8],
+        [1.669  ,  45],
+        [1.805  ,  25.4],
+        [1.713  ,  53.8],
+        [1.622  ,  36],
+        [1.805  ,  25.4],
+        [1.504  ,  67],
+        [1.603  ,  60.5]
     ]
 
     result_df = FindClosestMaterialsBatch(excel_file, line, stats, top_k=12, writePath=RectPath("resources/")).to_string(index=False)
@@ -363,4 +366,4 @@ def main():
 
 
 if __name__ == "__main__":
-    EFL()
+    MaterialLookUp()
