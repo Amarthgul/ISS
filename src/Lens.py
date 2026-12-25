@@ -1,4 +1,3 @@
-import numpy as np
 import matplotlib.pyplot as plt
 import re
 
@@ -38,7 +37,8 @@ class Lens:
         """The actual focal length of the lens."""
         self.focalLength = constant(50.0)
 
-        self.focalPoint = None 
+        self.focalPoint = None  # Rear focal point
+        self.frontFocalPoint = None
 
         self.surfaces = []
         self.env = Material("AIR") # The environment it is submerged in, air by default
@@ -49,8 +49,10 @@ class Lens:
 
         self.rayPath = [] # Rays with only position info on each surface 
         
-        self.entrancePupil = Pupil() 
+        self.entrancePupil = Pupil()
+        self.exitPupil = Pupil()
         self.frontPrincipalPlane = PrincipalPlane()
+        self.rearPrincipalPlane = PrincipalPlane()
 
         self.diaphragm = SingleEndPinnedDiaphragm(RectPath(r"resources/diaphragmL.svg"))
 
@@ -205,7 +207,7 @@ class Lens:
         Iterate throught the elements and update their relative parameters. 
         Separate the surfaces into lenses and groups.
         Create clear boundaries for each surfaces. 
-        Start a ray trace and finds the entrance pupil. 
+        Trace both pupils, focal points and principal planes for refractive lenses.
         """
 
         currentT = constant(0.0)
@@ -242,10 +244,10 @@ class Lens:
             self._SetFirstElementPupil()
             return 
         
-        self.entrancePupil.SetFirstElementSD(self.surfaces[0].clearSemiDiameter) 
-
-        self._TraceEntrancePupil()
-        self._TraceFocalPrincipal() 
+        self._TracePupils()
+        self._TraceFocalPrincipal()
+        self.frontFocalPoint = self._TracePrincipalPlane(
+            self.exitPupil, self.frontPrincipalPlane, inverted=True)
         
         
     def DrawLens(self):
@@ -303,6 +305,14 @@ class Lens:
             stop.apertureShape = None
             stop.apertureShapeSemiDiameter = None
             stop.clearSemiDiameter = referenceSD * bd.sqrt(ratio)
+
+        if self.exitPupil.clearSemiDiameter is not None:
+            exitSD = self.exitPupil.GetMaxPupilSize() / TWO
+            if useDiaphragm:
+                self.exitPupil.SetPupilSize(exitSD)
+                self.exitPupil.SetPupilShape(shape, ratio)
+            else:
+                self.exitPupil.SetPupilSize(exitSD * bd.sqrt(ratio))
 
 
     def Propagate(self, rayBatch, recordPath=False, reflection=False, iteCount=2, surfaceRecorder=None):
@@ -517,16 +527,20 @@ class Lens:
             epp = self.entrancePupil.vertex[2]
             info +=  "\nFocal Length:   \t" + str(self.focalLength) +"\n" +\
             "Max working N:  \tf/" + str(self.focalLength / self.entrancePupil.GetMaxPupilSize())
-            info += "\nPupil Position:   \t" + str(epp)
+            info += "\nEntrance pupil Z:\t" + str(epp)
 
         info += "\n" +\
             "Max pupil dia:  \t" + str(self.entrancePupil.GetMaxPupilSize()) + "\n" +\
             "Axial length:   \t" + str(self.totalAxialLength)
         
         if(not self.isAfocal):
-            info += "\n" +\
-            "Principal plane:\t" + str(self.frontPrincipalPlane.GetInnerZ()) + "\n" +\
-            "Focal point:    \t" + str(self.focalPoint[Axis.Z.value]) + "\n"
+            if not self._hasMirrorElement:
+                info += f"\nExit pupil Z:\t{self.exitPupil.vertex[2]}"
+                info += f"\nMax exit pupil dia:\t{self.exitPupil.GetMaxPupilSize()}"
+                info += f"\nFront principal plane:\t{self.frontPrincipalPlane.GetInnerZ()}"
+                info += f"\nFront focal point:\t{self.frontFocalPoint[2]}"
+            info += f"\nRear principal plane:\t{self.rearPrincipalPlane.GetInnerZ()}"
+            info += f"\nRear focal point:\t{self.focalPoint[2]}\n"
 
             groupFocalLengths = LensPartitionFL(self, "d")
             groupFocalLengthInfo = "  ".join(
@@ -1065,187 +1079,96 @@ class Lens:
                 self.surfaces[nextGroupFirstIndex].clearBoundaryT = MetalBoundary(C1, C2)
 
 
-    def _TraceEntrancePupil(self, stopSD=None, sampleCount=8, wavelength = LambdaLines['d']):
-        """
-        Start rays from the center of the stop, casting forward and trace the size and location of the entrance pupil. 
-
-        :param stopSD: Semi diameter of the stop, if not given, this will be calculated from the adjacent surfaces. 
-        :param sampleCount: number of sample sets to be emitted from the stop. 
-        :param wavelength: the wavelength at which the calculations will be performed. 
-        """
-
-        
-        # The physical diaghram of the stop should not be bigger than the adjacent surfaces, as such, if not given, the smallest of the two will be used.
-        if(stopSD == None):
-            priorSD = self.surfaces[self.stopIndex-1].clearSemiDiameter
-            postSD = self.surfaces[self.stopIndex+1].clearSemiDiameter
-            # Minus a small value to avoid potential error caused by identical values
-            stopSD = bd.min(bd.array([priorSD, postSD])) - AXIAL_ZERO
-
-
+    def _TracePupils(self, sampleCount=8, wavelength=LambdaLines['d']):
+        """Image the same full-open stop through each side of the lens."""
         stop = self.surfaces[self.stopIndex]
+        priorSD = self.surfaces[self.stopIndex - 1].clearSemiDiameter
+        postSD = self.surfaces[self.stopIndex + 1].clearSemiDiameter
+        stopSD = bd.minimum(priorSD, postSD) - AXIAL_ZERO
         if bd.isfinite(stop.clearSemiDiameter) and stop.apertureReferenceSemiDiameter is None:
             stopSD = bd.minimum(stopSD, stop.clearSemiDiameter)
         stop.apertureReferenceSemiDiameter = bd.copy(stopSD)
+        heights = bd.linspace(ZERO, stopSD, sampleCount)
 
-        self.entrancePupil.sampleWavelength = wavelength
-        colors = plt.get_cmap('tab10').colors
-
-        objectSideRPs = [RayPath() for i in range(sampleCount)] 
-        _tirs = [[]for i in range(sampleCount)]
-        _vigs = [[]for i in range(sampleCount)]
-
-        # Create the target and source points 
-        targetOne = bd.array([
-            ZERO, 
-            self.surfaces[self.stopIndex-1].clearSemiDiameter,
-            self.surfaces[self.stopIndex-1].sdCumulative
-        ])
-        targetTwo = bd.array([
-            ZERO, 
-            -self.surfaces[self.stopIndex-1].clearSemiDiameter,
-            self.surfaces[self.stopIndex-1].sdCumulative
-        ])
-
-        # Generate raybatch and add them into the path record
-        objectSideRBs = [
-            self._CastFromStop(
-                self.surfaces[self.stopIndex].frontVertex+bd.array([ZERO, p, ZERO]),
-                targetOne, targetTwo, wavelength = wavelength)
-            for p in bd.linspace(ZERO, stopSD, sampleCount)
-        ]
-
-        # for j in range(sampleCount):
-        #     objectSideRPs[j].Append(objectSideRBs[j], None, None)
-        #     DrawRaybatch(objectSideRBs[j])  # Draw call=========
-
-        # Propogate through the surfaces
-        # self.DrawLens()
-        for i in range(len(self.surfaces)):
-            forwardIndex = self.stopIndex - i - 1
-            if(forwardIndex >= 0):
-                # print("At surface ", forwardIndex)
-                #self.surfaces[forwardIndex].DrawSurface() # Draw call=========
-                for j in range(sampleCount):
-                    objectSideRBs[j], _tirs[j], _vigs[j] = self.surfaces[forwardIndex].NaiveTrace(
-                        objectSideRBs[j], 
-                        self._FindPreviousRI(forwardIndex, objectSideRBs[j]),
-                        True
-                        ) 
-                    objectSideRPs[j].Append(objectSideRBs[j], _tirs[j], _vigs[j])
-
-                # DrawRaybatch(objectSideRBs[i])  # Draw call=========
-                # plt.draw()
-                # plt.pause(8)
-
-        # for j in range(sampleCount):
-        #     objectSideRPs[j].DrawPath(10, omitIncident=False, color=colors[j%len(colors)]) # Draw call=========
-        # plt.draw()
-        # plt.pause(60)
-
-        poss = [[]for i in range(sampleCount)]
-        dirs = [[]for i in range(sampleCount)]
-        intersections = [[]for i in range(sampleCount)]
-        for j in range(sampleCount):
-            poss[j], dirs[j] = objectSideRPs[j].ExitingPairs()
-            intersections[j] = objectSideRPs[j].FindConvergingPoint(poss[j], dirs[j])
-        #     DrawPoint(intersections[j], color=colors[j%len(colors)])
-        #     DrawDirection(poss[j], dirs[j], lineColor=colors[j%len(colors)], lineLength=40, arrowRatio=0)
-        # plt.draw()
-        # plt.pause(10)
-        # intersections = bd.vstack(intersections)
-        # wColor = WavelengthToRGB(wavelength).tolist()
-        # DrawPoints(intersections, color=tuple(wColor))
-
-        self.entrancePupil.SetSamplePoints(bd.array(intersections))
+        self._TracePupil(self.entrancePupil, heights, wavelength, -1)
+        self._TracePupil(self.exitPupil, heights, wavelength, 1)
 
 
-    def _CastFromStop(self, emissionPoint, targetOne, targetTwo, numRays=20, wavelength = LambdaLines['d']):
+    def _TracePupil(self, pupil, heights, wavelength, step):
+        """Trace stop fans toward object space (-1) or image space (+1)."""
+        stop = self.surfaces[self.stopIndex]
+        adjacent = self.surfaces[self.stopIndex + step]
+        inverted = step < 0
+        indices = range(self.stopIndex + step, -1 if inverted else len(self.surfaces), step)
+        pupil.SetFirstElementSD(self.surfaces[indices[-1]].clearSemiDiameter)
+        pupil.sampleWavelength = wavelength
+        coplanar = bd.isclose(stop.cumulativeThickness, adjacent.cumulativeThickness)
+        upper = bd.array([ZERO, adjacent.clearSemiDiameter, adjacent.sdCumulative])
+        lower = bd.array([ZERO, -adjacent.clearSemiDiameter, adjacent.sdCumulative])
 
-        if bd.isclose(self.surfaces[self.stopIndex].cumulativeThickness, self.surfaces[self.stopIndex-1].cumulativeThickness):
-            return EmitFromPointFullFrontal(
-            emissionPoint, numRays, wavelength = wavelength)
-        else:
-            return EmitFromPoint(emissionPoint, targetOne, targetTwo, numRays, wavelength = wavelength)
+        path = RayPath()
+        intersections = []
+        for height in heights:
+            source = stop.frontVertex + bd.array([ZERO, height, ZERO])
+            if coplanar:
+                rays = EmitFromPointFullFrontal(source, wavelength=wavelength)
+                if not inverted:
+                    rays.value[:, 5] *= -1
+            else:
+                rays = EmitFromPoint(source, upper, lower, wavelength=wavelength)
 
+            for i in indices:
+                rays, _, _ = self.surfaces[i].NaiveTrace(
+                    rays, self._FindPreviousRI(i, rays), inverted)
+                if rays.IsNoneType():
+                    break
+            if rays.IsNoneType() or len(rays.value) < 2:
+                break  # A fully clipped fan cannot define a pupil point.
+            intersections.append(path.FindConvergingPoint(rays.Position(), -rays.Direction()))
 
-    def _TraceFocalPrincipal(self, wavelength = LambdaLines['D']):
-        """
-        Trace the front focal point and principal plane. These two will then be used to calculate the focal length. 
-
-        :param wavelength: the wavelength at which the calculations will be performed. 
-        """
-        self.frontPrincipalPlane.sampleWavelength = wavelength
-
-        frontRB = EmitFromObjectSpace(self.entrancePupil.GetMaxPupilSize() / TWO, numRays=15, halfSide=True)
-        frontRP = RayPath()
-        frontRP.Append(frontRB, None, None)
-
-
-        if (self._hasMirrorElement):
-            propagatingForward = True
-
-            for i in range(len(self.surfaces)):
-                # print("At ", i, " th surface propagating " + (">>>>>" if propagatingForward else "<<<<<"))
-                previousRI, isAfterMirror = self._FindPreviousRICata(i, frontRB)
-
-                frontRB, _tir, _vig = self.surfaces[i].NaiveTrace(
-                    frontRB,
-                    previousRI)
-                if self.surfaces[i].material.name == MIRROR:
-                    propagatingForward = not propagatingForward
-                    # print("    Direction just inverted")
-                # self.surfaces[i].DrawSurface()  # Draw call =====================
-                # DrawRaybatch(frontRB)# Draw call =====================
-                # plt.draw()# Draw call =====================
-                # plt.pause(1)# Draw call =====================
-                frontRP.Append(frontRB, _tir, _vig)
-        else:
-            for i in range(len(self.surfaces)):
-                frontRB, _tir, _vig = self.surfaces[i].NaiveTrace(
-                    frontRB, self._FindPreviousRI(i, frontRB))
-                frontRP.Append(frontRB, _tir, _vig)
+        pupil.SetSamplePoints(bd.array(intersections))
 
 
+    def _TraceFocalPrincipal(self):
+        """Use the rear focus and principal plane for the working focal length."""
+        self.focalPoint = self._TracePrincipalPlane(self.entrancePupil, self.rearPrincipalPlane)
+        self.focalLength = self.focalPoint[Axis.Z.value] - self.rearPrincipalPlane.GetInnerZ()
 
-        # frontRP.DrawPath(40) # Draw call =======
-        # plt.draw() # Draw call =======
-        # plt.pause(30) # Draw call =======
 
-        frontRP = frontRP.PruneAll()
+    def _TracePrincipalPlane(self, pupil, plane, inverted=False, wavelength=LambdaLines['d']):
+        """Intersect collimated incident rays with their emergent lines and fit the focus."""
+        plane.sampleWavelength = wavelength
+        rays = EmitFromObjectSpace(pupil.GetMaxPupilSize() / TWO, numRays=15,
+                                   wavelength=wavelength, halfSide=True)
+        indices = range(len(self.surfaces))
+        if inverted:
+            rays.value[:, 2] = self.totalAxialLength - rays.value[:, 2]
+            rays.value[:, 5] *= -1
+            indices = reversed(indices)
 
-        # mirrorRP = frontRP.MirrorPath()
-        # mirrorRP.DrawPath(40) # Draw call =======
-        # plt.draw()
-        # plt.pause(10)
-        
-        pos, dir = frontRP.ExitingPairs()
+        path = RayPath()
+        path.Append(rays)
+        for i in indices:
+            if self._hasMirrorElement:
+                previousRI, _ = self._FindPreviousRICata(i, rays)
+            else:
+                previousRI = self._FindPreviousRI(i, rays)
+            rays, tir, vig = self.surfaces[i].NaiveTrace(rays, previousRI, inverted)
+            path.Append(rays, tir, vig)
 
-        pos_m = pos.copy()
-        dir_m = dir.copy()
-        pos_m[:, 1] *= -1  # mirror y position
-        dir_m[:, 1] *= -1  # mirror y direction
-        pos_out = np.vstack([pos, pos_m])
-        dir_out = np.vstack([dir, dir_m])
+        path = path.PruneAll()
+        position, direction = path.ExitingPairs()
+        mirror = bd.array([1, -1, 1])
+        focus = path.FindConvergingPoint(bd.vstack([position, position * mirror]),
+                                         bd.vstack([direction, direction * mirror]))
 
-        self.focalPoint = frontRP.FindConvergingPoint(pos_out, dir_out)
-        # DrawPoint(self.focalPoint) # Draw call =======
-
-        intersections = frontRP.EndToEndIntersection() 
+        intersections = path.EndToEndIntersection()
         intersections = intersections[~bd.any(bd.isnan(intersections), axis=1)]
-        
-        # At this point, the on-axis rays does not have an intersection since they're straight throughout. A separate on-axis point is created, copying the z value of the closest intersection point.
-        minPoint = TransversalDistance(intersections)
-        minPoint = intersections[bd.argmin(minPoint)]
-        minPoint = bd.array([ZERO, ZERO, minPoint[Axis.Z.value]])
-        intersections = bd.vstack([intersections, minPoint])
-
-        # Now, with the on-axis point also created, add the updated intersection into the sample points of the principal plane
-        self.frontPrincipalPlane.SetSamplePoints(intersections)
-        #self.frontPincipalPlane.DrawSamplePoints() # Draw call =======
-
-        # Calculate the focal length 
-        self.focalLength = self.focalPoint[Axis.Z.value] - self.frontPrincipalPlane.GetInnerZ()
+        # The axial ray is undeviated. Use the nearest off-axis intersection for its depth.
+        inner = intersections[bd.argmin(TransversalDistance(intersections))]
+        axial = bd.array([ZERO, ZERO, inner[Axis.Z.value]])
+        plane.SetSamplePoints(bd.vstack([intersections, axial]))
+        return focus
 
 
     def _FindPreviousRI(self, index, raybatch):
