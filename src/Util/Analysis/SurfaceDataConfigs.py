@@ -7,51 +7,61 @@ class SurfaceDataType(Enum):
     OpticalPower = 1
     RefractiveIndex = 2
     AbbeNumber = 3
-    PrincipalPlane = 4
-    EntrancePupil = 5
-    W040 = 6
-    W131 = 7
-    W222 = 8
-    W220 = 9
-    W311 = 10
-    SeidelW040C = 11
-    SeidelW131C = 12
-    SeidelW222C = 13
-    SeidelW220C = 14
-    SeidelW311C = 15
-    SeidelSigned = 16
+    RearPrincipalPlane = 4
+    FrontPrincipalPlane = 5
+    EntrancePupil = 6
+    ExitPupil = 7
+    W040 = 8
+    W131 = 9
+    W222 = 10
+    W220 = 11
+    W311 = 12
+    SeidelW040C = 13
+    SeidelW131C = 14
+    SeidelW222C = 15
+    SeidelW220C = 16
+    SeidelW311C = 17
+    SeidelSigned = 18
 
-    W060 = 17
-    W151 = 18
-    W240 = 19
-    W242 = 20
-    W331 = 21
-    W333 = 22
-    W420 = 23
-    W422 = 24
-    W511 = 25
+    W060 = 19
+    W151 = 20
+    W240 = 21
+    W242 = 22
+    W331 = 23
+    W333 = 24
+    W420 = 25
+    W422 = 26
+    W511 = 27
 
-    W080 = 26
-    W171 = 27
-    W260 = 28
-    W262 = 29
-    W351 = 30
-    W353 = 31
-    W440 = 32
-    W442 = 33
-    W444 = 34
-    W531 = 35
-    W533 = 36
-    W620 = 37
-    W622 = 38
-    W711 = 39
+    W080 = 28
+    W171 = 29
+    W260 = 30
+    W262 = 31
+    W351 = 32
+    W353 = 33
+    W440 = 34
+    W442 = 35
+    W444 = 36
+    W531 = 37
+    W533 = 38
+    W620 = 39
+    W622 = 40
+    W711 = 41
 
     # Explicit Seidel sums remain separate from combined optical-path W tracks.
-    SeidelW040 = 40
-    SeidelW131 = 41
-    SeidelW222 = 42
-    SeidelW220 = 43
-    SeidelW311 = 44
+    SeidelW040 = 42
+    SeidelW131 = 43
+    SeidelW222 = 44
+    SeidelW220 = 45
+    SeidelW311 = 46
+
+
+_LayoutReferences = (
+    SurfaceDataType.RearPrincipalPlane,
+    SurfaceDataType.FrontPrincipalPlane,
+    SurfaceDataType.EntrancePupil,
+    SurfaceDataType.ExitPupil,
+)
 
 
 displayConfig = [
@@ -59,14 +69,12 @@ displayConfig = [
     SurfaceDataType.OpticalPower,
     SurfaceDataType.RefractiveIndex,
     SurfaceDataType.AbbeNumber,
-    SurfaceDataType.PrincipalPlane,
-    SurfaceDataType.EntrancePupil,
+    *_LayoutReferences,
 ]
 
 displayConfigAberrations = [
     SurfaceDataType.RayHeight,
-    SurfaceDataType.PrincipalPlane,
-    SurfaceDataType.EntrancePupil,
+    *_LayoutReferences,
     SurfaceDataType.W040,
     SurfaceDataType.W131,
     SurfaceDataType.W222,
@@ -84,8 +92,7 @@ displayConfigAberrations = [
 
 displayConfigAberrations4thOrder = [
     SurfaceDataType.RayHeight,
-    SurfaceDataType.PrincipalPlane,
-    SurfaceDataType.EntrancePupil,
+    *_LayoutReferences,
     SurfaceDataType.W040,
     SurfaceDataType.W131,
     SurfaceDataType.W222,
@@ -95,8 +102,7 @@ displayConfigAberrations4thOrder = [
 
 displayConfigAberrations6thOrder = [
     SurfaceDataType.RayHeight,
-    SurfaceDataType.PrincipalPlane,
-    SurfaceDataType.EntrancePupil,
+    *_LayoutReferences,
     SurfaceDataType.W060,
     SurfaceDataType.W151,
     SurfaceDataType.W240,
@@ -110,8 +116,7 @@ displayConfigAberrations6thOrder = [
 
 displayConfigAberrations8thOrder = [
     SurfaceDataType.RayHeight,
-    SurfaceDataType.PrincipalPlane,
-    SurfaceDataType.EntrancePupil,
+    *_LayoutReferences,
     SurfaceDataType.W080,
     SurfaceDataType.W171,
     SurfaceDataType.W260,
@@ -130,8 +135,7 @@ displayConfigAberrations8thOrder = [
 
 displayConfigSeidelC = [
     SurfaceDataType.RayHeight,
-    SurfaceDataType.PrincipalPlane,
-    SurfaceDataType.EntrancePupil,
+    *_LayoutReferences,
     SurfaceDataType.SeidelW131C,
     SurfaceDataType.SeidelSigned
 ]

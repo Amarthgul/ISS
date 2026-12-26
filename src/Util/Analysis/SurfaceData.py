@@ -81,13 +81,15 @@ def PlotSurfaceData(
     ``lens`` has at least one surface. Supplied ``maxPower``,
     ``PlotTrackLength`` and ``PlotTrackHeight`` are finite positive values.
     The optical layout is always shown. ``SurfaceDataType.RayHeight`` controls
-    its marginal-ray overlay; the other display types control the lower tracks
-    and virtual layout references. ``PlotTrackLength`` frames every aligned axis
+    its marginal-ray overlay. ``FrontPrincipalPlane`` (H), ``RearPrincipalPlane``
+    (H'), ``EntrancePupil`` (EP) and ``ExitPupil`` (XP) are independent layout
+    overlays. Plane positions use the recorded near-axis intersections and
+    are measured from the first vertex. ``PlotTrackLength`` frames every aligned axis
     from the focal point back toward object space. When omitted, the lens total
     axial track length is used. ``PlotTrackHeight`` optionally fixes the layout
     height in millimeters when it is no greater than half ``PlotTrackLength``.
-    ``PlotAllPupilPoints`` draws the complete traced pupil curve instead of its
-    near-axis pupil-plane position.
+    ``PlotAllPupilPoints`` draws the complete traced profile for each selected
+    pupil instead of its near-axis plane.
 
     ``DisplayConfig`` optionally selects tracks for this call; otherwise the
     module's ``displayConfig`` is used. ``displayConfigAberrations`` selects
@@ -134,9 +136,6 @@ def PlotSurfaceData(
     selectedConfig = displayConfig if DisplayConfig is None else DisplayConfig
     selectedTypes = set(selectedConfig)
     wavefrontTracks = [track for track in selectedConfig if track in _WavefrontTracks]
-    showRayHeight = SurfaceDataType.RayHeight in selectedTypes
-    showPrincipalPlane = SurfaceDataType.PrincipalPlane in selectedTypes
-    showEntrancePupil = SurfaceDataType.EntrancePupil in selectedTypes
     trackTypes = []
     chromaticType = next((track for track in _ChromaticSeidelTracks
                           if track in selectedTypes), None)
@@ -201,14 +200,7 @@ def PlotSurfaceData(
     axes = np.atleast_1d(axes)
     layoutAxis = axes[0]
 
-    focus = _DrawLensLayout(
-        layoutAxis,
-        lens,
-        showRayHeight,
-        showPrincipalPlane,
-        showEntrancePupil,
-        PlotAllPupilPoints,
-    )
+    focus = _DrawLensLayout(layoutAxis, lens, selectedTypes, PlotAllPupilPoints)
     focus = focus or _LensFocalPoint(lens)
     plotBounds = _PlotBounds(lens, focus, layoutTrackLength)
 
@@ -705,7 +697,6 @@ def _MarginalRayLayoutData(lens):
         float(rayPath.position[0][0, Axis.Z.value]),
         float(rayPath.position[0][0, Axis.Y.value]),
     )
-    initialHeight = initialPoint[1]
     propagationPoints = [initialPoint]
 
     for positions in rayPath.position[1:]:
@@ -717,7 +708,6 @@ def _MarginalRayLayoutData(lens):
         propagationPoints.append(point)
 
     focus = None
-    principalPlaneZ = None
     if points:
         finalDirection = rayPath.direction[-1][0]
         directionY = float(finalDirection[Axis.Y.value])
@@ -727,10 +717,7 @@ def _MarginalRayLayoutData(lens):
             if distance > 0:
                 focus = (points[-1][0] + distance * directionZ, 0.0)
 
-            distance = (initialHeight - points[-1][1]) / directionY
-            principalPlaneZ = points[-1][0] + distance * directionZ
-
-    return points, focus, principalPlaneZ, propagationPoints
+    return points, focus, propagationPoints
 
 
 def _RayHeightAtAxialPosition(propagationPoints, axialPosition):
@@ -787,9 +774,9 @@ def _DrawStopRayHeightPercentage(axis, stopZ, propagationPoints):
     )
 
 
-def _PupilProfile(lens):
+def _PupilProfile(pupil):
     """Return positive pupil heights and their traced axial positions."""
-    heights, depths = lens.entrancePupil.GetPupilPoints()
+    heights, depths = pupil.GetPupilPoints()
     points = []
     for height, depth in zip(heights, depths):
         height = abs(float(height))
@@ -804,22 +791,19 @@ def _PupilProfile(lens):
     return tuple(zip(*points))
 
 
-def _DrawEntrancePupil(axis, lens, layoutHeight, plotAllPoints):
-    """Draw the entrance pupil as a plane or its complete traced profile."""
-    profile = _PupilProfile(lens)
+def _DrawPupil(axis, pupil, layoutHeight, plotAllPoints, label, color):
+    """Draw the selected pupil as a plane or its complete traced profile."""
+    profile = _PupilProfile(pupil)
     if profile is None:
         return
 
     heights, depths = profile
-    innerHeight = heights[0]
     innerDepth = depths[0]
-    color = "#D34C4C"
 
     if plotAllPoints and len(heights) > 1:
         axis.plot(depths, heights, color=color, alpha=0.48, linewidth=2.4, zorder=4)
-        labelHeight = innerHeight + layoutHeight * 0.04
+        labelZ, labelHeight = depths[-1], heights[-1]
     else:
-        pupil = lens.entrancePupil
         semiDiameter = pupil.clearSemiDiameter
         planeHeight = max(heights) if semiDiameter is None else abs(float(semiDiameter))
         planeHeight = min(planeHeight, layoutHeight)
@@ -832,27 +816,24 @@ def _DrawEntrancePupil(axis, lens, layoutHeight, plotAllPoints):
             solid_capstyle="butt",
             zorder=4,
         )
-        labelHeight = planeHeight + layoutHeight * 0.04
+        labelZ, labelHeight = innerDepth, planeHeight
 
-    axis.text(
-        innerDepth,
-        min(labelHeight, layoutHeight * 1.08),
-        "P'",
+    axis.annotate(
+        label,
+        xy=(labelZ, labelHeight),
+        xytext=(-3 if label == "EP" else 3, 0),
+        textcoords="offset points",
         color=color,
-        alpha=0.8,
-        ha="left",
-        va="bottom",
+        ha="right" if label == "EP" else "left",
+        va="top",
+        bbox={"facecolor": "white", "alpha": 0.8, "edgecolor": "none", "pad": 1},
         fontsize=9,
         zorder=5,
     )
 
 
-def _DrawRearPrincipalPlane(axis, principalPlaneZ, layoutHeight, axialOrigin):
-    """Draw the rear principal plane at the exit-ray back-projection."""
-    if principalPlaneZ is None:
-        return
-
-    color = "#287BB9"
+def _DrawPrincipalPlane(axis, principalPlaneZ, layoutHeight, axialOrigin, label, color, side):
+    """Draw the near-axis plane and its signed distance from the first vertex."""
     axis.plot(
         [principalPlaneZ, principalPlaneZ],
         [0.0, layoutHeight],
@@ -864,13 +845,13 @@ def _DrawRearPrincipalPlane(axis, principalPlaneZ, layoutHeight, axialOrigin):
     )
     labelPosition = (principalPlaneZ, layoutHeight * 1.04)
     axis.annotate(
-        "H'",
+        label,
         xy=labelPosition,
-        xytext=(2, 0),
+        xytext=(2 * side, 0),
         textcoords="offset points",
         color=color,
         alpha=0.8,
-        ha="left",
+        ha="left" if side > 0 else "right",
         va="bottom",
         fontsize=9,
         zorder=5,
@@ -878,11 +859,11 @@ def _DrawRearPrincipalPlane(axis, principalPlaneZ, layoutHeight, axialOrigin):
     axis.annotate(
         f"{principalPlaneZ - axialOrigin:.2f} mm",
         xy=labelPosition,
-        xytext=(16, 1),
+        xytext=(16 * side, 1),
         textcoords="offset points",
         color=color,
         alpha=0.8,
-        ha="left",
+        ha="left" if side > 0 else "right",
         va="bottom",
         fontsize=7,
         zorder=5,
@@ -921,14 +902,7 @@ def _StopHeight(lens, stopIndex, layoutHeight):
     return layoutHeight
 
 
-def _DrawLensLayout(
-        axis,
-        lens,
-        showRayHeight,
-        showPrincipalPlane,
-        showEntrancePupil,
-        plotAllPupilPoints,
-):
+def _DrawLensLayout(axis, lens, selectedTypes, plotAllPupilPoints):
     """Draw the positive-half lens cross section and selected ray references."""
     for frontSurface, rearSurface in _LensElements(lens):
         polygonZ, polygonY = _ElementPolygon(frontSurface, rearSurface)
@@ -959,16 +933,11 @@ def _DrawLensLayout(
 
     rayPoints = []
     focus = None
-    principalPlaneZ = None
     propagationPoints = []
+    showRayHeight = SurfaceDataType.RayHeight in selectedTypes
     hasStop = any(isinstance(surface, Stop) for surface in lens.surfaces)
-    if showRayHeight or showPrincipalPlane or hasStop:
-        (
-            rayPoints,
-            focus,
-            principalPlaneZ,
-            propagationPoints,
-        ) = _MarginalRayLayoutData(lens)
+    if showRayHeight or hasStop:
+        rayPoints, focus, propagationPoints = _MarginalRayLayoutData(lens)
 
     layoutHeight = _LayoutHeight(lens)
     for surfaceIndex, surface in enumerate(lens.surfaces):
@@ -1001,16 +970,24 @@ def _DrawLensLayout(
                 )
                 axis.scatter([focus[0]], [focus[1]], color="#A63832", s=18, zorder=5)
 
-    if showEntrancePupil:
-        _DrawEntrancePupil(axis, lens, layoutHeight, plotAllPupilPoints)
+    if SurfaceDataType.EntrancePupil in selectedTypes:
+        _DrawPupil(axis, lens.entrancePupil, layoutHeight, plotAllPupilPoints, "EP", "#D34C4C")
+    if SurfaceDataType.ExitPupil in selectedTypes:
+        _DrawPupil(axis, lens.exitPupil, layoutHeight, plotAllPupilPoints, "XP", "#087E78")
 
-    if showPrincipalPlane:
-        _DrawRearPrincipalPlane(
-            axis,
-            principalPlaneZ,
-            layoutHeight,
-            float(lens.surfaces[0].cumulativeThickness),
-        )
+    planes = []
+    for option, plane, label, color in (
+        (SurfaceDataType.FrontPrincipalPlane, lens.frontPrincipalPlane, "H", "#8064AD"),
+        (SurfaceDataType.RearPrincipalPlane, lens.rearPrincipalPlane, "H'", "#287BB9"),
+    ):
+        if option in selectedTypes and len(plane._zDepth):
+            planes.append((float(plane.GetInnerZ()), label, color))
+
+    # Principal planes can cross. Place their captions on the outside of the pair.
+    origin = float(lens.surfaces[0].cumulativeThickness)
+    for index, (z, label, color) in enumerate(sorted(planes)):
+        side = -1 if index == 0 and len(planes) == 2 else 1
+        _DrawPrincipalPlane(axis, z, layoutHeight, origin, label, color, side)
 
     axis.axhline(0.0, color="#303030", linewidth=0.9, zorder=3)
     axis.set_ylabel("Height (mm)")
