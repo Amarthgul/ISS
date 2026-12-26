@@ -88,12 +88,7 @@ class EvenAspheric(Surface):
             return
 
         # Find equal-radius envelope (GPU-friendly, deterministic)
-        env = self._FindTightEqualRadiusEnvelope(
-            C=self.clearSemiDiameter,
-            nr=2048,  # radial samples (increase for tighter fit)
-            nR=128,  # radius grid samples (log-spaced)
-            margin=0.0  # optional safety inflation of the envelope
-        )
+        env = self._FindTightEqualRadiusEnvelope(C)
 
         Rs = env['radius']  # shared signed radius
         z_v_lower = env['lower']['vertex_z']  # offset relative to asphere vertex
@@ -128,17 +123,16 @@ class EvenAspheric(Surface):
         o = incidentRaybatch.Position()  # (N,3)
         d = incidentRaybatch.Direction()  # (N,3)
         N = o.shape[0]
-        C = self.clearSemiDiameter
 
         # --- proxy sphere centers (z only) and shared signed radius
         zc_lo, zc_hi = self._ProxyCentersZ()  # floats
         Rs = float(self.boundingSurfaceF.radius)  # signed
 
         # --- intersect with both proxies to form a bracket [t_lo, t_hi]
-        t1, v1 = self._IntersectRaySphereCenterz(o, d, zc_lo, abs(Rs))
-        t2, v2 = self._IntersectRaySphereCenterz(o, d, zc_hi, abs(Rs))
+        t1, v1 = self._IntersectRaySphereCenterz(o, d, zc_lo, Rs)
+        t2, v2 = self._IntersectRaySphereCenterz(o, d, zc_hi, Rs)
 
-        # valid bracket begins where both proxies intersect and at least one t>0
+        # Both proxies must intersect. Test forward travel at the solved point.
         valid = v1 & v2
         # build bracket
         t_lo = bd.minimum(t1, t2)
@@ -172,7 +166,7 @@ class EvenAspheric(Surface):
             r = bd.sqrt(bd.maximum(r2, 0.0))
             dzdr = self._AsphereDzDr(r)
             numer = x * d[:, 0] + y * d[:, 1]
-            dzdt_asph = bd.where(r > 0, dzdr * (numer / r), bd.zeros_like(r))
+            dzdt_asph = dzdr * numer / bd.where(r > 0, r, 1.0)
             return d[:, 2] - dzdt_asph
 
         # Evaluate at bracket ends
@@ -234,27 +228,19 @@ class EvenAspheric(Surface):
             t_lo = bd.where(go_left, t_lo, t_mid)
             F_lo = bd.where(go_left, F_lo, F_mid)
 
-        t_star = 0.5 * (t_lo + t_hi)
+        # Interpolate within the final bracket to preserve roots at either endpoint.
+        span = F_hi - F_lo
+        t_star = t_lo - (t_hi - t_lo) * F_lo / bd.where(span != 0, span, 1.0)
 
         # Compute intersection points
         P = bd.stack([o[:, 0] + t_star * d[:, 0],
                       o[:, 1] + t_star * d[:, 1],
                       o[:, 2] + t_star * d[:, 2]], axis=1)
 
-        # Field-stop mask on the asphere: r <= C
-        r_ok = bd.sqrt(P[:, 0] ** 2 + P[:, 1] ** 2) < C
         t_ok = bd.isfinite(t_star) & (t_star > 0)
-
-        inter_mask = solvable & r_ok & t_ok
-
-        if not inter_mask.any():
-            vignette = ~inter_mask
-            return bd.zeros((0, 3)), bd.zeros(0, dtype=bd.bool_), vignette
-
-        # Return like Surface._SphericalIntersection:
-        return P[inter_mask], \
-            bd.zeros(P[inter_mask].shape[0], dtype=bd.bool_), \
-            ~inter_mask
+        inter_mask = solvable & t_ok & self._ApertureMask(P)
+        points = P[inter_mask]
+        return points, bd.zeros(points.shape[0], dtype=bd.bool_), ~inter_mask
 
 
     def Normal(self, intersections):
@@ -441,8 +427,7 @@ class EvenAspheric(Surface):
             d_base = bd.zeros_like(r)
         else:
             sqrt_term = bd.sqrt(bd.maximum(0, 1 - (1 + self.K) * r2 / self.radius ** 2))
-            denom = (1 + sqrt_term) * sqrt_term
-            d_base = (2 * r / self.radius) * (1 / (1 + sqrt_term) + (1 + self.K) * r2 / (self.radius ** 2 * denom))
+            d_base = r / (self.radius * sqrt_term)
 
         # asphere derivative: sum A[i] * 2(i+1) * r^(2(i+1)-1)
         d_asph = bd.zeros_like(r)
@@ -462,11 +447,8 @@ class EvenAspheric(Surface):
         return zc_lo, zc_hi
 
 
-    def _IntersectRaySphereCenterz(self, o, d, zc, Rs_abs):
-        """
-        Intersection t with a sphere centered at (0,0,zc), radius |Rs_abs|.
-        Returns t (nearest side by sign rule) and a validity mask (discriminant>=0).
-        """
+    def _IntersectRaySphereCenterz(self, o, d, zc, Rs):
+        """Return ray parameters for the vertex cap of a signed proxy sphere and a hit mask."""
         ocx = o[:, 0]
         ocy = o[:, 1]
         ocz = o[:, 2] - zc
@@ -475,44 +457,21 @@ class EvenAspheric(Surface):
         dz = d[:, 2]
 
         a = dx * dx + dy * dy + dz * dz
-        b = 2.0 * (ocx * dx + ocy * dy + ocz * dz)
-        c = (ocx * ocx + ocy * ocy + ocz * ocz) - (Rs_abs * Rs_abs)
-
-        disc = b * b - 4 * a * c
+        # Use the perpendicular distance to avoid cancellation for distant sources.
+        projection = ocx * dx + ocy * dy + ocz * dz
+        cross2 = ((ocy * dz - ocz * dy) ** 2 + (ocz * dx - ocx * dz) ** 2
+                  + (ocx * dy - ocy * dx) ** 2)
+        disc = a * Rs ** 2 - cross2
         valid = disc >= 0
 
-        t = bd.full_like(a, bd.nan)
-
-        # Make the “if” scalar-safe on CuPy:
-        if bool(valid.any()):
-            sd = bd.sqrt(disc[valid])
-            t0 = (-b[valid] - sd) / (2 * a[valid])
-            t1 = (-b[valid] + sd) / (2 * a[valid])
-
-            # For proxy bracketing, the most robust choice is:
-            # pick the nearest positive root (independent of dz and sign(Rs))
-            # This avoids side-dependent surprises for “backwards” rays.
-            t_near = bd.where(t0 > 0, t0, t1)
-            t_far = bd.where(t0 > 0, t1, t0)
-
-            # Alternatively, if near/far rule tied to dz & sign(Rs) is wanted, compute mask_far on the valid slice:
-            # mask_far = (bd.sign(self.boundingSurfaceF.radius) != bd.sign(dz[valid]))
-            # t_sel = bd.where(mask_far, t_far, t_near)
-            # Otherwise, just take the nearest positive:
-            t_sel = t_near
-
-            # If both roots are negative, keep NaN:
-            has_pos = (t_near > 0) | (t_far > 0)
-            t_sel = bd.where(has_pos, t_sel, bd.full_like(t_sel, bd.nan))
-
-            # masked assignment writes M values into N-slot vector
-            t = t.copy()
-            t[valid] = t_sel
-
+        # The vertex cap is the far root when tracing against the signed radius.
+        offset = bd.sqrt(bd.maximum(disc, 0.0))
+        far = Rs * dz < 0
+        t = (bd.where(far, offset, -offset) - projection) / a
         return t, valid
 
 
-    def _FindTightEqualRadiusEnvelope(self, C, nr=2048, nR=128, margin=0.0):
+    def _FindTightEqualRadiusEnvelope(self, C, nr=2048, nR=128, margin=1e-8):
         """
         Find two enclosing spherical surfaces with the SAME radius (signed),
         that minimize the max gap thickness over r∈[0,C].
@@ -521,13 +480,13 @@ class EvenAspheric(Surface):
               'radius': signed_Rs,                      # shared radius (float)
               'lower': {'radius': signed_Rs, 'vertex_z': z_v_lower},
               'upper': {'radius': signed_Rs, 'vertex_z': z_v_upper},
-              'thickness': Tmin,
+              'thickness': zhi - zlo,
               'sign': +1 or -1
             }
         Notes:
           - 'vertex_z' are offsets relative to the asphere vertex (z=0 at r=0).
           - To place these in world coords, add your cumulative thickness.
-          - margin>0 can inflate the envelope to add safety (e.g., margin=1e-9).
+          - margin pads each side against sampling and roundoff errors.
         """
         # radial samples
         r = bd.linspace(0.0, float(C), int(nr))
@@ -539,7 +498,7 @@ class EvenAspheric(Surface):
         # search |R| on a log grid (deterministic, GPU-friendly)
         Rs_grid = bd.exp(bd.linspace(bd.log(Rlo), bd.log(Rhi), int(nR)))
 
-        best = None  # (Tmin, Rs_abs, sign, z_v_lower, z_v_upper)
+        best = None  # (sampled thickness, absolute radius, sign, sampled sag difference)
 
         for sign_rs in (+1, -1):
             # Broadcast r:(nr,1), Rs_grid:(1,nR) -> g:(nr,nR)
@@ -554,21 +513,28 @@ class EvenAspheric(Surface):
             j = int(bd.argmin(T)) if backend_name == "cupy" else int(T.argmin())
             Tmin = float(T[j])
             Rs_best = float(Rs_grid[j])
-            z_v_lower = float(hmin[j] - margin)
-            z_v_upper = float(hmax[j] + margin)
+            if best is None or Tmin < best[0]:
+                best = Tmin, Rs_best, sign_rs, H[:, j]
 
-            cand = (Tmin, Rs_best, sign_rs, z_v_lower, z_v_upper)
-            if (best is None) or (Tmin < best[0]):
-                best = cand
-
-        Tmin, Rs_abs, sign_rs, zlo, zhi = best
+        _, Rs_abs, sign_rs, gap = best
         signed_Rs = sign_rs * Rs_abs
+
+        # Extrema of the sag difference can lie between coarse samples.
+        # Refine each turning point and both ends of the clear aperture.
+        delta = bd.diff(gap)
+        turns = bd.flatnonzero(delta[:-1] * delta[1:] <= 0) + 1
+        centers = bd.concatenate((r[:1], r[turns], r[-1:]))
+        step = C / (nr - 1)
+        fine = bd.clip(centers[:, None] + bd.linspace(-step, step, 4097), 0., C)
+        offsets = self._SagAsphereVec(fine) - self._SphereShapeG(fine, Rs_abs, sign_rs)
+        zlo = float(offsets.min()) - margin
+        zhi = float(offsets.max()) + margin
 
         return {
             'radius': signed_Rs,
             'lower': {'radius': signed_Rs, 'vertex_z': zlo},
             'upper': {'radius': signed_Rs, 'vertex_z': zhi},
-            'thickness': Tmin,
+            'thickness': zhi - zlo,
             'sign': sign_rs
         }
 

@@ -8,7 +8,7 @@ from Util.Misc import TransversalDistance, RectPath
 from Util.SpatialEllipse import SpatialCircle
 from Util.Sampling import RandomEllipticalDistribution
 from Util.DiaphragmSVG import SingleEndPinnedDiaphragm
-from Util.Analysis.PAEFL import LensPartitionFL
+from Util.Analysis.PAEFL import LensPartitionFL, SingleGroup
 from Util.Analysis.Paraxial import GaussianImageDistance, SurfaceMatrix, SystemMatrix
 from Util.Analysis.SurfaceData import PlotSurfaceData
 from Util.Analysis.Seidel import ComputeSeidel, ComputeSeidelCoefficients
@@ -546,9 +546,12 @@ class Lens:
             groupFocalLengthInfo = "  ".join(
                 f"{float(fl):.{FLP}f}" for fl in groupFocalLengths
             )
-            info += "Per group FF:    \t" + groupFocalLengthInfo + "\n"
+            info += "Per group FF:    \t" + groupFocalLengthInfo
 
-
+        beforeStop = SingleGroup(self.surfaces[:self.stopIndex], "d")
+        afterStop = SingleGroup(self.surfaces[self.stopIndex + 1:], "d")
+        info += f"\nEFL before stop:\t{float(beforeStop):.{FLP}f} mm\n"
+        info += f"EFL after stop:  \t{float(afterStop):.{FLP}f} mm\n"
 
         return info
 
