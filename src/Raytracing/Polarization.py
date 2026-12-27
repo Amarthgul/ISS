@@ -5,7 +5,10 @@ Circular polarization and phase retardance (including TIR) are omitted.
 Operations accept empty batches and use the configured NumPy/CuPy backend.
 """
 
-from Util.Backend import backend as bd
+from Util.Backend import backend as bd, USE_JIT
+
+if USE_JIT:
+    from Kernels.Polarization import DielectricCoherency as DielectricCoherencyJIT
 
 
 def TransverseBasis(direction):
@@ -50,7 +53,7 @@ def FresnelAmplitudes(incident, normal, n_in, n_out):
     dp = n_out*ci + n_in*ct
     rs = (n_in*ci - n_out*ct) / bd.where(ds == 0, 1.0, ds)
     rp = (n_out*ci - n_in*ct) / bd.where(dp == 0, 1.0, dp)
-    same_medium = n_in == n_out
+    same_medium = bd.equal(n_in, n_out)
     rs = bd.where(same_medium, 0.0, rs)
     rp = bd.where(same_medium, 0.0, rp)
     tir = discriminant < 0.0
@@ -87,6 +90,9 @@ def InterfaceCoherency(terms, incident, normal, outgoing, amplitude_s, amplitude
 
 def DielectricCoherency(terms, incident, normal, outgoing, n_in, n_out, reflection=False):
     """One reflected or transmitted branch, always using the incident state."""
+    if USE_JIT:
+        return DielectricCoherencyJIT(terms, incident, normal, outgoing, n_in, n_out, reflection)
+
     rs, rp, ts, tp = FresnelAmplitudes(incident, normal, n_in, n_out)
     if reflection:
         return InterfaceCoherency(terms, incident, normal, outgoing, rs, rp)

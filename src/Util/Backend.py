@@ -1,4 +1,6 @@
 
+from importlib.util import find_spec
+
 import numpy
 
 """
@@ -13,6 +15,7 @@ All rights reserved.
 """
 
 FORCE_CPU = False
+ENABLE_JIT = True
 
 global JAX_AVAILABLE
 global CUPY_CUDA_AVAILABLE
@@ -37,13 +40,24 @@ if FORCE_CPU:
     backend_name = 'numpy'
 
 
+def _UseJIT(enabled):
+    return (enabled and backend_name == 'cupy'
+            and find_spec('cupyx') is not None
+            and find_spec('cupyx.jit') is not None)
+
+
+USE_JIT = _UseJIT(ENABLE_JIT)
+
+
 def constant(value):
     return backend.array(value)
 
 
-def set_backend(name: str):
-    """ Set the backend for the simulations
-    This way, all methods of the backend object will be replaced.
+def set_backend(name: str, *, use_jit: bool = ENABLE_JIT):
+    """Select the backend before importing simulation modules.
+
+    These modules bind their arrays and kernels at import time. CUDA uses
+    CuPy array operations alone when JIT is disabled or unavailable.
     Args:
         name: name of the backend. Allowed backend names:
             - ``CPU``
@@ -58,6 +72,7 @@ def set_backend(name: str):
         )
     global backend
     global backend_name
+    global USE_JIT
 
     # change backend
     if name == "CPU":
@@ -69,6 +84,8 @@ def set_backend(name: str):
         backend_name = 'cupy'
     else:
         raise RuntimeError(f'unknown backend "{name}"')
+
+    USE_JIT = _UseJIT(use_jit)
 
 
 def GetBackend():

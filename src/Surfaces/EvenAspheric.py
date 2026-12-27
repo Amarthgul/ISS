@@ -4,9 +4,12 @@ from scipy.optimize import minimize_scalar
 
 from .Surface import *
 from Util.Backend import backend as bd
-from Util.Backend import constant, backend_name
+from Util.Backend import constant, backend_name, USE_JIT
 from Util.PltPlot import DrawAspherical, DrawAsphericalProfile, DrawSphericalProfile
 from Util.Globals import ORIGIN, OBJ_FACING, ZERO, ONE, TWO, INFINITY, Axis, SURFACE_COLOR, BOUNDARY_COLOR
+
+if USE_JIT:
+    from Kernels.Aspheric import AsphericIntersection, AsphericNormal
 
 
 
@@ -119,6 +122,11 @@ class EvenAspheric(Surface):
             dummy_bool (M,)   # kept for compatibility; all False
             vignette_mask (N,)# True where ray did NOT produce a valid intersection
         """
+        if USE_JIT:
+            return AsphericIntersection(
+                incidentRaybatch.value, self.boundingSurfaceF.radiusCenter,
+                self.boundingSurfaceB.radiusCenter, self.boundingSurfaceF.radius,
+                self.frontVertex, self.radius, self.K, self.asphCoef, self._ApertureMask)
         
         o = incidentRaybatch.Position()  # (N,3)
         d = incidentRaybatch.Direction()  # (N,3)
@@ -250,6 +258,9 @@ class EvenAspheric(Surface):
         Returns: (N,3) bd.array of unit normals.
 
         """
+        if USE_JIT:
+            return AsphericNormal(intersections, self.radius, self.K, self.asphCoef)
+
         x = intersections[:, 0]
         y = intersections[:, 1]
 
@@ -362,7 +373,7 @@ class EvenAspheric(Surface):
             base = r2 / (self.radius * (1 + sqrt_term))
 
         # even asphere terms starting at r^2 (A2, A4, ...)
-        asph = bd.zeros_like(r2)
+        asph = bd.zeros_like(r2, dtype=bd.float64)
         for i, a in enumerate(self.asphCoef):
             asph += a * r2 ** (i + 1)
 

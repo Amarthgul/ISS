@@ -4,7 +4,7 @@ from enum import Enum
 import matplotlib.pyplot as plt
 
 from Util.Backend import backend as bd 
-from Util.Backend import constant
+from Util.Backend import constant, USE_JIT
 from Util.Sampling import CircularDistribution, RandomEllipticalDistribution
 from Util.Misc import Magnitude, ArrayMagnitude, Normalized, ArrayNormalized, PointsInTriangle
 from Util.Globals import ORIGIN, OBJ_FACING, ZERO, ONE, TWO, INFINITY, Axis, SURFACE_COLOR, BOUNDARY_COLOR, MIRROR
@@ -19,6 +19,10 @@ from Material import Material
 
 from .SurfaceModulator import Dust
 from .OnionRing import OnionRing
+
+if USE_JIT:
+    from Kernels.Intersections import PlaneIntersection, SphericalIntersection
+    from Kernels.Transmission import Transmit
 
 class CurvatureType(Enum):
     Standard = 0      # Spherical element
@@ -549,34 +553,32 @@ class Surface:
             TIR = bd.zeros_like(incidentRaybatch.Wavelength()).astype(bool)
             return incidentRaybatch, TIR, boolVig, None
 
-        #DrawPoints(intersections) # ======= Draw call
-
-        # Orient normals against the incident rays.
         normals = self.Normal(intersections)
-        normals[bd.sum(incidentRaybatch.Direction()[~boolVig] * normals, axis=1) > 0] *= -1
-
-        if self.onionRing is not None:
-            normals = self.onionRing.NormalBlend(normals, intersections)
-        
-        # Truncate the rays that are vignetted 
-        directions = incidentRaybatch.Direction()[~boolVig]
-
-        # Accquire the index of refractions (resp. wavelength)
-        n1 = self.material.RI(incidentRaybatch.Wavelength()[~boolVig])
-        n2 = previousRI[~boolVig]
+        clear = ~boolVig
+        # Boolean indexing gives transmission its own writable copy of the rays.
+        incoming = incidentRaybatch.value[clear]
+        n1 = self.material.RI(incoming[:, 6])
+        n2 = previousRI[clear]
         # If the ray hits from the behind, RI needs to be swapped 
         if(inverted):
             n1, n2 = n2, n1
 
-        # Only the non vignetted rays goes into refraction 
-        refracted, TIR, _temp = Refract(directions, normals, n2, n1)
+        if USE_JIT and not reflection and self.onionRing is None:
+            transmitted, TIR = Transmit(incoming, intersections, normals, n2, n1)
+            mainRB = RayBatch(transmitted)
+        else:
+            directions = incoming[:, 3:6]
+            normals[bd.sum(directions * normals, axis=1) > 0] *= -1
+            if self.onionRing is not None:
+                normals = self.onionRing.NormalBlend(normals, intersections)
 
-        mainRB = RayBatch(bd.copy(incidentRaybatch.value[~boolVig][~TIR]))
-        mainRB.SetPosition(intersections[~TIR])
-        mainRB.SetDirection(refracted, transport=False)
-        mainRB.SetRadianceTerms(DielectricCoherency(
-            incidentRaybatch.RadianceTerms()[~boolVig][~TIR],
-            directions[~TIR], normals[~TIR], refracted, n2[~TIR], n1[~TIR]))
+            refracted, TIR, _temp = Refract(directions, normals, n2, n1)
+            mainRB = RayBatch(incoming[~TIR])
+            mainRB.SetPosition(intersections[~TIR])
+            mainRB.SetDirection(refracted, transport=False)
+            mainRB.SetRadianceTerms(DielectricCoherency(
+                mainRB.RadianceTerms(), directions[~TIR], normals[~TIR], refracted,
+                n2[~TIR], n1[~TIR]))
 
         strayRB = None
 
@@ -585,21 +587,21 @@ class Surface:
             # These reflected are the reflected component form the refracted due to fresnel
             reflected = Reflect(directions, normals)
 
-            strayRB = RayBatch(bd.copy(incidentRaybatch.value[~boolVig][~TIR]))
+            strayRB = RayBatch(incoming[~TIR])
             strayRB.SetPosition(intersections[~TIR])
             strayRB.SetDirection(reflected[~TIR], transport=False)
             strayRB.SetRadianceTerms(DielectricCoherency(
-                incidentRaybatch.RadianceTerms()[~boolVig][~TIR],
+                strayRB.RadianceTerms(),
                 directions[~TIR], normals[~TIR], reflected[~TIR],
                 n2[~TIR], n1[~TIR], reflection=True))
 
 
             # TIR are the reverted selection
-            tirRB = RayBatch(bd.copy(incidentRaybatch.value[~boolVig][TIR]))
+            tirRB = RayBatch(incoming[TIR])
             tirRB.SetPosition(intersections[TIR])
             tirRB.SetDirection(reflected[TIR], transport=False)
             tirRB.SetRadianceTerms(DielectricCoherency(
-                incidentRaybatch.RadianceTerms()[~boolVig][TIR],
+                tirRB.RadianceTerms(),
                 directions[TIR], normals[TIR], reflected[TIR],
                 n2[TIR], n1[TIR], reflection=True))
 
@@ -789,6 +791,8 @@ class Surface:
         """
         Given a plane, calculate the intersection of the rays on the plane.
         """
+        if USE_JIT:
+            return PlaneIntersection(incomingRaybatch.value, self.frontVertex, self._axis, self._ApertureMask)
 
         position = incomingRaybatch.Position()
         direction = incomingRaybatch.Direction()
@@ -800,7 +804,7 @@ class Surface:
         parallel_mask = bd.isclose(denom, 0)
 
         # 3) Solve for parameter t along the ray
-        t = bd.dot((self.frontVertex - position), self._axis) / denom
+        t = bd.dot((self.frontVertex - position), self._axis) / bd.where(parallel_mask, 1, denom)
 
         # 4) Valid “forward” hits must have t >= 0 and not be parallel
         forward_mask = (~parallel_mask) & (t >= 0)
@@ -827,6 +831,9 @@ class Surface:
         """
         Given a spherical surface, calculate the intersection of the rays on the surface.
         """
+        if USE_JIT:
+            return SphericalIntersection(incomingRaybatch.value, self.radiusCenter, self.radius, self._ApertureMask)
+
         position = incomingRaybatch.Position()
         direction = incomingRaybatch.Direction()
 
@@ -834,13 +841,11 @@ class Surface:
         # Translate to sphere's local space
         oc = position - self.radiusCenter
         
-        # Coefficients for quadratic equation
-        a = bd.sum(direction**TWO, axis=1) 
-        b = 2.0 * bd.sum(oc * direction, axis=1)
-        c = bd.sum(oc**TWO, axis=1) - self.radius**TWO
-
-        # Discriminant
-        discriminant = b ** TWO - constant(4) * a * c
+        # Match the asphere proxies and JIT path at large object distances.
+        a = bd.sum(direction * direction, axis=1)
+        projection = bd.sum(oc * direction, axis=1)
+        cross = bd.cross(oc, direction)
+        discriminant = a * self.radius * self.radius - bd.sum(cross * cross, axis=1)
     
         # Some rays are not going to interset with the sphere at all, select only the ones that will have an intersection with the sphere  
         intersetIndices = discriminant > 0
@@ -848,8 +853,9 @@ class Surface:
         # print("theoretical inter: ", bd.sum(intersetIndices))
 
         # Calculate t values
-        t1 = (-b - bd.sqrt(discriminant)) / (TWO * a)
-        t2 = (-b + bd.sqrt(discriminant)) / (TWO * a)
+        offset = bd.sqrt(bd.maximum(discriminant, 0.0))
+        t1 = (-offset - projection) / a
+        t2 = (offset - projection) / a
 
         # This t value is to determine which side of the spherical surface is the right intersection 
         t = t1 

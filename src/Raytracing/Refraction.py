@@ -2,7 +2,10 @@
 
 
 
-from Util.Backend import backend as bd 
+from Util.Backend import backend as bd, USE_JIT
+
+if USE_JIT:
+    from Kernels.Refraction import Refract as RefractJIT
 
 
 
@@ -17,6 +20,8 @@ def Refract(incident, normal, n1, n2):
 
     :return: Array of refracted vectors (shape: Nx3), index of TIR rays, a Null vignette array.
     """
+    if USE_JIT:
+        return RefractJIT(incident, normal, n1, n2)
 
     # Normalize incident and normal vectors
     incident = incident / bd.linalg.norm(incident, axis=1, keepdims=True)

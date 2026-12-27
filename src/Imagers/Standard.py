@@ -6,12 +6,15 @@ from enum import Enum
 from Surfaces.Surface import FieldStopType, Surface
 from Raytracing.Polarization import TransportCoherency
 from Util.Backend import backend as bd
-from Util.Backend import backend_name
+from Util.Backend import backend_name, USE_JIT
 from Util.PltPlot import Reset2D, DrawPlane
 from Util.Globals import INFINITY, ZERO, ONE, TWO, Axis, OUTPUT_TYPE, COLOR_PDF
 from Util.ColorWavelength import WavelengthToRGB
 from Util.ImageIO import SaveAsEXR
 from Util.Misc import PointsInTriangle, NumpyConversion
+
+if USE_JIT:
+    from Kernels.Integration import DetectorPixels, DepositRGB
 
 
 class AOVSchema(Enum):
@@ -87,7 +90,7 @@ class StdImager(Surface):
         """
         This should be called last.
         """
-        self._zPos = self._lensLength + self.BFD
+        self._zPos = bd.asarray(self._lensLength + self.BFD)
 
         if (self.gatePoints is None):
             self.gatePoints = bd.array([
@@ -503,31 +506,24 @@ class StdImager(Surface):
         """
 
         pxPitch = self.width / self.horizontalPx
-        pxOffset = bd.array([self.horizontalPx / 2, self.verticalPx / 2, 0])
-
-        # Rays that arrived at the image plane
-        rayHitMask = bd.isclose(intersectRayBatch.value[:, 2], self._zPos)
-
-        # Convert hit positions to pixel coords
-        rayPos = bd.floor(intersectRayBatch.Position()[rayHitMask] / pxPitch + pxOffset).astype(int)[:, :2]
+        if USE_JIT:
+            rayPos, rayHitMask = DetectorPixels(
+                intersectRayBatch.value, self._zPos, pxPitch, self.horizontalPx, self.verticalPx)
+        else:
+            pxOffset = bd.array([self.horizontalPx / 2, self.verticalPx / 2])
+            rayHitMask = bd.isclose(intersectRayBatch.value[:, 2], self._zPos)
+            rayPos = bd.floor(intersectRayBatch.value[:, :2] / pxPitch + pxOffset)
+            rayHitMask &= (
+                (rayPos[:, 0] >= 0) & (rayPos[:, 0] < self.horizontalPx) &
+                (rayPos[:, 1] >= 0) & (rayPos[:, 1] < self.verticalPx)
+            )
+            rayPos = rayPos[rayHitMask].astype(int)
         aovValues = self._ExtractAOVValues(intersectRayBatch, rayHitMask)
 
         # Per-ray radiance + channel id + wavelength
         radiant = intersectRayBatch.PolarizedRadiance(polarized)[rayHitMask]
         chan = intersectRayBatch.Channel()[rayHitMask].astype(int)
         wavelength = intersectRayBatch.Wavelength()[rayHitMask]
-
-        # Mask out hits outside the imager area (avoid negative indexing issues)
-        in_bounds = (
-                (rayPos[:, 0] >= 0) & (rayPos[:, 0] < self.horizontalPx) &
-                (rayPos[:, 1] >= 0) & (rayPos[:, 1] < self.verticalPx)
-        )
-        rayPos = rayPos[in_bounds]
-        radiant = radiant[in_bounds]
-        chan = chan[in_bounds]
-        wavelength = wavelength[in_bounds]
-        if aovValues is not None:
-            aovValues = aovValues[in_bounds]
 
         # =================================================================================================
         # Hook: allow subclasses to alter rays before deposition (e.g. CFA shift, lateral scattering, etc.)
@@ -554,29 +550,18 @@ class StdImager(Surface):
             chan=chan
         )
 
-        # Create pixel grids
-        radiantGridR = bd.zeros((self.horizontalPx, self.verticalPx))
-        radiantGridG = bd.zeros((self.horizontalPx, self.verticalPx))
-        radiantGridB = bd.zeros((self.horizontalPx, self.verticalPx))
+        if overExpNoiseRemoval is not None:
+            for c in range(3):
+                mask = chan == c
+                values = radiant[mask]
+                if values.size and bd.max(values) > bd.mean(values):
+                    radiant[mask] = self._PruneHighOutliers(values, overExpNoiseRemoval)
 
-        # Deposit per channel (and prune outliers per-channel, like the wavelength loop did)
-        for c, grid in ((0, radiantGridR), (1, radiantGridG), (2, radiantGridB)):
-            m = (chan == c)
-            if not bd.any(m):
-                continue
-
-            pos_c = rayPos[m]
-            rad_c = radiant[m]
-
-            # Try to remove the outlier over-exposed rays (same condition style as _integralRays)
-            if (overExpNoiseRemoval is not None) and (bd.max(rad_c) > bd.mean(rad_c)):
-                # print(self._IncidentStats(intersectRayBatch))
-                rad_c = self._PruneHighOutliers(rad_c, overExpNoiseRemoval)
-
-            bd.add.at(grid, (pos_c[:, 0], pos_c[:, 1]), rad_c)
-
-        # Stack to RGB image
-        rgb_image = bd.stack((radiantGridR, radiantGridG, radiantGridB), axis=-1)
+        if USE_JIT:
+            rgb_image = DepositRGB(rayPos, chan, radiant, self.horizontalPx, self.verticalPx)
+        else:
+            rgb_image = bd.zeros((self.horizontalPx, self.verticalPx, 3))
+            bd.add.at(rgb_image, (rayPos[:, 0], rayPos[:, 1], chan), radiant)
 
         return self._CombineRGBAndAOV(rgb_image, rayPos, aovValues, baseImg)
 

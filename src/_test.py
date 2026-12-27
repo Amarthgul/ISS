@@ -176,18 +176,16 @@ def MaterialLookUp():
     # Example usage:
     excel_file = ReadSheet()
 
-    line = 'd'
+    line = 'D'
     stats = [
-        [1.691  ,  54.7],
-        [1.717  ,  29.5],
-        [1.713  ,  53.8],
-        [1.669  ,  45],
-        [1.805  ,  25.4],
-        [1.713  ,  53.8],
-        [1.622  ,  36],
-        [1.805  ,  25.4],
-        [1.504  ,  67],
-        [1.603  ,  60.5]
+        [1.5038  ,  66.7],
+        [1.48697 ,   70.3],
+        [1.7205  ,  50.3],
+        [1.60739 ,   59.5],
+        [1.56993 ,   57.5],
+        [1.625   , 53.3],
+        [1.71966 ,   29.3],
+        [1.642   , 58.1]
     ]
 
     result_df = FindClosestMaterialsBatch(excel_file, line, stats, top_k=12, writePath=RectPath("resources/")).to_string(index=False)
@@ -219,7 +217,7 @@ def EFL():
     # lens = ZeissHologon15mmf8()
     from Util.Analysis.SurfaceData import displayConfigAberrations, displayConfigAberrations4thOrder, displayConfigAberrations6thOrder, displayConfigAberrations8thOrder
 
-    lens = LensFromZmx(RectPath(r"resources/Zmx/Retina‑XenonC80f4.zmx")).GetLens()
+    lens = LensFromZmx(RectPath(r"resources/Zmx/HassebladDistagonC50f4.zmx")).GetLens()
 
     print(lens.GetInfo())
 
@@ -233,9 +231,9 @@ def EFL():
     # print(result.wavefront.ForOrder(5).AsDict())
 
     lens.PlotSurfaceData(
-        DisplayConfig=displayConfigAberrations,
+        # DisplayConfig=displayConfigAberrations,
         SeidelReferenceField=15.0,
-        PlotTrackLength=102,
+        # PlotTrackLength=210,
         DataTrackHeight=0.9
     )
 
@@ -366,4 +364,4 @@ def main():
 
 
 if __name__ == "__main__":
-    MaterialLookUp()
+    EFL()
