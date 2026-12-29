@@ -1,0 +1,1898 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" version="1.1" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 957.18 356.49">
+  <!-- Generator: Adobe Illustrator 30.8.2, SVG Export Plug-In . SVG Version: 2.1.4 Build 7)  -->
+  <defs>
+    <style>
+      .st0 {
+        fill: #edffed;
+      }
+
+      .st0, .st1, .st2, .st3, .st4, .st5, .st6, .st7, .st8, .st9, .st10, .st11, .st12 {
+        stroke-miterlimit: 10;
+      }
+
+      .st0, .st1, .st2, .st3, .st4, .st5, .st6, .st7, .st9, .st10, .st11 {
+        stroke: #000;
+      }
+
+      .st0, .st1, .st2, .st3, .st5, .st6, .st7, .st8, .st9, .st10, .st11 {
+        stroke-width: .25px;
+      }
+
+      .st13, .st14, .st15, .st16, .st17, .st18, .st19, .st20, .st21 {
+        font-family: MyriadPro-Regular, 'Myriad Pro';
+      }
+
+      .st13, .st15, .st22, .st23, .st24, .st25, .st26, .st9 {
+        fill: #fff;
+      }
+
+      .st13, .st27, .st16, .st18, .st20, .st21, .st28 {
+        font-size: 4px;
+      }
+
+      .st29 {
+        fill: #005fab;
+      }
+
+      .st29, .st30, .st15, .st24, .st31, .st26, .st32, .st19, .st33 {
+        font-size: 8px;
+      }
+
+      .st14, .st25 {
+        font-size: 7px;
+      }
+
+      .st14, .st20 {
+        fill: #d40000;
+      }
+
+      .st34 {
+        opacity: .12;
+      }
+
+      .st2 {
+        fill: #f0f4ff;
+      }
+
+      .st30, .st27 {
+        fill: #c40000;
+      }
+
+      .st35 {
+        mask: url(#mask);
+      }
+
+      .st36 {
+        fill: url(#linear-gradient1);
+      }
+
+      .st23 {
+        font-family: ErasITC-Medium, 'ErasITC Medium';
+        font-size: 6px;
+        font-weight: 500;
+        letter-spacing: .1em;
+      }
+
+      .st23, .st24, .st26 {
+        font-variation-settings: ';
+      }
+
+      .st24 {
+        font-family: BerlinSansFBDemi-Bold, 'BerlinSansFBDemi Bold';
+        font-weight: 700;
+      }
+
+      .st3 {
+        fill: #eaffe8;
+      }
+
+      .st37 {
+        opacity: .25;
+      }
+
+      .st5 {
+        fill: #fff0f0;
+      }
+
+      .st16 {
+        fill: #0069bd;
+      }
+
+      .st6 {
+        fill: #fafeff;
+      }
+
+      .st7 {
+        fill: none;
+      }
+
+      .st31, .st18 {
+        fill: #fc0000;
+      }
+
+      .st38 {
+        fill: #169e4c;
+      }
+
+      .st8 {
+        fill: red;
+        stroke: red;
+      }
+
+      .st39 {
+        display: none;
+      }
+
+      .st26 {
+        font-family: MonotypeCorsiva, MonotypeCorsiva;
+      }
+
+      .st17 {
+        font-size: 12px;
+      }
+
+      .st32, .st28 {
+        fill: #0046c4;
+      }
+
+      .st10 {
+        fill: #fff6e6;
+      }
+
+      .st40 {
+        fill: url(#linear-gradient);
+      }
+
+      .st11 {
+        fill: #fff6f0;
+      }
+
+      .st12 {
+        fill: #ffe100;
+        stroke: #ffe100;
+      }
+    </style>
+    <linearGradient id="linear-gradient" x1="1010.48" y1="215.28" x2="1146.49" y2="215.28" gradientUnits="userSpaceOnUse">
+      <stop offset=".37" stop-color="#fff"/>
+      <stop offset=".59" stop-color="#000"/>
+    </linearGradient>
+    <mask id="mask" x="1010.48" y="-.12" width="136" height="430.69" maskUnits="userSpaceOnUse">
+      <rect class="st40" x="1010.48" y="0" width="136" height="430.56"/>
+    </mask>
+    <linearGradient id="linear-gradient1" x1="1010.48" y1="215.28" x2="1146.49" y2="215.28" gradientUnits="userSpaceOnUse">
+      <stop offset=".37" stop-color="#fff"/>
+      <stop offset=".59" stop-color="#fff"/>
+    </linearGradient>
+  </defs>
+  <g id="grid" class="st37">
+    <line class="st7" x1="54.78" y1="-45.35" x2="990.48" y2="-45.35"/>
+    <line class="st7" x1="45.41" y1="-45.35" x2="54.78" y2="-45.35"/>
+    <line class="st7" x1="54.78" y1="-17.01" x2="990.48" y2="-17.01"/>
+    <line class="st7" x1="45.41" y1="-31.18" x2="54.78" y2="-31.18"/>
+    <line class="st7" x1="45.41" y1="-34.02" x2="51.61" y2="-34.02"/>
+    <line class="st7" x1="45.41" y1="-36.85" x2="51.61" y2="-36.85"/>
+    <line class="st7" x1="45.41" y1="-39.69" x2="51.61" y2="-39.69"/>
+    <line class="st7" x1="45.41" y1="-42.52" x2="51.61" y2="-42.52"/>
+    <line class="st7" x1="45.41" y1="-17.01" x2="54.78" y2="-17.01"/>
+    <line class="st7" x1="45.41" y1="-19.84" x2="51.61" y2="-19.84"/>
+    <line class="st7" x1="45.41" y1="-22.68" x2="51.61" y2="-22.68"/>
+    <line class="st7" x1="45.41" y1="-25.51" x2="51.61" y2="-25.51"/>
+    <line class="st7" x1="45.41" y1="-28.35" x2="51.61" y2="-28.35"/>
+    <line class="st7" x1="54.78" y1="11.34" x2="990.48" y2="11.34"/>
+    <line class="st7" x1="45.41" y1="-2.83" x2="54.78" y2="-2.83"/>
+    <line class="st7" x1="45.41" y1="-5.67" x2="51.61" y2="-5.67"/>
+    <line class="st7" x1="45.41" y1="-8.5" x2="51.61" y2="-8.5"/>
+    <line class="st7" x1="45.41" y1="-11.34" x2="51.61" y2="-11.34"/>
+    <line class="st7" x1="45.41" y1="-14.17" x2="51.61" y2="-14.17"/>
+    <line class="st7" x1="45.41" y1="11.34" x2="54.78" y2="11.34"/>
+    <line class="st7" x1="45.41" y1="8.5" x2="51.61" y2="8.5"/>
+    <line class="st7" x1="45.41" y1="5.67" x2="51.61" y2="5.67"/>
+    <line class="st7" x1="45.41" y1="2.83" x2="51.61" y2="2.83"/>
+    <line class="st7" x1="45.41" x2="51.61"/>
+    <line class="st7" x1="54.78" y1="39.69" x2="990.48" y2="39.69"/>
+    <line class="st7" x1="45.41" y1="25.51" x2="54.78" y2="25.51"/>
+    <line class="st7" x1="45.41" y1="22.68" x2="51.61" y2="22.68"/>
+    <line class="st7" x1="45.41" y1="19.84" x2="51.61" y2="19.84"/>
+    <line class="st7" x1="45.41" y1="17.01" x2="51.61" y2="17.01"/>
+    <line class="st7" x1="45.41" y1="14.17" x2="51.61" y2="14.17"/>
+    <line class="st7" x1="45.41" y1="39.69" x2="54.78" y2="39.69"/>
+    <line class="st7" x1="45.41" y1="36.85" x2="51.61" y2="36.85"/>
+    <line class="st7" x1="45.41" y1="34.02" x2="51.61" y2="34.02"/>
+    <line class="st7" x1="45.41" y1="31.18" x2="51.61" y2="31.18"/>
+    <line class="st7" x1="45.41" y1="28.35" x2="51.61" y2="28.35"/>
+    <line class="st7" x1="54.78" y1="68.03" x2="990.48" y2="68.03"/>
+    <line class="st7" x1="45.41" y1="53.86" x2="54.78" y2="53.86"/>
+    <line class="st7" x1="45.41" y1="51.02" x2="51.61" y2="51.02"/>
+    <line class="st7" x1="45.41" y1="48.19" x2="51.61" y2="48.19"/>
+    <line class="st7" x1="45.41" y1="45.35" x2="51.61" y2="45.35"/>
+    <line class="st7" x1="45.41" y1="42.52" x2="51.61" y2="42.52"/>
+    <line class="st7" x1="45.41" y1="68.03" x2="54.78" y2="68.03"/>
+    <line class="st7" x1="45.41" y1="65.2" x2="51.61" y2="65.2"/>
+    <line class="st7" x1="45.41" y1="62.36" x2="51.61" y2="62.36"/>
+    <line class="st7" x1="45.41" y1="59.53" x2="51.61" y2="59.53"/>
+    <line class="st7" x1="45.41" y1="56.69" x2="51.61" y2="56.69"/>
+    <line class="st7" x1="54.78" y1="96.38" x2="990.48" y2="96.38"/>
+    <line class="st7" x1="45.41" y1="82.2" x2="54.78" y2="82.2"/>
+    <line class="st7" x1="45.41" y1="79.37" x2="51.61" y2="79.37"/>
+    <line class="st7" x1="45.41" y1="76.54" x2="51.61" y2="76.54"/>
+    <line class="st7" x1="45.41" y1="73.7" x2="51.61" y2="73.7"/>
+    <line class="st7" x1="45.41" y1="70.87" x2="51.61" y2="70.87"/>
+    <line class="st7" x1="45.41" y1="96.38" x2="54.78" y2="96.38"/>
+    <line class="st7" x1="45.41" y1="93.54" x2="51.61" y2="93.54"/>
+    <line class="st7" x1="45.41" y1="90.71" x2="51.61" y2="90.71"/>
+    <line class="st7" x1="45.41" y1="87.87" x2="51.61" y2="87.87"/>
+    <line class="st7" x1="45.41" y1="85.04" x2="51.61" y2="85.04"/>
+    <line class="st7" x1="54.78" y1="124.72" x2="990.48" y2="124.72"/>
+    <line class="st7" x1="45.41" y1="110.55" x2="54.78" y2="110.55"/>
+    <line class="st7" x1="45.41" y1="107.72" x2="51.61" y2="107.72"/>
+    <line class="st7" x1="45.41" y1="104.88" x2="51.61" y2="104.88"/>
+    <line class="st7" x1="45.41" y1="102.05" x2="51.61" y2="102.05"/>
+    <line class="st7" x1="45.41" y1="99.21" x2="51.61" y2="99.21"/>
+    <line class="st7" x1="45.41" y1="124.72" x2="54.78" y2="124.72"/>
+    <line class="st7" x1="45.41" y1="121.89" x2="51.61" y2="121.89"/>
+    <line class="st7" x1="45.41" y1="119.06" x2="51.61" y2="119.06"/>
+    <line class="st7" x1="45.41" y1="116.22" x2="51.61" y2="116.22"/>
+    <line class="st7" x1="45.41" y1="113.39" x2="51.61" y2="113.39"/>
+    <line class="st7" x1="54.78" y1="153.07" x2="990.48" y2="153.07"/>
+    <line class="st7" x1="45.41" y1="138.9" x2="54.78" y2="138.9"/>
+    <line class="st7" x1="45.41" y1="136.06" x2="51.61" y2="136.06"/>
+    <line class="st7" x1="45.41" y1="133.23" x2="51.61" y2="133.23"/>
+    <line class="st7" x1="45.41" y1="130.39" x2="51.61" y2="130.39"/>
+    <line class="st7" x1="45.41" y1="127.56" x2="51.61" y2="127.56"/>
+    <line class="st7" x1="45.41" y1="153.07" x2="54.78" y2="153.07"/>
+    <line class="st7" x1="45.41" y1="150.24" x2="51.61" y2="150.24"/>
+    <line class="st7" x1="45.41" y1="147.4" x2="51.61" y2="147.4"/>
+    <line class="st7" x1="45.41" y1="144.57" x2="51.61" y2="144.57"/>
+    <line class="st7" x1="45.41" y1="141.73" x2="51.61" y2="141.73"/>
+    <line class="st7" x1="54.78" y1="181.42" x2="990.48" y2="181.42"/>
+    <line class="st7" x1="45.41" y1="167.24" x2="54.78" y2="167.24"/>
+    <line class="st7" x1="45.41" y1="164.41" x2="51.61" y2="164.41"/>
+    <line class="st7" x1="45.41" y1="161.57" x2="51.61" y2="161.57"/>
+    <line class="st7" x1="45.41" y1="158.74" x2="51.61" y2="158.74"/>
+    <line class="st7" x1="45.41" y1="155.91" x2="51.61" y2="155.91"/>
+    <line class="st7" x1="45.41" y1="181.42" x2="54.78" y2="181.42"/>
+    <line class="st7" x1="45.41" y1="178.58" x2="51.61" y2="178.58"/>
+    <line class="st7" x1="45.41" y1="175.75" x2="51.61" y2="175.75"/>
+    <line class="st7" x1="45.41" y1="172.91" x2="51.61" y2="172.91"/>
+    <line class="st7" x1="45.41" y1="170.08" x2="51.61" y2="170.08"/>
+    <line class="st7" x1="54.78" y1="209.76" x2="990.48" y2="209.76"/>
+    <line class="st7" x1="45.41" y1="195.59" x2="54.78" y2="195.59"/>
+    <line class="st7" x1="45.41" y1="192.76" x2="51.61" y2="192.76"/>
+    <line class="st7" x1="45.41" y1="189.92" x2="51.61" y2="189.92"/>
+    <line class="st7" x1="45.41" y1="187.09" x2="51.61" y2="187.09"/>
+    <line class="st7" x1="45.41" y1="184.25" x2="51.61" y2="184.25"/>
+    <line class="st7" x1="45.41" y1="209.76" x2="54.78" y2="209.76"/>
+    <line class="st7" x1="45.41" y1="206.93" x2="51.61" y2="206.93"/>
+    <line class="st7" x1="45.41" y1="204.09" x2="51.61" y2="204.09"/>
+    <line class="st7" x1="45.41" y1="201.26" x2="51.61" y2="201.26"/>
+    <line class="st7" x1="45.41" y1="198.43" x2="51.61" y2="198.43"/>
+    <line class="st7" x1="54.78" y1="238.11" x2="990.48" y2="238.11"/>
+    <line class="st7" x1="45.41" y1="223.94" x2="54.78" y2="223.94"/>
+    <line class="st7" x1="45.41" y1="221.1" x2="51.61" y2="221.1"/>
+    <line class="st7" x1="45.41" y1="218.27" x2="51.61" y2="218.27"/>
+    <line class="st7" x1="45.41" y1="215.43" x2="51.61" y2="215.43"/>
+    <line class="st7" x1="45.41" y1="212.6" x2="51.61" y2="212.6"/>
+    <line class="st7" x1="45.41" y1="238.11" x2="54.78" y2="238.11"/>
+    <line class="st7" x1="45.41" y1="235.28" x2="51.61" y2="235.28"/>
+    <line class="st7" x1="45.41" y1="232.44" x2="51.61" y2="232.44"/>
+    <line class="st7" x1="45.41" y1="229.61" x2="51.61" y2="229.61"/>
+    <line class="st7" x1="45.41" y1="226.77" x2="51.61" y2="226.77"/>
+    <line class="st7" x1="54.78" y1="266.46" x2="990.48" y2="266.46"/>
+    <line class="st7" x1="45.41" y1="252.28" x2="54.78" y2="252.28"/>
+    <line class="st7" x1="45.41" y1="249.45" x2="51.61" y2="249.45"/>
+    <line class="st7" x1="45.41" y1="246.61" x2="51.61" y2="246.61"/>
+    <line class="st7" x1="45.41" y1="243.78" x2="51.61" y2="243.78"/>
+    <line class="st7" x1="45.41" y1="240.94" x2="51.61" y2="240.94"/>
+    <line class="st7" x1="45.41" y1="266.46" x2="54.78" y2="266.46"/>
+    <line class="st7" x1="45.41" y1="263.62" x2="51.61" y2="263.62"/>
+    <line class="st7" x1="45.41" y1="260.79" x2="51.61" y2="260.79"/>
+    <line class="st7" x1="45.41" y1="257.95" x2="51.61" y2="257.95"/>
+    <line class="st7" x1="45.41" y1="255.12" x2="51.61" y2="255.12"/>
+    <line class="st7" x1="54.78" y1="294.8" x2="990.48" y2="294.8"/>
+    <line class="st7" x1="45.41" y1="280.63" x2="54.78" y2="280.63"/>
+    <line class="st7" x1="45.41" y1="277.8" x2="51.61" y2="277.8"/>
+    <line class="st7" x1="45.41" y1="274.96" x2="51.61" y2="274.96"/>
+    <line class="st7" x1="45.41" y1="272.13" x2="51.61" y2="272.13"/>
+    <line class="st7" x1="45.41" y1="269.29" x2="51.61" y2="269.29"/>
+    <line class="st7" x1="45.41" y1="294.8" x2="54.78" y2="294.8"/>
+    <line class="st7" x1="45.41" y1="291.97" x2="51.61" y2="291.97"/>
+    <line class="st7" x1="45.41" y1="289.13" x2="51.61" y2="289.13"/>
+    <line class="st7" x1="45.41" y1="286.3" x2="51.61" y2="286.3"/>
+    <line class="st7" x1="45.41" y1="283.46" x2="51.61" y2="283.46"/>
+    <line class="st7" x1="54.78" y1="323.15" x2="990.48" y2="323.15"/>
+    <line class="st7" x1="45.41" y1="308.98" x2="54.78" y2="308.98"/>
+    <line class="st7" x1="45.41" y1="306.14" x2="51.61" y2="306.14"/>
+    <line class="st7" x1="45.41" y1="303.31" x2="51.61" y2="303.31"/>
+    <line class="st7" x1="45.41" y1="300.47" x2="51.61" y2="300.47"/>
+    <line class="st7" x1="45.41" y1="297.64" x2="51.61" y2="297.64"/>
+    <line class="st7" x1="45.41" y1="323.15" x2="54.78" y2="323.15"/>
+    <line class="st7" x1="45.41" y1="320.31" x2="51.61" y2="320.31"/>
+    <line class="st7" x1="45.41" y1="317.48" x2="51.61" y2="317.48"/>
+    <line class="st7" x1="45.41" y1="314.65" x2="51.61" y2="314.65"/>
+    <line class="st7" x1="45.41" y1="311.81" x2="51.61" y2="311.81"/>
+    <line class="st7" x1="54.78" y1="351.5" x2="990.48" y2="351.5"/>
+    <line class="st7" x1="45.41" y1="337.32" x2="54.78" y2="337.32"/>
+    <line class="st7" x1="45.41" y1="334.49" x2="51.61" y2="334.49"/>
+    <line class="st7" x1="45.41" y1="331.65" x2="51.61" y2="331.65"/>
+    <line class="st7" x1="45.41" y1="328.82" x2="51.61" y2="328.82"/>
+    <line class="st7" x1="45.41" y1="325.98" x2="51.61" y2="325.98"/>
+    <line class="st7" x1="45.41" y1="351.5" x2="54.78" y2="351.5"/>
+    <line class="st7" x1="45.41" y1="348.66" x2="51.61" y2="348.66"/>
+    <line class="st7" x1="45.41" y1="345.83" x2="51.61" y2="345.83"/>
+    <line class="st7" x1="45.41" y1="342.99" x2="51.61" y2="342.99"/>
+    <line class="st7" x1="45.41" y1="340.16" x2="51.61" y2="340.16"/>
+    <text class="st17" transform="translate(14.02 351.5)"><tspan x="0" y="0">0mm</tspan></text>
+    <text class="st17" transform="translate(7.86 323.15)"><tspan x="0" y="0">10mm</tspan></text>
+    <text class="st17" transform="translate(7.86 294.8)"><tspan x="0" y="0">20mm</tspan></text>
+    <text class="st17" transform="translate(7.86 266.46)"><tspan x="0" y="0">30mm</tspan></text>
+    <text class="st17" transform="translate(7.86 238.11)"><tspan x="0" y="0">40mm</tspan></text>
+    <text class="st17" transform="translate(7.86 209.76)"><tspan x="0" y="0">50mm</tspan></text>
+    <text class="st17" transform="translate(7.86 181.42)"><tspan x="0" y="0">60mm</tspan></text>
+    <text class="st17" transform="translate(7.86 153.07)"><tspan x="0" y="0">70mm</tspan></text>
+    <text class="st17" transform="translate(7.86 124.72)"><tspan x="0" y="0">80mm</tspan></text>
+    <text class="st17" transform="translate(7.86 96.38)"><tspan x="0" y="0">90mm</tspan></text>
+    <text class="st17" transform="translate(1.71 68.03)"><tspan x="0" y="0">100mm</tspan></text>
+    <text class="st17" transform="translate(1.71 39.68)"><tspan x="0" y="0">110mm</tspan></text>
+    <text class="st17" transform="translate(1.71 11.33)"><tspan x="0" y="0">120mm</tspan></text>
+    <text class="st17" transform="translate(1.71 -17.01)"><tspan x="0" y="0">130mm</tspan></text>
+    <text class="st17" transform="translate(1.71 -45.36)"><tspan x="0" y="0">140mm</tspan></text>
+    <rect class="st22" x="974.93" y="-105.31" width="18.9" height="499.17"/>
+    <rect class="st22" x="-22.84" y="-83.26" width="1043.43" height="108.77"/>
+  </g>
+  <g class="st35">
+    <g id="Ruler">
+      <g id="Underlay">
+        <rect class="st36" x="1010.48" width="136" height="430.56"/>
+      </g>
+      <g id="GradBackground" class="st37">
+        <rect class="st22" x="1010.48" y="0" width="136" height="430.56"/>
+        <line class="st7" x1="1018.01" y1="11.34" x2="1146.49" y2="11.34"/>
+        <line class="st7" x1="1055.9" y1="11.34" x2="1065.27" y2="11.34"/>
+        <line class="st7" x1="1055.9" y1="8.5" x2="1062.09" y2="8.5"/>
+        <line class="st7" x1="1055.9" y1="5.67" x2="1062.09" y2="5.67"/>
+        <line class="st7" x1="1055.9" y1="2.83" x2="1062.09" y2="2.83"/>
+        <line class="st7" x1="1055.9" x2="1062.09"/>
+        <line class="st7" x1="1018.01" y1="39.69" x2="1146.49" y2="39.69"/>
+        <line class="st7" x1="1055.9" y1="25.51" x2="1065.27" y2="25.51"/>
+        <line class="st7" x1="1055.9" y1="22.68" x2="1062.09" y2="22.68"/>
+        <line class="st7" x1="1055.9" y1="19.84" x2="1062.09" y2="19.84"/>
+        <line class="st7" x1="1055.9" y1="17.01" x2="1062.09" y2="17.01"/>
+        <line class="st7" x1="1055.9" y1="14.17" x2="1062.09" y2="14.17"/>
+        <line class="st7" x1="1055.9" y1="39.69" x2="1065.27" y2="39.69"/>
+        <line class="st7" x1="1055.9" y1="36.85" x2="1062.09" y2="36.85"/>
+        <line class="st7" x1="1055.9" y1="34.02" x2="1062.09" y2="34.02"/>
+        <line class="st7" x1="1055.9" y1="31.18" x2="1062.09" y2="31.18"/>
+        <line class="st7" x1="1055.9" y1="28.35" x2="1062.09" y2="28.35"/>
+        <line class="st7" x1="1018.01" y1="68.03" x2="1146.49" y2="68.03"/>
+        <line class="st7" x1="1055.9" y1="53.86" x2="1065.27" y2="53.86"/>
+        <line class="st7" x1="1055.9" y1="51.02" x2="1062.09" y2="51.02"/>
+        <line class="st7" x1="1055.9" y1="48.19" x2="1062.09" y2="48.19"/>
+        <line class="st7" x1="1055.9" y1="45.35" x2="1062.09" y2="45.35"/>
+        <line class="st7" x1="1055.9" y1="42.52" x2="1062.09" y2="42.52"/>
+        <line class="st7" x1="1055.9" y1="68.03" x2="1065.27" y2="68.03"/>
+        <line class="st7" x1="1055.9" y1="65.2" x2="1062.09" y2="65.2"/>
+        <line class="st7" x1="1055.9" y1="62.36" x2="1062.09" y2="62.36"/>
+        <line class="st7" x1="1055.9" y1="59.53" x2="1062.09" y2="59.53"/>
+        <line class="st7" x1="1055.9" y1="56.69" x2="1062.09" y2="56.69"/>
+        <line class="st7" x1="1018.01" y1="96.38" x2="1146.49" y2="96.38"/>
+        <line class="st7" x1="1055.9" y1="82.2" x2="1065.27" y2="82.2"/>
+        <line class="st7" x1="1055.9" y1="79.37" x2="1062.09" y2="79.37"/>
+        <line class="st7" x1="1055.9" y1="76.54" x2="1062.09" y2="76.54"/>
+        <line class="st7" x1="1055.9" y1="73.7" x2="1062.09" y2="73.7"/>
+        <line class="st7" x1="1055.9" y1="70.87" x2="1062.09" y2="70.87"/>
+        <line class="st7" x1="1055.9" y1="96.38" x2="1065.27" y2="96.38"/>
+        <line class="st7" x1="1055.9" y1="93.54" x2="1062.09" y2="93.54"/>
+        <line class="st7" x1="1055.9" y1="90.71" x2="1062.09" y2="90.71"/>
+        <line class="st7" x1="1055.9" y1="87.87" x2="1062.09" y2="87.87"/>
+        <line class="st7" x1="1055.9" y1="85.04" x2="1062.09" y2="85.04"/>
+        <line class="st7" x1="1018.01" y1="124.72" x2="1146.49" y2="124.72"/>
+        <line class="st7" x1="1055.9" y1="110.55" x2="1065.27" y2="110.55"/>
+        <line class="st7" x1="1055.9" y1="107.72" x2="1062.09" y2="107.72"/>
+        <line class="st7" x1="1055.9" y1="104.88" x2="1062.09" y2="104.88"/>
+        <line class="st7" x1="1055.9" y1="102.05" x2="1062.09" y2="102.05"/>
+        <line class="st7" x1="1055.9" y1="99.21" x2="1062.09" y2="99.21"/>
+        <line class="st7" x1="1055.9" y1="124.72" x2="1065.27" y2="124.72"/>
+        <line class="st7" x1="1055.9" y1="121.89" x2="1062.09" y2="121.89"/>
+        <line class="st7" x1="1055.9" y1="119.06" x2="1062.09" y2="119.06"/>
+        <line class="st7" x1="1055.9" y1="116.22" x2="1062.09" y2="116.22"/>
+        <line class="st7" x1="1055.9" y1="113.39" x2="1062.09" y2="113.39"/>
+        <line class="st7" x1="1018.01" y1="153.07" x2="1146.49" y2="153.07"/>
+        <line class="st7" x1="1055.9" y1="138.9" x2="1065.27" y2="138.9"/>
+        <line class="st7" x1="1055.9" y1="136.06" x2="1062.09" y2="136.06"/>
+        <line class="st7" x1="1055.9" y1="133.23" x2="1062.09" y2="133.23"/>
+        <line class="st7" x1="1055.9" y1="130.39" x2="1062.09" y2="130.39"/>
+        <line class="st7" x1="1055.9" y1="127.56" x2="1062.09" y2="127.56"/>
+        <line class="st7" x1="1055.9" y1="153.07" x2="1065.27" y2="153.07"/>
+        <line class="st7" x1="1055.9" y1="150.24" x2="1062.09" y2="150.24"/>
+        <line class="st7" x1="1055.9" y1="147.4" x2="1062.09" y2="147.4"/>
+        <line class="st7" x1="1055.9" y1="144.57" x2="1062.09" y2="144.57"/>
+        <line class="st7" x1="1055.9" y1="141.73" x2="1062.09" y2="141.73"/>
+        <line class="st7" x1="1018.01" y1="181.42" x2="1146.49" y2="181.42"/>
+        <line class="st7" x1="1055.9" y1="167.24" x2="1065.27" y2="167.24"/>
+        <line class="st7" x1="1055.9" y1="164.41" x2="1062.09" y2="164.41"/>
+        <line class="st7" x1="1055.9" y1="161.57" x2="1062.09" y2="161.57"/>
+        <line class="st7" x1="1055.9" y1="158.74" x2="1062.09" y2="158.74"/>
+        <line class="st7" x1="1055.9" y1="155.91" x2="1062.09" y2="155.91"/>
+        <line class="st7" x1="1055.9" y1="181.42" x2="1065.27" y2="181.42"/>
+        <line class="st7" x1="1055.9" y1="178.58" x2="1062.09" y2="178.58"/>
+        <line class="st7" x1="1055.9" y1="175.75" x2="1062.09" y2="175.75"/>
+        <line class="st7" x1="1055.9" y1="172.91" x2="1062.09" y2="172.91"/>
+        <line class="st7" x1="1055.9" y1="170.08" x2="1062.09" y2="170.08"/>
+        <line class="st7" x1="1018.01" y1="209.76" x2="1146.49" y2="209.76"/>
+        <line class="st7" x1="1055.9" y1="195.59" x2="1065.27" y2="195.59"/>
+        <line class="st7" x1="1055.9" y1="192.76" x2="1062.09" y2="192.76"/>
+        <line class="st7" x1="1055.9" y1="189.92" x2="1062.09" y2="189.92"/>
+        <line class="st7" x1="1055.9" y1="187.09" x2="1062.09" y2="187.09"/>
+        <line class="st7" x1="1055.9" y1="184.25" x2="1062.09" y2="184.25"/>
+        <line class="st7" x1="1055.9" y1="209.76" x2="1065.27" y2="209.76"/>
+        <line class="st7" x1="1055.9" y1="206.93" x2="1062.09" y2="206.93"/>
+        <line class="st7" x1="1055.9" y1="204.09" x2="1062.09" y2="204.09"/>
+        <line class="st7" x1="1055.9" y1="201.26" x2="1062.09" y2="201.26"/>
+        <line class="st7" x1="1055.9" y1="198.43" x2="1062.09" y2="198.43"/>
+        <line class="st7" x1="1018.01" y1="238.11" x2="1146.49" y2="238.11"/>
+        <line class="st7" x1="1055.9" y1="223.94" x2="1065.27" y2="223.94"/>
+        <line class="st7" x1="1055.9" y1="221.1" x2="1062.09" y2="221.1"/>
+        <line class="st7" x1="1055.9" y1="218.27" x2="1062.09" y2="218.27"/>
+        <line class="st7" x1="1055.9" y1="215.43" x2="1062.09" y2="215.43"/>
+        <line class="st7" x1="1055.9" y1="212.6" x2="1062.09" y2="212.6"/>
+        <line class="st7" x1="1055.9" y1="238.11" x2="1065.27" y2="238.11"/>
+        <line class="st7" x1="1055.9" y1="235.28" x2="1062.09" y2="235.28"/>
+        <line class="st7" x1="1055.9" y1="232.44" x2="1062.09" y2="232.44"/>
+        <line class="st7" x1="1055.9" y1="229.61" x2="1062.09" y2="229.61"/>
+        <line class="st7" x1="1055.9" y1="226.77" x2="1062.09" y2="226.77"/>
+        <line class="st7" x1="1018.01" y1="266.46" x2="1146.49" y2="266.46"/>
+        <line class="st7" x1="1055.9" y1="252.28" x2="1065.27" y2="252.28"/>
+        <line class="st7" x1="1055.9" y1="249.45" x2="1062.09" y2="249.45"/>
+        <line class="st7" x1="1055.9" y1="246.61" x2="1062.09" y2="246.61"/>
+        <line class="st7" x1="1055.9" y1="243.78" x2="1062.09" y2="243.78"/>
+        <line class="st7" x1="1055.9" y1="240.94" x2="1062.09" y2="240.94"/>
+        <line class="st7" x1="1055.9" y1="266.46" x2="1065.27" y2="266.46"/>
+        <line class="st7" x1="1055.9" y1="263.62" x2="1062.09" y2="263.62"/>
+        <line class="st7" x1="1055.9" y1="260.79" x2="1062.09" y2="260.79"/>
+        <line class="st7" x1="1055.9" y1="257.95" x2="1062.09" y2="257.95"/>
+        <line class="st7" x1="1055.9" y1="255.12" x2="1062.09" y2="255.12"/>
+        <line class="st7" x1="1018.01" y1="294.8" x2="1146.49" y2="294.8"/>
+        <line class="st7" x1="1055.9" y1="280.63" x2="1065.27" y2="280.63"/>
+        <line class="st7" x1="1055.9" y1="277.8" x2="1062.09" y2="277.8"/>
+        <line class="st7" x1="1055.9" y1="274.96" x2="1062.09" y2="274.96"/>
+        <line class="st7" x1="1055.9" y1="272.13" x2="1062.09" y2="272.13"/>
+        <line class="st7" x1="1055.9" y1="269.29" x2="1062.09" y2="269.29"/>
+        <line class="st7" x1="1055.9" y1="294.8" x2="1065.27" y2="294.8"/>
+        <line class="st7" x1="1055.9" y1="291.97" x2="1062.09" y2="291.97"/>
+        <line class="st7" x1="1055.9" y1="289.13" x2="1062.09" y2="289.13"/>
+        <line class="st7" x1="1055.9" y1="286.3" x2="1062.09" y2="286.3"/>
+        <line class="st7" x1="1055.9" y1="283.46" x2="1062.09" y2="283.46"/>
+        <line class="st7" x1="1018.01" y1="323.15" x2="1146.49" y2="323.15"/>
+        <line class="st7" x1="1055.9" y1="308.98" x2="1065.27" y2="308.98"/>
+        <line class="st7" x1="1055.9" y1="306.14" x2="1062.09" y2="306.14"/>
+        <line class="st7" x1="1055.9" y1="303.31" x2="1062.09" y2="303.31"/>
+        <line class="st7" x1="1055.9" y1="300.47" x2="1062.09" y2="300.47"/>
+        <line class="st7" x1="1055.9" y1="297.64" x2="1062.09" y2="297.64"/>
+        <line class="st7" x1="1055.9" y1="323.15" x2="1065.27" y2="323.15"/>
+        <line class="st7" x1="1055.9" y1="320.31" x2="1062.09" y2="320.31"/>
+        <line class="st7" x1="1055.9" y1="317.48" x2="1062.09" y2="317.48"/>
+        <line class="st7" x1="1055.9" y1="314.65" x2="1062.09" y2="314.65"/>
+        <line class="st7" x1="1055.9" y1="311.81" x2="1062.09" y2="311.81"/>
+        <line class="st7" x1="1018.01" y1="351.5" x2="1146.49" y2="351.5"/>
+        <line class="st7" x1="1055.9" y1="337.32" x2="1065.27" y2="337.32"/>
+        <line class="st7" x1="1055.9" y1="334.49" x2="1062.09" y2="334.49"/>
+        <line class="st7" x1="1055.9" y1="331.65" x2="1062.09" y2="331.65"/>
+        <line class="st7" x1="1055.9" y1="328.82" x2="1062.09" y2="328.82"/>
+        <line class="st7" x1="1055.9" y1="325.98" x2="1062.09" y2="325.98"/>
+        <line class="st7" x1="1055.9" y1="351.5" x2="1065.27" y2="351.5"/>
+        <line class="st7" x1="1055.9" y1="348.66" x2="1062.09" y2="348.66"/>
+        <line class="st7" x1="1055.9" y1="345.83" x2="1062.09" y2="345.83"/>
+        <line class="st7" x1="1055.9" y1="342.99" x2="1062.09" y2="342.99"/>
+        <line class="st7" x1="1055.9" y1="340.16" x2="1062.09" y2="340.16"/>
+        <text class="st17" transform="translate(1024.5033 351.4961)"><tspan x="0" y="0">0mm</tspan></text>
+        <text class="st17" transform="translate(1018.3475 323.1497)"><tspan x="0" y="0">10mm</tspan></text>
+        <text class="st17" transform="translate(1018.3475 294.8034)"><tspan x="0" y="0">20mm</tspan></text>
+        <text class="st17" transform="translate(1018.3475 266.4566)"><tspan x="0" y="0">30mm</tspan></text>
+        <text class="st17" transform="translate(1018.3475 238.1097)"><tspan x="0" y="0">40mm</tspan></text>
+        <text class="st17" transform="translate(1018.3475 209.7629)"><tspan x="0" y="0">50mm</tspan></text>
+        <text class="st17" transform="translate(1018.3475 181.416)"><tspan x="0" y="0">60mm</tspan></text>
+        <text class="st17" transform="translate(1018.3475 153.0692)"><tspan x="0" y="0">70mm</tspan></text>
+        <text class="st17" transform="translate(1018.3475 124.7223)"><tspan x="0" y="0">80mm</tspan></text>
+        <text class="st17" transform="translate(1018.3475 96.3755)"><tspan x="0" y="0">90mm</tspan></text>
+        <text class="st17" transform="translate(1012.1918 68.0286)"><tspan x="0" y="0">100mm</tspan></text>
+        <text class="st17" transform="translate(1012.1918 39.6817)"><tspan x="0" y="0">110mm</tspan></text>
+        <text class="st17" transform="translate(1012.1918 11.3349)"><tspan x="0" y="0">120mm</tspan></text>
+        <rect class="st22" x="1010.48" width="136" height="25.51"/>
+      </g>
+    </g>
+  </g>
+  <g id="tempMask" class="st39">
+    <rect class="st40" x="1010.48" y="0" width="136" height="430.56"/>
+  </g>
+  <g id="Backup">
+    <circle cx="-120.2" cy="311.81" r="1.22"/>
+    <polygon points="-110.72 311.56 -110.72 312.06 -115.78 312.06 -115.78 312.77 -118.98 311.81 -115.78 310.85 -115.78 311.56 -110.72 311.56"/>
+  </g>
+  <g id="Mounts">
+    <g id="Sony_E">
+      <rect class="st6" x="768.44" y="294.26" width="26.93" height="10.96" rx="2.86" ry="2.86"/>
+      <circle cx="759.09" cy="300.48" r="1.22"/>
+      <polygon points="768.57 300.23 768.57 300.73 763.51 300.73 763.51 301.44 760.31 300.48 763.51 299.52 763.51 300.23 768.57 300.23"/>
+      <text class="st19" transform="translate(770.29 300.48)"><tspan x="0" y="0">Sony E</tspan></text>
+      <text class="st21" transform="translate(771.34 304.3)"><tspan x="0" y="0">18mm</tspan></text>
+      <text class="st28" transform="translate(764.44 299.74)"><tspan x="0" y="0">B</tspan></text>
+    </g>
+    <g id="SigmaSA">
+      <rect class="st10" x="576.61" y="220.55" width="34.57" height="10.96" rx="2.86" ry="2.86"/>
+      <circle cx="567.06" cy="226.76" r="1.22"/>
+      <polygon points="576.54 226.51 576.54 227.01 571.48 227.01 571.48 227.72 568.28 226.76 571.48 225.8 571.48 226.51 576.54 226.51"/>
+      <text class="st19" transform="translate(578.09 226.76)"><tspan x="0" y="0">Sigma SA</tspan></text>
+      <text class="st21" transform="translate(578.55 230.43)"><tspan x="0" y="0">44mm</tspan></text>
+      <text class="st28" transform="translate(572.41 226.02)"><tspan x="0" y="0">B</tspan></text>
+    </g>
+    <g id="Pentacon_6">
+      <rect class="st9" x="640.85" y="135.03" width="46.04" height="10.96" rx="2.86" ry="2.86"/>
+      <circle cx="631.5" cy="141.25" r="1.22"/>
+      <polygon points="640.98 141 640.98 141.5 635.92 141.5 635.92 142.21 632.72 141.25 635.92 140.29 635.92 141 640.98 141"/>
+      <text class="st33" transform="translate(642.7 141.25)"><tspan x="0" y="0">Pentacon 6</tspan></text>
+      <text class="st21" transform="translate(643.75 145.07)"><tspan x="0" y="0">74.1mm</tspan></text>
+      <text class="st28" transform="translate(636.85 140.51)"><tspan x="0" y="0">B</tspan></text>
+    </g>
+    <g id="Pentacon_Q">
+      <rect class="st9" x="669" y="319.09" width="39.94" height="10.96" rx="2.86" ry="2.86"/>
+      <circle cx="659.65" cy="325.31" r="1.22"/>
+      <polygon points="669.13 325.06 669.13 325.56 664.07 325.56 664.07 326.27 660.87 325.31 664.07 324.35 664.07 325.06 669.13 325.06"/>
+      <text class="st33" transform="translate(670.85 325.31)"><tspan x="0" y="0">Pentax Q</tspan></text>
+      <text class="st21" transform="translate(671.9 329.13)"><tspan x="0" y="0">9.2mm</tspan></text>
+      <text class="st28" transform="translate(665 324.57)"><tspan x="0" y="0">B</tspan></text>
+    </g>
+    <g id="Pentacon_K">
+      <rect class="st9" x="708.06" y="216.29" width="39.94" height="10.96" rx="2.86" ry="2.86"/>
+      <circle cx="698.71" cy="222.51" r="1.22"/>
+      <polygon points="708.19 222.27 708.19 222.77 703.13 222.77 703.13 223.48 699.93 222.52 703.13 221.56 703.13 222.27 708.19 222.27"/>
+      <text class="st33" transform="translate(709.91 222.52)"><tspan x="0" y="0">Pentax K</tspan></text>
+      <text class="st21" transform="translate(710.96 226.33)"><tspan x="0" y="0">45.46mm</tspan></text>
+      <text class="st28" transform="translate(704.06 221.77)"><tspan x="0" y="0">B</tspan></text>
+    </g>
+    <g id="Pentacon_Auto100">
+      <rect class="st9" x="684.52" y="268.69" width="63.57" height="10.96" rx="2.86" ry="2.86"/>
+      <circle cx="675.17" cy="274.92" r="1.22"/>
+      <polygon points="684.65 274.67 684.65 275.17 679.59 275.17 679.59 275.88 676.39 274.92 679.59 273.96 679.59 274.67 684.65 274.67"/>
+      <text class="st33" transform="translate(686.37 274.92)"><tspan x="0" y="0">Pentax Auto110</tspan></text>
+      <text class="st21" transform="translate(687.42 278.74)"><tspan x="0" y="0">27mm</tspan></text>
+      <text class="st28" transform="translate(680.52 274.17)"><tspan x="0" y="0">B</tspan></text>
+    </g>
+    <g id="Pentacon_645">
+      <rect class="st9" x="700.7" y="144.54" width="46.04" height="10.96" rx="2.86" ry="2.86"/>
+      <circle cx="691.35" cy="150.76" r="1.22"/>
+      <polygon points="700.83 150.51 700.83 151.01 695.77 151.01 695.77 151.72 692.57 150.76 695.77 149.8 695.77 150.51 700.83 150.51"/>
+      <text class="st33" transform="translate(702.55 150.76)"><tspan x="0" y="0">Pentax 645</tspan></text>
+      <text class="st21" transform="translate(703.6 154.58)"><tspan x="0" y="0">74.1mm</tspan></text>
+      <text class="st28" transform="translate(696.7 150.02)"><tspan x="0" y="0">B</tspan></text>
+    </g>
+    <g id="Pentacon_67">
+      <rect class="st9" x="698.97" y="104.59" width="46.04" height="10.96" rx="2.86" ry="2.86"/>
+      <circle cx="689.61" cy="110.82" r="1.22"/>
+      <polygon points="699.1 110.57 699.1 111.07 694.04 111.07 694.04 111.78 690.84 110.82 694.04 109.86 694.04 110.57 699.1 110.57"/>
+      <text class="st33" transform="translate(700.81 110.82)"><tspan x="0" y="0">Pentax 67</tspan></text>
+      <text class="st21" transform="translate(701.86 114.63)"><tspan x="0" y="0">84.95mm/85mm</tspan></text>
+      <text class="st28" transform="translate(694.97 110.07)"><tspan x="0" y="0">B</tspan></text>
+    </g>
+    <g id="Olympus_PenF">
+      <rect class="st3" x="605.62" y="263.52" width="51.84" height="10.96" rx="2.86" ry="2.86"/>
+      <circle cx="596.27" cy="269.74" r="1.22"/>
+      <polygon points="605.75 269.49 605.75 269.99 600.69 269.99 600.69 270.7 597.49 269.74 600.69 268.78 600.69 269.49 605.75 269.49"/>
+      <text class="st19" transform="translate(606.86 269.74)"><tspan x="0" y="0">Olympus PenF</tspan></text>
+      <text class="st21" transform="translate(610.39 273.6)"><tspan x="0" y="0">28.95mm</tspan></text>
+      <text class="st28" transform="translate(601.62 269)"><tspan x="0" y="0">B</tspan></text>
+    </g>
+    <g id="Olympus_FT">
+      <rect class="st3" x="613" y="235.46" width="41.41" height="10.96" rx="2.86" ry="2.86"/>
+      <circle cx="603.65" cy="241.69" r="1.22"/>
+      <polygon points="613.13 241.44 613.13 241.94 608.07 241.94 608.07 242.65 604.87 241.69 608.07 240.73 608.07 241.44 613.13 241.44"/>
+      <text class="st19" transform="translate(614.24 241.69)"><tspan x="0" y="0">Four Thirds</tspan></text>
+      <text class="st21" transform="translate(615.28 245.55)"><tspan x="0" y="0">38.67mm</tspan></text>
+      <text class="st28" transform="translate(609 240.94)"><tspan x="0" y="0">B</tspan></text>
+    </g>
+    <g id="Olympus_OM">
+      <rect class="st3" x="630.29" y="214.85" width="47.1" height="10.96" rx="2.86" ry="2.86"/>
+      <circle cx="620.93" cy="221.08" r="1.22"/>
+      <polygon points="630.42 220.83 630.42 221.33 625.36 221.33 625.36 222.04 622.16 221.08 625.36 220.12 625.36 220.83 630.42 220.83"/>
+      <text class="st19" transform="translate(631.53 221.08)"><tspan x="0" y="0">Olympus OM</tspan></text>
+      <text class="st21" transform="translate(632.56 224.94)"><tspan x="0" y="0">46mm</tspan></text>
+      <text class="st28" transform="translate(626.29 220.33)"><tspan x="0" y="0">B</tspan></text>
+    </g>
+    <g id="MFT">
+      <rect class="st3" x="628.03" y="290.51" width="21.1" height="10.96" rx="2.86" ry="2.86"/>
+      <circle cx="618.54" cy="296.82" r="1.22"/>
+      <polygon points="628.03 296.57 628.03 297.07 622.97 297.07 622.97 297.78 619.77 296.82 622.97 295.86 622.97 296.57 628.03 296.57"/>
+      <text class="st19" transform="translate(630.24 296.82)"><tspan x="0" y="0">MFT</tspan></text>
+      <text class="st21" transform="translate(629.97 300.64)"><tspan x="0" y="0">19.25mm</tspan></text>
+      <text class="st28" transform="translate(623.89 296.09)"><tspan x="0" y="0">B</tspan></text>
+    </g>
+    <g id="Nikon_CX">
+      <circle cx="549.54" cy="303.26" r="1.22"/>
+      <polygon points="559.02 303.02 559.02 303.52 553.96 303.52 553.96 304.23 550.76 303.27 553.96 302.31 553.96 303.02 559.02 303.02"/>
+      <text class="st28" transform="translate(554.89 302.52)"><tspan x="0" y="0">B</tspan></text>
+      <rect class="st12" x="559.09" y="297.06" width="48.39" height="10.96" rx="2.86" ry="2.86"/>
+      <text class="st33" transform="translate(561.45 303.27)"><tspan x="0" y="0">Nikon 1/CX</tspan></text>
+      <text class="st21" transform="translate(562.13 306.94)"><tspan x="0" y="0">17mm</tspan></text>
+    </g>
+    <g id="Nikon_Z">
+      <circle cx="499.81" cy="306.16" r="1.22"/>
+      <polygon points="509.29 305.91 509.29 306.41 504.23 306.41 504.23 307.12 501.03 306.16 504.23 305.2 504.23 305.91 509.29 305.91"/>
+      <text class="st28" transform="translate(505.16 305.41)"><tspan x="0" y="0">B</tspan></text>
+      <rect class="st12" x="509.35" y="299.95" width="35.72" height="10.96" rx="2.86" ry="2.86"/>
+      <text class="st33" transform="translate(511.71 306.16)"><tspan x="0" y="0">Nikon Z</tspan></text>
+      <text class="st21" transform="translate(512.39 309.83)"><tspan x="0" y="0">16mm</tspan></text>
+    </g>
+    <g id="Nikon_S">
+      <circle cx="520.35" cy="253.01" r="1.22"/>
+      <polygon points="529.84 252.76 529.84 253.26 524.78 253.26 524.78 253.97 521.58 253.01 524.78 252.05 524.78 252.76 529.84 252.76"/>
+      <text class="st28" transform="translate(525.36 252.27)"><tspan x="0" y="0">B</tspan></text>
+      <rect class="st12" x="529.9" y="246.8" width="35.72" height="10.96" rx="2.86" ry="2.86"/>
+      <text class="st33" transform="translate(532.26 253.01)"><tspan x="0" y="0">Nikon S</tspan></text>
+      <text class="st21" transform="translate(532.94 256.68)"><tspan x="0" y="0">34.8mm</tspan></text>
+    </g>
+    <g id="Nikon_F">
+      <circle cx="516.51" cy="219.61" r="1.22"/>
+      <polygon points="526 219.36 526 219.86 520.94 219.86 520.94 220.57 517.74 219.61 520.94 218.65 520.94 219.36 526 219.36"/>
+      <text class="st28" transform="translate(521.87 218.87)"><tspan x="0" y="0">B</tspan></text>
+      <rect class="st12" x="526.06" y="213.4" width="35.72" height="10.96" rx="2.86" ry="2.86"/>
+      <text class="st33" transform="translate(528.42 219.61)"><tspan x="0" y="0">Nikon F</tspan></text>
+      <text class="st21" transform="translate(529.1 223.28)"><tspan x="0" y="0">46.5mm</tspan></text>
+    </g>
+    <g id="Minolta_V">
+      <rect class="st6" x="767.96" y="243.24" width="37.87" height="10.96" rx="2.86" ry="2.86"/>
+      <circle cx="758.42" cy="249.45" r="1.22"/>
+      <polygon points="767.9 249.2 767.9 249.7 762.84 249.7 762.84 250.41 759.64 249.45 762.84 248.49 762.84 249.2 767.9 249.2"/>
+      <text class="st19" transform="translate(769.44 249.45)"><tspan x="0" y="0">Minolta V</tspan></text>
+      <text class="st21" transform="translate(769.91 253.12)"><tspan x="0" y="0">36mm</tspan></text>
+      <text class="st28" transform="translate(763.77 248.7)"><tspan x="0" y="0">B</tspan></text>
+    </g>
+    <g id="Minolta_SR">
+      <rect class="st6" x="766.2" y="222" width="37.87" height="10.96" rx="2.86" ry="2.86"/>
+      <circle cx="756.65" cy="228.2" r="1.22"/>
+      <polygon points="766.13 227.96 766.13 228.46 761.07 228.46 761.07 229.17 757.87 228.21 761.07 227.25 761.07 227.96 766.13 227.96"/>
+      <text class="st19" transform="translate(767.67 228.21)"><tspan x="0" y="0">Minolta SR</tspan></text>
+      <text class="st21" transform="translate(768.14 231.88)"><tspan x="0" y="0">43.5mm</tspan></text>
+      <text class="st28" transform="translate(762 227.46)"><tspan x="0" y="0">B</tspan></text>
+    </g>
+    <g id="Minolta_x2F_SonyA">
+      <rect class="st6" x="819.77" y="219.15" width="55.24" height="10.96" rx="2.86" ry="2.86"/>
+      <circle cx="810.22" cy="225.36" r="1.22"/>
+      <polygon points="819.7 225.11 819.7 225.61 814.64 225.61 814.64 226.32 811.44 225.36 814.64 224.4 814.64 225.11 819.7 225.11"/>
+      <text class="st19" transform="translate(821.24 225.36)"><tspan x="0" y="0">Minolta/Sony A</tspan></text>
+      <text class="st21" transform="translate(821.71 229.03)"><tspan x="0" y="0">44.5mm</tspan></text>
+      <text class="st28" transform="translate(815.57 224.61)"><tspan x="0" y="0">B</tspan></text>
+    </g>
+    <g id="Mamiya_Z">
+      <rect class="st1" x="77.8" y="216.29" width="40.42" height="10.96" rx="2.86" ry="2.86"/>
+      <circle cx="68.45" cy="222.51" r="1.22"/>
+      <polygon points="77.93 222.27 77.93 222.77 72.87 222.77 72.87 223.48 69.67 222.52 72.87 221.56 72.87 222.27 77.93 222.27"/>
+      <text class="st24" transform="translate(80.25 222.52)"><tspan x="0" y="0">Mamiya Z</tspan></text>
+      <text class="st13" transform="translate(80.7 226.33)"><tspan x="0" y="0">45.5mm</tspan></text>
+      <text class="st28" transform="translate(73.8 221.77)"><tspan x="0" y="0">B</tspan></text>
+    </g>
+    <g id="Mamiya_6">
+      <rect class="st1" x="83.99" y="185.86" width="40.28" height="10.96" rx="2.86" ry="2.86"/>
+      <circle cx="74.64" cy="192.08" r="1.22"/>
+      <polygon points="84.13 191.83 84.13 192.33 79.07 192.33 79.07 193.04 75.87 192.08 79.07 191.12 79.07 191.83 84.13 191.83"/>
+      <text class="st24" transform="translate(86.44 192.08)"><tspan x="0" y="0">Mamiya 6</tspan></text>
+      <text class="st13" transform="translate(86.89 195.9)"><tspan x="0" y="0">56.2mm</tspan></text>
+      <text class="st28" transform="translate(80 191.34)"><tspan x="0" y="0">B</tspan></text>
+    </g>
+    <g id="Mamiya_7">
+      <rect class="st1" x="138.66" y="178.02" width="40.25" height="10.96" rx="2.86" ry="2.86"/>
+      <circle cx="129.31" cy="184.24" r="1.22"/>
+      <polygon points="138.79 183.99 138.79 184.49 133.73 184.49 133.73 185.2 130.53 184.24 133.73 183.28 133.73 183.99 138.79 183.99"/>
+      <text class="st24" transform="translate(141.1 184.24)"><tspan x="0" y="0">Mamiya 7</tspan></text>
+      <text class="st13" transform="translate(141.56 188.06)"><tspan x="0" y="0">59mm</tspan></text>
+      <text class="st28" transform="translate(134.66 183.5)"><tspan x="0" y="0">B</tspan></text>
+    </g>
+    <g id="Mamiya_645">
+      <rect class="st1" x="82.7" y="165.88" width="49.16" height="10.96" rx="2.86" ry="2.86"/>
+      <circle cx="73.35" cy="172.1" r="1.22"/>
+      <polygon points="82.84 171.85 82.84 172.35 77.78 172.35 77.78 173.06 74.58 172.1 77.78 171.14 77.78 171.85 82.84 171.85"/>
+      <text class="st24" transform="translate(85.15 172.1)"><tspan x="0" y="0">Mamiya 645</tspan></text>
+      <text class="st13" transform="translate(85.6 175.92)"><tspan x="0" y="0">63.3mm</tspan></text>
+      <text class="st28" transform="translate(78.71 171.36)"><tspan x="0" y="0">B</tspan></text>
+    </g>
+    <g id="Mamiya_RZ">
+      <rect class="st1" x="137.49" y="47.62" width="45.69" height="10.96" rx="2.86" ry="2.86"/>
+      <circle cx="128.14" cy="53.84" r="1.22"/>
+      <polygon points="137.62 53.59 137.62 54.09 132.56 54.09 132.56 54.8 129.36 53.84 132.56 52.88 132.56 53.59 137.62 53.59"/>
+      <text class="st24" transform="translate(139.94 53.84)"><tspan x="0" y="0">Mamiya RZ</tspan></text>
+      <text class="st13" transform="translate(140.39 57.66)"><tspan x="0" y="0">105mm</tspan></text>
+      <text class="st28" transform="translate(133.49 53.1)"><tspan x="0" y="0">B</tspan></text>
+    </g>
+    <g id="Mamiya_RB">
+      <rect class="st1" x="137.49" y="27.79" width="46.58" height="10.96" rx="2.86" ry="2.86"/>
+      <circle cx="128.14" cy="34.01" r="1.22"/>
+      <polygon points="137.62 33.76 137.62 34.26 132.56 34.26 132.56 34.97 129.36 34.01 132.56 33.05 132.56 33.76 137.62 33.76"/>
+      <text class="st24" transform="translate(139.94 34.01)"><tspan x="0" y="0">Mamiya RB</tspan></text>
+      <text class="st13" transform="translate(140.39 37.83)"><tspan x="0" y="0">112mm</tspan></text>
+      <text class="st28" transform="translate(133.49 33.27)"><tspan x="0" y="0">B</tspan></text>
+    </g>
+    <g id="M42">
+      <rect class="st2" x="289.3" y="216.44" width="20.77" height="10.96" rx="2.86" ry="2.86"/>
+      <circle cx="279.95" cy="222.67" r="1.22"/>
+      <polygon points="289.43 222.42 289.43 222.92 284.37 222.92 284.37 223.63 281.17 222.67 284.37 221.71 284.37 222.42 289.43 222.42"/>
+      <text class="st19" transform="translate(292.21 222.67)"><tspan x="0" y="0">M42</tspan></text>
+      <text class="st21" transform="translate(291.77 226.53)"><tspan x="0" y="0">45.46mm</tspan></text>
+      <text class="st27" transform="translate(285.3 221.92)"><tspan x="0" y="0">S</tspan></text>
+    </g>
+    <g id="M39">
+      <rect class="st2" x="326.24" y="216.92" width="20.77" height="10.96" rx="2.86" ry="2.86"/>
+      <circle cx="316.88" cy="223.15" r="1.22"/>
+      <polygon points="326.37 222.9 326.37 223.4 321.31 223.4 321.31 224.11 318.11 223.15 321.31 222.19 321.31 222.9 326.37 222.9"/>
+      <text class="st19" transform="translate(328.68 223.15)"><tspan x="0" y="0">M39</tspan></text>
+      <text class="st21" transform="translate(329.13 226.96)"><tspan x="0" y="0">45.2mm</tspan></text>
+      <text class="st27" transform="translate(322.24 222.4)"><tspan x="0" y="0">S</tspan></text>
+    </g>
+    <g id="M39_LTM">
+      <rect class="st5" x="442.7" y="263.89" width="32.76" height="10.96" rx="2.86" ry="2.86"/>
+      <circle cx="433.35" cy="270.12" r="1.22"/>
+      <polygon points="442.83 269.87 442.83 270.37 437.77 270.37 437.77 271.08 434.57 270.12 437.77 269.16 437.77 269.87 442.83 269.87"/>
+      <text class="st14" transform="translate(445.14 270.12)"><tspan x="0" y="0">M39/LTS</tspan></text>
+      <text class="st20" transform="translate(445.6 273.94)"><tspan x="0" y="0">28.8mm</tspan></text>
+      <text class="st27" transform="translate(438.7 269.37)"><tspan x="0" y="0">S</tspan></text>
+    </g>
+    <g id="Leica_R">
+      <circle cx="465.27" cy="218.26" r="1.22"/>
+      <polygon points="474.75 218.01 474.75 218.51 469.69 218.51 469.69 219.22 466.49 218.26 469.69 217.3 469.69 218.01 474.75 218.01"/>
+      <rect class="st8" x="474.62" y="212.04" width="29.26" height="10.96" rx="2.86" ry="2.86"/>
+      <text class="st28" transform="translate(470.62 217.52)"><tspan x="0" y="0">B</tspan></text>
+      <text class="st25" transform="translate(476.06 218.26)"><tspan x="0" y="0">Leica R</tspan></text>
+      <text class="st13" transform="translate(477.52 222.08)"><tspan x="0" y="0">47mm</tspan></text>
+    </g>
+    <g id="Leica_S">
+      <circle cx="464.16" cy="201.24" r="1.22"/>
+      <polygon points="473.65 200.99 473.65 201.49 468.59 201.49 468.59 202.2 465.39 201.24 468.59 200.28 468.59 200.99 473.65 200.99"/>
+      <rect class="st8" x="473.52" y="195.02" width="27.61" height="10.96" rx="2.86" ry="2.86"/>
+      <text class="st28" transform="translate(469.52 200.5)"><tspan x="0" y="0">B</tspan></text>
+      <text class="st25" transform="translate(474.96 201.24)"><tspan x="0" y="0">Leica S</tspan></text>
+      <text class="st13" transform="translate(476.41 205.06)"><tspan x="0" y="0">53mm</tspan></text>
+    </g>
+    <g id="Leica_L">
+      <circle cx="464.16" cy="294.86" r="1.22"/>
+      <polygon points="473.65 294.62 473.65 295.12 468.59 295.12 468.59 295.83 465.39 294.87 468.59 293.91 468.59 294.62 473.65 294.62"/>
+      <text class="st28" transform="translate(469.52 294.12)"><tspan x="0" y="0">B</tspan></text>
+      <rect class="st8" x="473.52" y="288.64" width="27.61" height="10.96" rx="2.86" ry="2.86"/>
+      <text class="st25" transform="translate(474.96 294.87)"><tspan x="0" y="0">Leica L</tspan></text>
+      <text class="st13" transform="translate(476.41 298.68)"><tspan x="0" y="0">20mm</tspan></text>
+    </g>
+    <g id="Leica_M">
+      <circle cx="484.42" cy="272.87" r="1.22"/>
+      <polygon points="493.91 272.62 493.91 273.12 488.85 273.12 488.85 273.83 485.65 272.87 488.85 271.91 488.85 272.62 493.91 272.62"/>
+      <text class="st28" transform="translate(489.78 272.13)"><tspan x="0" y="0">B</tspan></text>
+      <rect class="st8" x="493.78" y="266.65" width="29.26" height="10.96" rx="2.86" ry="2.86"/>
+      <text class="st25" transform="translate(495.22 272.87)"><tspan x="0" y="0">Leica M</tspan></text>
+      <text class="st13" transform="translate(496.67 276.69)"><tspan x="0" y="0">27.8mm</tspan></text>
+    </g>
+    <g id="Konica-F">
+      <rect class="st11" x="667.44" y="230.49" width="33.14" height="10.96" rx="2.86" ry="2.86"/>
+      <circle cx="658.09" cy="236.71" r="1.22"/>
+      <polygon points="667.57 236.46 667.57 236.96 662.51 236.96 662.51 237.67 659.31 236.71 662.51 235.75 662.51 236.46 667.57 236.46"/>
+      <text class="st19" transform="translate(669.88 236.71)"><tspan x="0" y="0">Konica F</tspan></text>
+      <text class="st21" transform="translate(670.34 240.53)"><tspan x="0" y="0">40.5mm</tspan></text>
+      <text class="st28" transform="translate(663.44 235.97)"><tspan x="0" y="0">B</tspan></text>
+    </g>
+    <g id="Konica-AR">
+      <rect class="st11" x="713.05" y="230.49" width="37.86" height="10.96" rx="2.86" ry="2.86"/>
+      <circle cx="703.7" cy="236.71" r="1.22"/>
+      <polygon points="713.19 236.46 713.19 236.96 708.13 236.96 708.13 237.67 704.93 236.71 708.13 235.75 708.13 236.46 713.19 236.46"/>
+      <text class="st19" transform="translate(715.5 236.71)"><tspan x="0" y="0">Konica AR</tspan></text>
+      <text class="st21" transform="translate(715.95 240.53)"><tspan x="0" y="0">40.5mm</tspan></text>
+      <text class="st28" transform="translate(709.06 235.97)"><tspan x="0" y="0">B</tspan></text>
+    </g>
+    <g id="Kiev_x2F_Salyut">
+      <rect class="st0" x="293.83" y="112.16" width="42.26" height="10.96" rx="2.86" ry="2.86"/>
+      <circle cx="284.48" cy="118.38" r="1.22"/>
+      <polygon points="293.96 118.13 293.96 118.63 288.9 118.63 288.9 119.34 285.7 118.38 288.9 117.42 288.9 118.13 293.96 118.13"/>
+      <text class="st19" transform="translate(296.27 118.38)"><tspan x="0" y="0">Kiev/Salyut</tspan></text>
+      <text class="st21" transform="translate(296.73 122.2)"><tspan x="0" y="0">82.1mm</tspan></text>
+      <text class="st28" transform="translate(289.83 117.64)"><tspan x="0" y="0">B</tspan></text>
+    </g>
+    <g id="Hasselblad_XPan">
+      <rect class="st1" x="209.55" y="248.22" width="57.22" height="10.96" rx="2.86" ry="2.86"/>
+      <circle cx="200.2" cy="254.44" r="1.22"/>
+      <polygon points="209.68 254.19 209.68 254.69 204.62 254.69 204.62 255.4 201.42 254.44 204.62 253.48 204.62 254.19 209.68 254.19"/>
+      <text class="st23" transform="translate(211.99 253.89)"><tspan x="0" y="0">Hasselblad XPan</tspan></text>
+      <text class="st13" transform="translate(212.45 258.26)"><tspan x="0" y="0">45.5mm</tspan></text>
+      <text class="st28" transform="translate(205.55 253.7)"><tspan x="0" y="0">B</tspan></text>
+    </g>
+    <g id="Hasselblad_H">
+      <rect class="st1" x="269.04" y="172.32" width="47.13" height="10.96" rx="2.86" ry="2.86"/>
+      <circle cx="259.69" cy="178.55" r="1.22"/>
+      <polygon points="269.17 178.3 269.17 178.8 264.11 178.8 264.11 179.51 260.91 178.55 264.11 177.59 264.11 178.3 269.17 178.3"/>
+      <text class="st23" transform="translate(271.48 177.99)"><tspan x="0" y="0">Hasselblad H</tspan></text>
+      <text class="st13" transform="translate(271.94 182.36)"><tspan x="0" y="0">61mm</tspan></text>
+      <text class="st28" transform="translate(265.04 177.8)"><tspan x="0" y="0">B</tspan></text>
+    </g>
+    <g id="Hasselblad_V">
+      <rect class="st1" x="238.4" y="132.99" width="46.52" height="10.96" rx="2.86" ry="2.86"/>
+      <circle cx="229.05" cy="139.21" r="1.22"/>
+      <polygon points="238.53 138.96 238.53 139.46 233.47 139.46 233.47 140.17 230.27 139.21 233.47 138.25 233.47 138.96 238.53 138.96"/>
+      <text class="st23" transform="translate(240.84 138.65)"><tspan x="0" y="0">Hasselblad V</tspan></text>
+      <text class="st13" transform="translate(241.3 143.03)"><tspan x="0" y="0">74.9mm</tspan></text>
+      <text class="st28" transform="translate(234.4 138.47)"><tspan x="0" y="0">B</tspan></text>
+    </g>
+    <g id="Hasselblad_X">
+      <rect class="st1" x="231.82" y="293" width="46.52" height="10.96" rx="2.86" ry="2.86"/>
+      <circle cx="222.47" cy="299.22" r="1.22"/>
+      <polygon points="231.96 298.97 231.96 299.47 226.9 299.47 226.9 300.18 223.7 299.22 226.9 298.26 226.9 298.97 231.96 298.97"/>
+      <text class="st23" transform="translate(234.27 298.66)"><tspan x="0" y="0">Hasselblad X</tspan></text>
+      <text class="st13" transform="translate(234.72 303.04)"><tspan x="0" y="0">18.4mm</tspan></text>
+      <text class="st28" transform="translate(227.83 298.48)"><tspan x="0" y="0">B</tspan></text>
+    </g>
+    <g id="Fujica-X">
+      <rect class="st38" x="281.29" y="250.22" width="30.42" height="10.96" rx="2.86" ry="2.86"/>
+      <circle cx="271.94" cy="256.45" r="1.22"/>
+      <polygon points="281.42 256.2 281.42 256.7 276.36 256.7 276.36 257.41 273.16 256.45 276.36 255.49 276.36 256.2 281.42 256.2"/>
+      <text class="st15" transform="translate(283.73 256.45)"><tspan x="0" y="0">Fujica X</tspan></text>
+      <text class="st13" transform="translate(284.19 260.26)"><tspan x="0" y="0">43.5mm</tspan></text>
+      <text class="st28" transform="translate(277.29 255.7)"><tspan x="0" y="0">B</tspan></text>
+    </g>
+    <g id="Fujica-XF">
+      <rect class="st38" x="305.45" y="295.1" width="28.1" height="10.96" rx="2.86" ry="2.86"/>
+      <circle cx="296.1" cy="301.32" r="1.22"/>
+      <polygon points="305.58 301.07 305.58 301.57 300.52 301.57 300.52 302.28 297.32 301.32 300.52 300.36 300.52 301.07 305.58 301.07"/>
+      <text class="st15" transform="translate(307.89 301.32)"><tspan x="0" y="0">Fuji XF</tspan></text>
+      <text class="st13" transform="translate(308.35 305.14)"><tspan x="0" y="0">17.7mm</tspan></text>
+      <text class="st28" transform="translate(301.45 300.58)"><tspan x="0" y="0">B</tspan></text>
+    </g>
+    <g id="Fujica-GF">
+      <rect class="st38" x="306.19" y="269.48" width="28.1" height="10.96" rx="2.86" ry="2.86"/>
+      <circle cx="296.84" cy="275.7" r="1.22"/>
+      <polygon points="306.32 275.45 306.32 275.95 301.26 275.95 301.26 276.66 298.06 275.7 301.26 274.74 301.26 275.45 306.32 275.45"/>
+      <text class="st15" transform="translate(308.64 275.7)"><tspan x="0" y="0">Fuji GF</tspan></text>
+      <text class="st13" transform="translate(309.09 279.52)"><tspan x="0" y="0">26.7mm</tspan></text>
+      <text class="st28" transform="translate(302.19 274.96)"><tspan x="0" y="0">B</tspan></text>
+    </g>
+    <g id="Exakta">
+      <rect class="st9" x="888.63" y="218.8" width="26.05" height="10.96" rx="2.86" ry="2.86"/>
+      <circle cx="879.28" cy="225.02" r="1.22"/>
+      <polygon points="888.76 224.77 888.76 225.27 883.7 225.27 883.7 225.98 880.5 225.02 883.7 224.06 883.7 224.77 888.76 224.77"/>
+      <text class="st19" transform="translate(891.07 225.02)"><tspan x="0" y="0">Exakta</tspan></text>
+      <text class="st21" transform="translate(891.53 228.84)"><tspan x="0" y="0">44.7mm</tspan></text>
+      <text class="st28" transform="translate(884.63 224.28)"><tspan x="0" y="0">B</tspan></text>
+    </g>
+    <g id="DKL">
+      <rect class="st9" x="931.81" y="215.88" width="21.26" height="10.96" rx="2.86" ry="2.86"/>
+      <circle cx="922.46" cy="222.1" r="1.22"/>
+      <polygon points="931.94 221.85 931.94 222.35 926.88 222.35 926.88 223.06 923.68 222.1 926.88 221.14 926.88 221.85 931.94 221.85"/>
+      <text class="st19" transform="translate(935.06 222.1)"><tspan x="0" y="0">DKL</tspan></text>
+      <text class="st21" transform="translate(934.71 225.92)"><tspan x="0" y="0">45.7mm</tspan></text>
+      <text class="st28" transform="translate(927.81 221.36)"><tspan x="0" y="0">B</tspan></text>
+    </g>
+    <g id="Contax-G">
+      <rect class="st10" x="175.23" y="263.06" width="35.1" height="10.96" rx="2.86" ry="2.86"/>
+      <circle cx="165.88" cy="269.29" r="1.22"/>
+      <polygon points="175.36 269.04 175.36 269.54 170.3 269.54 170.3 270.25 167.1 269.29 170.3 268.33 170.3 269.04 175.36 269.04"/>
+      <text class="st19" transform="translate(176.47 269.29)"><tspan x="0" y="0">Contax-G</tspan></text>
+      <text class="st21" transform="translate(178.13 273.1)"><tspan x="0" y="0">29mm</tspan></text>
+      <text class="st28" transform="translate(171.23 268.54)"><tspan x="0" y="0">B</tspan></text>
+    </g>
+    <g id="Contax-RF">
+      <rect class="st10" x="157.16" y="246.72" width="37.87" height="10.96" rx="2.86" ry="2.86"/>
+      <circle cx="147.61" cy="252.93" r="1.22"/>
+      <polygon points="157.09 252.68 157.09 253.18 152.03 253.18 152.03 253.89 148.83 252.93 152.03 251.97 152.03 252.68 157.09 252.68"/>
+      <text class="st19" transform="translate(158.64 252.93)"><tspan x="0" y="0">Contax-RF</tspan></text>
+      <text class="st21" transform="translate(159.1 256.6)"><tspan x="0" y="0">34.85mm</tspan></text>
+      <text class="st28" transform="translate(152.96 252.18)"><tspan x="0" y="0">B</tspan></text>
+    </g>
+    <g id="Contax-C_x2F_Y">
+      <rect class="st10" x="183.88" y="216.35" width="40.97" height="10.96" rx="2.86" ry="2.86"/>
+      <circle cx="174.33" cy="222.56" r="1.22"/>
+      <polygon points="183.81 222.31 183.81 222.81 178.75 222.81 178.75 223.52 175.55 222.56 178.75 221.6 178.75 222.31 183.81 222.31"/>
+      <text class="st19" transform="translate(185.35 222.56)"><tspan x="0" y="0">Contax C/Y</tspan></text>
+      <text class="st21" transform="translate(185.82 226.23)"><tspan x="0" y="0">45.5mm</tspan></text>
+      <text class="st28" transform="translate(179.68 221.82)"><tspan x="0" y="0">B</tspan></text>
+    </g>
+    <g id="Contax-645">
+      <rect class="st10" x="192.9" y="163.88" width="40.97" height="10.96" rx="2.86" ry="2.86"/>
+      <circle cx="183.35" cy="170.08" r="1.22"/>
+      <polygon points="192.83 169.83 192.83 170.33 187.77 170.33 187.77 171.04 184.57 170.08 187.77 169.12 187.77 169.83 192.83 169.83"/>
+      <text class="st19" transform="translate(194.38 170.08)"><tspan x="0" y="0">Contax 645</tspan></text>
+      <text class="st21" transform="translate(194.84 173.76)"><tspan x="0" y="0">64mm</tspan></text>
+      <text class="st28" transform="translate(188.7 169.34)"><tspan x="0" y="0">B</tspan></text>
+    </g>
+    <g id="Contax-N">
+      <rect class="st10" x="133.85" y="209.23" width="35.85" height="10.96" rx="2.86" ry="2.86"/>
+      <circle cx="124.3" cy="215.43" r="1.22"/>
+      <polygon points="133.78 215.19 133.78 215.69 128.72 215.69 128.72 216.4 125.52 215.44 128.72 214.48 128.72 215.19 133.78 215.19"/>
+      <text class="st19" transform="translate(135.33 215.44)"><tspan x="0" y="0">Contax N</tspan></text>
+      <text class="st21" transform="translate(135.79 219.11)"><tspan x="0" y="0">48mm</tspan></text>
+      <text class="st28" transform="translate(129.65 214.69)"><tspan x="0" y="0">B</tspan></text>
+    </g>
+    <g id="Canon_FD">
+      <rect class="st4" x="361.89" y="226.03" width="39.31" height="10.96" rx="2.86" ry="2.86"/>
+      <circle cx="352.4" cy="232.47" r="1.22"/>
+      <polygon points="361.89 232.22 361.89 232.72 356.83 232.72 356.83 233.43 353.63 232.47 356.83 231.51 356.83 232.22 361.89 232.22"/>
+      <text class="st31" transform="translate(363.95 232.47)"><tspan x="0" y="0">Canon FD</tspan></text>
+      <text class="st18" transform="translate(364.88 236.29)"><tspan x="0" y="0">42mm</tspan></text>
+      <text class="st28" transform="translate(357.76 231.73)"><tspan x="0" y="0">B</tspan></text>
+    </g>
+    <g id="Canon_EF">
+      <rect class="st4" x="419.73" y="220.31" width="39.44" height="10.96" rx="2.86" ry="2.86"/>
+      <circle cx="410.24" cy="226.75" r="1.22"/>
+      <polygon points="419.73 226.5 419.73 227 414.67 227 414.67 227.71 411.47 226.75 414.67 225.79 414.67 226.5 419.73 226.5"/>
+      <text class="st31" transform="translate(421.76 226.75)"><tspan x="0" y="0">Canon EF</tspan></text>
+      <text class="st18" transform="translate(423.04 230.57)"><tspan x="0" y="0">44mm</tspan></text>
+      <text class="st28" transform="translate(415.6 226.01)"><tspan x="0" y="0">B</tspan></text>
+    </g>
+    <g id="Canon_EFM">
+      <rect class="st4" x="354.53" y="294.04" width="46.91" height="10.96" rx="2.86" ry="2.86"/>
+      <circle cx="345.05" cy="300.48" r="1.22"/>
+      <polygon points="354.53 300.23 354.53 300.73 349.47 300.73 349.47 301.44 346.27 300.48 349.47 299.52 349.47 300.23 354.53 300.23"/>
+      <text class="st31" transform="translate(356.56 300.48)"><tspan x="0" y="0">Canon EFM</tspan></text>
+      <text class="st18" transform="translate(358.03 304.3)"><tspan x="0" y="0">18mm</tspan></text>
+      <text class="st28" transform="translate(350.4 299.74)"><tspan x="0" y="0">B</tspan></text>
+    </g>
+    <g id="Canon_RF">
+      <rect class="st4" x="418.07" y="288.36" width="39.39" height="10.96" rx="2.86" ry="2.86"/>
+      <circle cx="408.58" cy="294.79" r="1.22"/>
+      <polygon points="418.07 294.55 418.07 295.05 413.01 295.05 413.01 295.76 409.81 294.8 413.01 293.84 413.01 294.55 418.07 294.55"/>
+      <text class="st31" transform="translate(420.15 294.8)"><tspan x="0" y="0">Canon RF</tspan></text>
+      <text class="st18" transform="translate(421.45 298.61)"><tspan x="0" y="0">20mm</tspan></text>
+      <text class="st28" transform="translate(413.94 294.05)"><tspan x="0" y="0">B</tspan></text>
+    </g>
+    <g id="Arri_LPL">
+      <rect class="st9" x="238.6" y="220.6" width="32.28" height="10.96" rx="2.86" ry="2.86"/>
+      <circle cx="229.05" cy="226.8" r="1.22"/>
+      <polygon points="238.53 226.55 238.53 227.05 233.47 227.05 233.47 227.76 230.27 226.8 233.47 225.84 233.47 226.55 238.53 226.55"/>
+      <text class="st29" transform="translate(240.07 226.8)"><tspan x="0" y="0">Arri LPL</tspan></text>
+      <text class="st16" transform="translate(240.54 230.47)"><tspan x="0" y="0">44mm</tspan></text>
+      <text class="st28" transform="translate(234.4 226.06)"><tspan x="0" y="0">B</tspan></text>
+    </g>
+    <g id="ArriPL">
+      <rect class="st9" x="242.44" y="197.84" width="27.95" height="10.96" rx="2.86" ry="2.86"/>
+      <circle cx="232.89" cy="204.04" r="1.22"/>
+      <polygon points="242.38 203.79 242.38 204.29 237.32 204.29 237.32 205 234.12 204.04 237.32 203.08 237.32 203.79 242.38 203.79"/>
+      <text class="st29" transform="translate(243.92 204.04)"><tspan x="0" y="0">Arri PL</tspan></text>
+      <text class="st16" transform="translate(244.39 207.71)"><tspan x="0" y="0">52mm</tspan></text>
+      <text class="st28" transform="translate(238.25 203.3)"><tspan x="0" y="0">B</tspan></text>
+    </g>
+    <g id="_x5F_C">
+      <rect class="st9" x="670.01" y="292.75" width="37.02" height="10.96" rx="2.86" ry="2.86"/>
+      <circle cx="660.66" cy="298.97" r="1.22"/>
+      <polygon points="670.15 298.72 670.15 299.22 665.09 299.22 665.09 299.93 661.88 298.97 665.09 298.01 665.09 298.72 670.15 298.72"/>
+      <text class="st19" transform="translate(673.27 298.97)"><tspan x="0" y="0">C-mount</tspan></text>
+      <text class="st21" transform="translate(672.91 302.79)"><tspan x="0" y="0">17.526mm</tspan></text>
+      <text class="st27" transform="translate(666.81 298.04)"><tspan x="0" y="0">S</tspan></text>
+    </g>
+    <g id="_x5F_T">
+      <rect class="st9" x="323.4" y="189.44" width="37.02" height="10.96" rx="2.86" ry="2.86"/>
+      <circle cx="314.04" cy="195.66" r="1.22"/>
+      <polygon points="323.53 195.41 323.53 195.91 318.47 195.91 318.47 196.62 315.27 195.66 318.47 194.7 318.47 195.41 323.53 195.41"/>
+      <text class="st19" transform="translate(326.65 195.66)"><tspan x="0" y="0">T-mount</tspan></text>
+      <text class="st27" transform="translate(320.14 194.44)"><tspan x="0" y="0">S</tspan></text>
+      <text class="st21" transform="translate(326.29 199.48)"><tspan x="0" y="0">55mm</tspan></text>
+    </g>
+  </g>
+  <g id="Legends">
+    <text class="st32" transform="translate(58.89 348.72)"><tspan x="0" y="0">B: Bayonet mount</tspan></text>
+    <text class="st30" transform="translate(129.99 348.6)"><tspan x="0" y="0">S: Screw mount</tspan></text>
+  </g>
+  <g id="MountsHasselblad" class="st39">
+    <g id="Rest" class="st34">
+      <g id="Sony_E_copy_2">
+        <rect class="st6" x="768.44" y="294.26" width="26.93" height="10.96" rx="2.86" ry="2.86"/>
+        <circle cx="759.09" cy="300.48" r="1.22"/>
+        <polygon points="768.57 300.23 768.57 300.73 763.51 300.73 763.51 301.44 760.31 300.48 763.51 299.52 763.51 300.23 768.57 300.23"/>
+        <text class="st19" transform="translate(770.29 300.48)"><tspan x="0" y="0">Sony E</tspan></text>
+        <text class="st21" transform="translate(771.34 304.3)"><tspan x="0" y="0">18mm</tspan></text>
+        <text class="st28" transform="translate(764.44 299.74)"><tspan x="0" y="0">B</tspan></text>
+      </g>
+      <g id="SigmaSA_copy_2">
+        <rect class="st10" x="576.61" y="220.55" width="34.57" height="10.96" rx="2.86" ry="2.86"/>
+        <circle cx="567.06" cy="226.76" r="1.22"/>
+        <polygon points="576.54 226.51 576.54 227.01 571.48 227.01 571.48 227.72 568.28 226.76 571.48 225.8 571.48 226.51 576.54 226.51"/>
+        <text class="st19" transform="translate(578.09 226.76)"><tspan x="0" y="0">Sigma SA</tspan></text>
+        <text class="st21" transform="translate(578.55 230.43)"><tspan x="0" y="0">44mm</tspan></text>
+        <text class="st28" transform="translate(572.41 226.02)"><tspan x="0" y="0">B</tspan></text>
+      </g>
+      <g id="Pentacon_6_copy_2">
+        <rect class="st9" x="640.85" y="135.03" width="46.04" height="10.96" rx="2.86" ry="2.86"/>
+        <circle cx="631.5" cy="141.25" r="1.22"/>
+        <polygon points="640.98 141 640.98 141.5 635.92 141.5 635.92 142.21 632.72 141.25 635.92 140.29 635.92 141 640.98 141"/>
+        <text class="st33" transform="translate(642.7 141.25)"><tspan x="0" y="0">Pentacon 6</tspan></text>
+        <text class="st21" transform="translate(643.75 145.07)"><tspan x="0" y="0">74.1mm</tspan></text>
+        <text class="st28" transform="translate(636.85 140.51)"><tspan x="0" y="0">B</tspan></text>
+      </g>
+      <g id="Pentacon_Q_copy_2">
+        <rect class="st9" x="669" y="319.09" width="39.94" height="10.96" rx="2.86" ry="2.86"/>
+        <circle cx="659.65" cy="325.31" r="1.22"/>
+        <polygon points="669.13 325.06 669.13 325.56 664.07 325.56 664.07 326.27 660.87 325.31 664.07 324.35 664.07 325.06 669.13 325.06"/>
+        <text class="st33" transform="translate(670.85 325.31)"><tspan x="0" y="0">Pentax Q</tspan></text>
+        <text class="st21" transform="translate(671.9 329.13)"><tspan x="0" y="0">9.2mm</tspan></text>
+        <text class="st28" transform="translate(665 324.57)"><tspan x="0" y="0">B</tspan></text>
+      </g>
+      <g id="Pentacon_K_copy_2">
+        <rect class="st9" x="708.06" y="216.29" width="39.94" height="10.96" rx="2.86" ry="2.86"/>
+        <circle cx="698.71" cy="222.51" r="1.22"/>
+        <polygon points="708.19 222.27 708.19 222.77 703.13 222.77 703.13 223.48 699.93 222.52 703.13 221.56 703.13 222.27 708.19 222.27"/>
+        <text class="st33" transform="translate(709.91 222.52)"><tspan x="0" y="0">Pentax K</tspan></text>
+        <text class="st21" transform="translate(710.96 226.33)"><tspan x="0" y="0">45.46mm</tspan></text>
+        <text class="st28" transform="translate(704.06 221.77)"><tspan x="0" y="0">B</tspan></text>
+      </g>
+      <g id="Pentacon_Auto100_copy_2">
+        <rect class="st9" x="684.52" y="268.69" width="63.57" height="10.96" rx="2.86" ry="2.86"/>
+        <circle cx="675.17" cy="274.92" r="1.22"/>
+        <polygon points="684.65 274.67 684.65 275.17 679.59 275.17 679.59 275.88 676.39 274.92 679.59 273.96 679.59 274.67 684.65 274.67"/>
+        <text class="st33" transform="translate(686.37 274.92)"><tspan x="0" y="0">Pentax Auto110</tspan></text>
+        <text class="st21" transform="translate(687.42 278.74)"><tspan x="0" y="0">27mm</tspan></text>
+        <text class="st28" transform="translate(680.52 274.17)"><tspan x="0" y="0">B</tspan></text>
+      </g>
+      <g id="Pentacon_645_copy_2">
+        <rect class="st9" x="700.7" y="144.54" width="46.04" height="10.96" rx="2.86" ry="2.86"/>
+        <circle cx="691.35" cy="150.76" r="1.22"/>
+        <polygon points="700.83 150.51 700.83 151.01 695.77 151.01 695.77 151.72 692.57 150.76 695.77 149.8 695.77 150.51 700.83 150.51"/>
+        <text class="st33" transform="translate(702.55 150.76)"><tspan x="0" y="0">Pentax 645</tspan></text>
+        <text class="st21" transform="translate(703.6 154.58)"><tspan x="0" y="0">74.1mm</tspan></text>
+        <text class="st28" transform="translate(696.7 150.02)"><tspan x="0" y="0">B</tspan></text>
+      </g>
+      <g id="Pentacon_67_copy_2">
+        <rect class="st9" x="698.97" y="104.59" width="46.04" height="10.96" rx="2.86" ry="2.86"/>
+        <circle cx="689.61" cy="110.82" r="1.22"/>
+        <polygon points="699.1 110.57 699.1 111.07 694.04 111.07 694.04 111.78 690.84 110.82 694.04 109.86 694.04 110.57 699.1 110.57"/>
+        <text class="st33" transform="translate(700.81 110.82)"><tspan x="0" y="0">Pentax 67</tspan></text>
+        <text class="st21" transform="translate(701.86 114.63)"><tspan x="0" y="0">84.95mm/85mm</tspan></text>
+        <text class="st28" transform="translate(694.97 110.07)"><tspan x="0" y="0">B</tspan></text>
+      </g>
+      <g id="Olympus_PenF_copy_2">
+        <rect class="st3" x="605.62" y="263.52" width="51.84" height="10.96" rx="2.86" ry="2.86"/>
+        <circle cx="596.27" cy="269.74" r="1.22"/>
+        <polygon points="605.75 269.49 605.75 269.99 600.69 269.99 600.69 270.7 597.49 269.74 600.69 268.78 600.69 269.49 605.75 269.49"/>
+        <text class="st19" transform="translate(606.86 269.74)"><tspan x="0" y="0">Olympus PenF</tspan></text>
+        <text class="st21" transform="translate(610.39 273.6)"><tspan x="0" y="0">28.95mm</tspan></text>
+        <text class="st28" transform="translate(601.62 269)"><tspan x="0" y="0">B</tspan></text>
+      </g>
+      <g id="Olympus_FT_copy_2">
+        <rect class="st3" x="613" y="235.46" width="41.41" height="10.96" rx="2.86" ry="2.86"/>
+        <circle cx="603.65" cy="241.69" r="1.22"/>
+        <polygon points="613.13 241.44 613.13 241.94 608.07 241.94 608.07 242.65 604.87 241.69 608.07 240.73 608.07 241.44 613.13 241.44"/>
+        <text class="st19" transform="translate(614.24 241.69)"><tspan x="0" y="0">Four Thirds</tspan></text>
+        <text class="st21" transform="translate(615.28 245.55)"><tspan x="0" y="0">38.67mm</tspan></text>
+        <text class="st28" transform="translate(609 240.94)"><tspan x="0" y="0">B</tspan></text>
+      </g>
+      <g id="Olympus_OM_copy_2">
+        <rect class="st3" x="630.29" y="214.85" width="47.1" height="10.96" rx="2.86" ry="2.86"/>
+        <circle cx="620.93" cy="221.08" r="1.22"/>
+        <polygon points="630.42 220.83 630.42 221.33 625.36 221.33 625.36 222.04 622.16 221.08 625.36 220.12 625.36 220.83 630.42 220.83"/>
+        <text class="st19" transform="translate(631.53 221.08)"><tspan x="0" y="0">Olympus OM</tspan></text>
+        <text class="st21" transform="translate(632.56 224.94)"><tspan x="0" y="0">46mm</tspan></text>
+        <text class="st28" transform="translate(626.29 220.33)"><tspan x="0" y="0">B</tspan></text>
+      </g>
+      <g id="MFT_copy_2">
+        <rect class="st3" x="628.03" y="290.51" width="21.1" height="10.96" rx="2.86" ry="2.86"/>
+        <circle cx="618.54" cy="296.82" r="1.22"/>
+        <polygon points="628.03 296.57 628.03 297.07 622.97 297.07 622.97 297.78 619.77 296.82 622.97 295.86 622.97 296.57 628.03 296.57"/>
+        <text class="st19" transform="translate(630.24 296.82)"><tspan x="0" y="0">MFT</tspan></text>
+        <text class="st21" transform="translate(629.97 300.64)"><tspan x="0" y="0">19.25mm</tspan></text>
+        <text class="st28" transform="translate(623.89 296.09)"><tspan x="0" y="0">B</tspan></text>
+      </g>
+      <g id="Nikon_CX_copy_2">
+        <circle cx="549.54" cy="303.26" r="1.22"/>
+        <polygon points="559.02 303.02 559.02 303.52 553.96 303.52 553.96 304.23 550.76 303.27 553.96 302.31 553.96 303.02 559.02 303.02"/>
+        <text class="st28" transform="translate(554.89 302.52)"><tspan x="0" y="0">B</tspan></text>
+        <rect class="st12" x="559.09" y="297.06" width="48.39" height="10.96" rx="2.86" ry="2.86"/>
+        <text class="st33" transform="translate(561.45 303.27)"><tspan x="0" y="0">Nikon 1/CX</tspan></text>
+        <text class="st21" transform="translate(562.13 306.94)"><tspan x="0" y="0">17mm</tspan></text>
+      </g>
+      <g id="Nikon_Z_copy_2">
+        <circle cx="499.81" cy="306.16" r="1.22"/>
+        <polygon points="509.29 305.91 509.29 306.41 504.23 306.41 504.23 307.12 501.03 306.16 504.23 305.2 504.23 305.91 509.29 305.91"/>
+        <text class="st28" transform="translate(505.16 305.41)"><tspan x="0" y="0">B</tspan></text>
+        <rect class="st12" x="509.35" y="299.95" width="35.72" height="10.96" rx="2.86" ry="2.86"/>
+        <text class="st33" transform="translate(511.71 306.16)"><tspan x="0" y="0">Nikon Z</tspan></text>
+        <text class="st21" transform="translate(512.39 309.83)"><tspan x="0" y="0">16mm</tspan></text>
+      </g>
+      <g id="Nikon_S_copy_2">
+        <circle cx="520.35" cy="253.01" r="1.22"/>
+        <polygon points="529.84 252.76 529.84 253.26 524.78 253.26 524.78 253.97 521.58 253.01 524.78 252.05 524.78 252.76 529.84 252.76"/>
+        <text class="st28" transform="translate(525.36 252.27)"><tspan x="0" y="0">B</tspan></text>
+        <rect class="st12" x="529.9" y="246.8" width="35.72" height="10.96" rx="2.86" ry="2.86"/>
+        <text class="st33" transform="translate(532.26 253.01)"><tspan x="0" y="0">Nikon S</tspan></text>
+        <text class="st21" transform="translate(532.94 256.68)"><tspan x="0" y="0">34.8mm</tspan></text>
+      </g>
+      <g id="Nikon_F_copy_2">
+        <circle cx="516.51" cy="219.61" r="1.22"/>
+        <polygon points="526 219.36 526 219.86 520.94 219.86 520.94 220.57 517.74 219.61 520.94 218.65 520.94 219.36 526 219.36"/>
+        <text class="st28" transform="translate(521.87 218.87)"><tspan x="0" y="0">B</tspan></text>
+        <rect class="st12" x="526.06" y="213.4" width="35.72" height="10.96" rx="2.86" ry="2.86"/>
+        <text class="st33" transform="translate(528.42 219.61)"><tspan x="0" y="0">Nikon F</tspan></text>
+        <text class="st21" transform="translate(529.1 223.28)"><tspan x="0" y="0">46.5mm</tspan></text>
+      </g>
+      <g id="Minolta_V_copy_2">
+        <rect class="st6" x="767.96" y="243.24" width="37.87" height="10.96" rx="2.86" ry="2.86"/>
+        <circle cx="758.42" cy="249.45" r="1.22"/>
+        <polygon points="767.9 249.2 767.9 249.7 762.84 249.7 762.84 250.41 759.64 249.45 762.84 248.49 762.84 249.2 767.9 249.2"/>
+        <text class="st19" transform="translate(769.44 249.45)"><tspan x="0" y="0">Minolta V</tspan></text>
+        <text class="st21" transform="translate(769.91 253.12)"><tspan x="0" y="0">36mm</tspan></text>
+        <text class="st28" transform="translate(763.77 248.7)"><tspan x="0" y="0">B</tspan></text>
+      </g>
+      <g id="Minolta_SR_copy_2">
+        <rect class="st6" x="766.2" y="222" width="37.87" height="10.96" rx="2.86" ry="2.86"/>
+        <circle cx="756.65" cy="228.2" r="1.22"/>
+        <polygon points="766.13 227.96 766.13 228.46 761.07 228.46 761.07 229.17 757.87 228.21 761.07 227.25 761.07 227.96 766.13 227.96"/>
+        <text class="st19" transform="translate(767.67 228.21)"><tspan x="0" y="0">Minolta SR</tspan></text>
+        <text class="st21" transform="translate(768.14 231.88)"><tspan x="0" y="0">43.5mm</tspan></text>
+        <text class="st28" transform="translate(762 227.46)"><tspan x="0" y="0">B</tspan></text>
+      </g>
+      <g id="Minolta_x2F_SonyA_copy_2">
+        <rect class="st6" x="819.77" y="219.15" width="55.24" height="10.96" rx="2.86" ry="2.86"/>
+        <circle cx="810.22" cy="225.36" r="1.22"/>
+        <polygon points="819.7 225.11 819.7 225.61 814.64 225.61 814.64 226.32 811.44 225.36 814.64 224.4 814.64 225.11 819.7 225.11"/>
+        <text class="st19" transform="translate(821.24 225.36)"><tspan x="0" y="0">Minolta/Sony A</tspan></text>
+        <text class="st21" transform="translate(821.71 229.03)"><tspan x="0" y="0">44.5mm</tspan></text>
+        <text class="st28" transform="translate(815.57 224.61)"><tspan x="0" y="0">B</tspan></text>
+      </g>
+      <g id="Mamiya_Z_copy_2">
+        <rect class="st1" x="77.8" y="216.29" width="40.42" height="10.96" rx="2.86" ry="2.86"/>
+        <circle cx="68.45" cy="222.51" r="1.22"/>
+        <polygon points="77.93 222.27 77.93 222.77 72.87 222.77 72.87 223.48 69.67 222.52 72.87 221.56 72.87 222.27 77.93 222.27"/>
+        <text class="st24" transform="translate(80.25 222.52)"><tspan x="0" y="0">Mamiya Z</tspan></text>
+        <text class="st13" transform="translate(80.7 226.33)"><tspan x="0" y="0">45.5mm</tspan></text>
+        <text class="st28" transform="translate(73.8 221.77)"><tspan x="0" y="0">B</tspan></text>
+      </g>
+      <g id="Mamiya_6_copy_2">
+        <rect class="st1" x="83.99" y="185.86" width="40.28" height="10.96" rx="2.86" ry="2.86"/>
+        <circle cx="74.64" cy="192.08" r="1.22"/>
+        <polygon points="84.13 191.83 84.13 192.33 79.07 192.33 79.07 193.04 75.87 192.08 79.07 191.12 79.07 191.83 84.13 191.83"/>
+        <text class="st24" transform="translate(86.44 192.08)"><tspan x="0" y="0">Mamiya 6</tspan></text>
+        <text class="st13" transform="translate(86.89 195.9)"><tspan x="0" y="0">56.2mm</tspan></text>
+        <text class="st28" transform="translate(80 191.34)"><tspan x="0" y="0">B</tspan></text>
+      </g>
+      <g id="Mamiya_7_copy_2">
+        <rect class="st1" x="138.66" y="178.02" width="40.25" height="10.96" rx="2.86" ry="2.86"/>
+        <circle cx="129.31" cy="184.24" r="1.22"/>
+        <polygon points="138.79 183.99 138.79 184.49 133.73 184.49 133.73 185.2 130.53 184.24 133.73 183.28 133.73 183.99 138.79 183.99"/>
+        <text class="st24" transform="translate(141.1 184.24)"><tspan x="0" y="0">Mamiya 7</tspan></text>
+        <text class="st13" transform="translate(141.56 188.06)"><tspan x="0" y="0">59mm</tspan></text>
+        <text class="st28" transform="translate(134.66 183.5)"><tspan x="0" y="0">B</tspan></text>
+      </g>
+      <g id="Mamiya_645_copy_2">
+        <rect class="st1" x="82.7" y="165.88" width="49.16" height="10.96" rx="2.86" ry="2.86"/>
+        <circle cx="73.35" cy="172.1" r="1.22"/>
+        <polygon points="82.84 171.85 82.84 172.35 77.78 172.35 77.78 173.06 74.58 172.1 77.78 171.14 77.78 171.85 82.84 171.85"/>
+        <text class="st24" transform="translate(85.15 172.1)"><tspan x="0" y="0">Mamiya 645</tspan></text>
+        <text class="st13" transform="translate(85.6 175.92)"><tspan x="0" y="0">63.3mm</tspan></text>
+        <text class="st28" transform="translate(78.71 171.36)"><tspan x="0" y="0">B</tspan></text>
+      </g>
+      <g id="Mamiya_RZ_copy_2">
+        <rect class="st1" x="137.49" y="47.62" width="45.69" height="10.96" rx="2.86" ry="2.86"/>
+        <circle cx="128.14" cy="53.84" r="1.22"/>
+        <polygon points="137.62 53.59 137.62 54.09 132.56 54.09 132.56 54.8 129.36 53.84 132.56 52.88 132.56 53.59 137.62 53.59"/>
+        <text class="st24" transform="translate(139.94 53.84)"><tspan x="0" y="0">Mamiya RZ</tspan></text>
+        <text class="st13" transform="translate(140.39 57.66)"><tspan x="0" y="0">105mm</tspan></text>
+        <text class="st28" transform="translate(133.49 53.1)"><tspan x="0" y="0">B</tspan></text>
+      </g>
+      <g id="Mamiya_RB_copy_2">
+        <rect class="st1" x="137.49" y="27.79" width="46.58" height="10.96" rx="2.86" ry="2.86"/>
+        <circle cx="128.14" cy="34.01" r="1.22"/>
+        <polygon points="137.62 33.76 137.62 34.26 132.56 34.26 132.56 34.97 129.36 34.01 132.56 33.05 132.56 33.76 137.62 33.76"/>
+        <text class="st24" transform="translate(139.94 34.01)"><tspan x="0" y="0">Mamiya RB</tspan></text>
+        <text class="st13" transform="translate(140.39 37.83)"><tspan x="0" y="0">112mm</tspan></text>
+        <text class="st28" transform="translate(133.49 33.27)"><tspan x="0" y="0">B</tspan></text>
+      </g>
+      <g id="M42_copy_2">
+        <rect class="st2" x="289.3" y="216.44" width="20.77" height="10.96" rx="2.86" ry="2.86"/>
+        <circle cx="279.95" cy="222.67" r="1.22"/>
+        <polygon points="289.43 222.42 289.43 222.92 284.37 222.92 284.37 223.63 281.17 222.67 284.37 221.71 284.37 222.42 289.43 222.42"/>
+        <text class="st19" transform="translate(292.21 222.67)"><tspan x="0" y="0">M42</tspan></text>
+        <text class="st21" transform="translate(291.77 226.53)"><tspan x="0" y="0">45.46mm</tspan></text>
+        <text class="st27" transform="translate(285.3 221.92)"><tspan x="0" y="0">S</tspan></text>
+      </g>
+      <g id="M39_copy_2">
+        <rect class="st2" x="326.24" y="216.92" width="20.77" height="10.96" rx="2.86" ry="2.86"/>
+        <circle cx="316.88" cy="223.15" r="1.22"/>
+        <polygon points="326.37 222.9 326.37 223.4 321.31 223.4 321.31 224.11 318.11 223.15 321.31 222.19 321.31 222.9 326.37 222.9"/>
+        <text class="st19" transform="translate(328.68 223.15)"><tspan x="0" y="0">M39</tspan></text>
+        <text class="st21" transform="translate(329.13 226.96)"><tspan x="0" y="0">45.2mm</tspan></text>
+        <text class="st27" transform="translate(322.24 222.4)"><tspan x="0" y="0">S</tspan></text>
+      </g>
+      <g id="M39_LTM_copy_2">
+        <rect class="st5" x="442.7" y="263.89" width="32.76" height="10.96" rx="2.86" ry="2.86"/>
+        <circle cx="433.35" cy="270.12" r="1.22"/>
+        <polygon points="442.83 269.87 442.83 270.37 437.77 270.37 437.77 271.08 434.57 270.12 437.77 269.16 437.77 269.87 442.83 269.87"/>
+        <text class="st14" transform="translate(445.14 270.12)"><tspan x="0" y="0">M39/LTS</tspan></text>
+        <text class="st20" transform="translate(445.6 273.94)"><tspan x="0" y="0">28.8mm</tspan></text>
+        <text class="st27" transform="translate(438.7 269.37)"><tspan x="0" y="0">S</tspan></text>
+      </g>
+      <g id="Leica_R_copy_2">
+        <circle cx="465.27" cy="218.26" r="1.22"/>
+        <polygon points="474.75 218.01 474.75 218.51 469.69 218.51 469.69 219.22 466.49 218.26 469.69 217.3 469.69 218.01 474.75 218.01"/>
+        <rect class="st8" x="474.62" y="212.04" width="29.26" height="10.96" rx="2.86" ry="2.86"/>
+        <text class="st28" transform="translate(470.62 217.52)"><tspan x="0" y="0">B</tspan></text>
+        <text class="st26" transform="translate(477.06 218.26)"><tspan x="0" y="0">Leica R</tspan></text>
+        <text class="st13" transform="translate(477.52 222.08)"><tspan x="0" y="0">47mm</tspan></text>
+      </g>
+      <g id="Leica_S_copy_2">
+        <circle cx="464.16" cy="201.24" r="1.22"/>
+        <polygon points="473.65 200.99 473.65 201.49 468.59 201.49 468.59 202.2 465.39 201.24 468.59 200.28 468.59 200.99 473.65 200.99"/>
+        <rect class="st8" x="473.52" y="195.02" width="27.61" height="10.96" rx="2.86" ry="2.86"/>
+        <text class="st28" transform="translate(469.52 200.5)"><tspan x="0" y="0">B</tspan></text>
+        <text class="st26" transform="translate(475.96 201.24)"><tspan x="0" y="0">Leica S</tspan></text>
+        <text class="st13" transform="translate(476.41 205.06)"><tspan x="0" y="0">53mm</tspan></text>
+      </g>
+      <g id="Leica_L_copy_2">
+        <circle cx="464.16" cy="294.86" r="1.22"/>
+        <polygon points="473.65 294.62 473.65 295.12 468.59 295.12 468.59 295.83 465.39 294.87 468.59 293.91 468.59 294.62 473.65 294.62"/>
+        <text class="st28" transform="translate(469.52 294.12)"><tspan x="0" y="0">B</tspan></text>
+        <rect class="st8" x="473.52" y="288.64" width="27.61" height="10.96" rx="2.86" ry="2.86"/>
+        <text class="st26" transform="translate(475.96 294.87)"><tspan x="0" y="0">Leica L</tspan></text>
+        <text class="st13" transform="translate(476.41 298.68)"><tspan x="0" y="0">20mm</tspan></text>
+      </g>
+      <g id="Konica-F_copy_2">
+        <rect class="st11" x="667.44" y="230.49" width="33.14" height="10.96" rx="2.86" ry="2.86"/>
+        <circle cx="658.09" cy="236.71" r="1.22"/>
+        <polygon points="667.57 236.46 667.57 236.96 662.51 236.96 662.51 237.67 659.31 236.71 662.51 235.75 662.51 236.46 667.57 236.46"/>
+        <text class="st19" transform="translate(669.88 236.71)"><tspan x="0" y="0">Konica F</tspan></text>
+        <text class="st21" transform="translate(670.34 240.53)"><tspan x="0" y="0">40.5mm</tspan></text>
+        <text class="st28" transform="translate(663.44 235.97)"><tspan x="0" y="0">B</tspan></text>
+      </g>
+      <g id="Konica-AR_copy_2">
+        <rect class="st11" x="713.05" y="230.49" width="37.86" height="10.96" rx="2.86" ry="2.86"/>
+        <circle cx="703.7" cy="236.71" r="1.22"/>
+        <polygon points="713.19 236.46 713.19 236.96 708.13 236.96 708.13 237.67 704.93 236.71 708.13 235.75 708.13 236.46 713.19 236.46"/>
+        <text class="st19" transform="translate(715.5 236.71)"><tspan x="0" y="0">Konica AR</tspan></text>
+        <text class="st21" transform="translate(715.95 240.53)"><tspan x="0" y="0">40.5mm</tspan></text>
+        <text class="st28" transform="translate(709.06 235.97)"><tspan x="0" y="0">B</tspan></text>
+      </g>
+      <g id="Kiev_x2F_Salyut_copy_2">
+        <rect class="st0" x="293.83" y="112.16" width="42.26" height="10.96" rx="2.86" ry="2.86"/>
+        <circle cx="284.48" cy="118.38" r="1.22"/>
+        <polygon points="293.96 118.13 293.96 118.63 288.9 118.63 288.9 119.34 285.7 118.38 288.9 117.42 288.9 118.13 293.96 118.13"/>
+        <text class="st19" transform="translate(296.27 118.38)"><tspan x="0" y="0">Kiev/Salyut</tspan></text>
+        <text class="st21" transform="translate(296.73 122.2)"><tspan x="0" y="0">82.1mm</tspan></text>
+        <text class="st28" transform="translate(289.83 117.64)"><tspan x="0" y="0">B</tspan></text>
+      </g>
+      <g id="Hasselblad_XPan_copy_2">
+        <rect class="st1" x="209.55" y="248.22" width="57.22" height="10.96" rx="2.86" ry="2.86"/>
+        <circle cx="200.2" cy="254.44" r="1.22"/>
+        <polygon points="209.68 254.19 209.68 254.69 204.62 254.69 204.62 255.4 201.42 254.44 204.62 253.48 204.62 254.19 209.68 254.19"/>
+        <text class="st23" transform="translate(211.99 253.89)"><tspan x="0" y="0">Hasselblad XPan</tspan></text>
+        <text class="st13" transform="translate(212.45 258.26)"><tspan x="0" y="0">45.5mm</tspan></text>
+        <text class="st28" transform="translate(205.55 253.7)"><tspan x="0" y="0">B</tspan></text>
+      </g>
+      <g id="Hasselblad_H_copy_2">
+        <rect class="st1" x="269.04" y="172.32" width="47.13" height="10.96" rx="2.86" ry="2.86"/>
+        <circle cx="259.69" cy="178.55" r="1.22"/>
+        <polygon points="269.17 178.3 269.17 178.8 264.11 178.8 264.11 179.51 260.91 178.55 264.11 177.59 264.11 178.3 269.17 178.3"/>
+        <text class="st23" transform="translate(271.48 177.99)"><tspan x="0" y="0">Hasselblad H</tspan></text>
+        <text class="st13" transform="translate(271.94 182.36)"><tspan x="0" y="0">61mm</tspan></text>
+        <text class="st28" transform="translate(265.04 177.8)"><tspan x="0" y="0">B</tspan></text>
+      </g>
+      <g id="Fujica-X_copy_2">
+        <rect class="st38" x="281.29" y="250.22" width="30.42" height="10.96" rx="2.86" ry="2.86"/>
+        <circle cx="271.94" cy="256.45" r="1.22"/>
+        <polygon points="281.42 256.2 281.42 256.7 276.36 256.7 276.36 257.41 273.16 256.45 276.36 255.49 276.36 256.2 281.42 256.2"/>
+        <text class="st15" transform="translate(283.73 256.45)"><tspan x="0" y="0">Fujica X</tspan></text>
+        <text class="st13" transform="translate(284.19 260.26)"><tspan x="0" y="0">43.5mm</tspan></text>
+        <text class="st28" transform="translate(277.29 255.7)"><tspan x="0" y="0">B</tspan></text>
+      </g>
+      <g id="Fujica-XF_copy_2">
+        <rect class="st38" x="305.45" y="295.1" width="28.1" height="10.96" rx="2.86" ry="2.86"/>
+        <circle cx="296.1" cy="301.32" r="1.22"/>
+        <polygon points="305.58 301.07 305.58 301.57 300.52 301.57 300.52 302.28 297.32 301.32 300.52 300.36 300.52 301.07 305.58 301.07"/>
+        <text class="st15" transform="translate(307.89 301.32)"><tspan x="0" y="0">Fuji XF</tspan></text>
+        <text class="st13" transform="translate(308.35 305.14)"><tspan x="0" y="0">17.7mm</tspan></text>
+        <text class="st28" transform="translate(301.45 300.58)"><tspan x="0" y="0">B</tspan></text>
+      </g>
+      <g id="Fujica-GF_copy_2">
+        <rect class="st38" x="306.19" y="269.48" width="28.1" height="10.96" rx="2.86" ry="2.86"/>
+        <circle cx="296.84" cy="275.7" r="1.22"/>
+        <polygon points="306.32 275.45 306.32 275.95 301.26 275.95 301.26 276.66 298.06 275.7 301.26 274.74 301.26 275.45 306.32 275.45"/>
+        <text class="st15" transform="translate(308.64 275.7)"><tspan x="0" y="0">Fuji GF</tspan></text>
+        <text class="st13" transform="translate(309.09 279.52)"><tspan x="0" y="0">26.7mm</tspan></text>
+        <text class="st28" transform="translate(302.19 274.96)"><tspan x="0" y="0">B</tspan></text>
+      </g>
+      <g id="Exakta_copy_2">
+        <rect class="st9" x="888.63" y="218.8" width="26.05" height="10.96" rx="2.86" ry="2.86"/>
+        <circle cx="879.28" cy="225.02" r="1.22"/>
+        <polygon points="888.76 224.77 888.76 225.27 883.7 225.27 883.7 225.98 880.5 225.02 883.7 224.06 883.7 224.77 888.76 224.77"/>
+        <text class="st19" transform="translate(891.07 225.02)"><tspan x="0" y="0">Exakta</tspan></text>
+        <text class="st21" transform="translate(891.53 228.84)"><tspan x="0" y="0">44.7mm</tspan></text>
+        <text class="st28" transform="translate(884.63 224.28)"><tspan x="0" y="0">B</tspan></text>
+      </g>
+      <g id="DKL_copy_2">
+        <rect class="st9" x="931.81" y="215.88" width="21.26" height="10.96" rx="2.86" ry="2.86"/>
+        <circle cx="922.46" cy="222.1" r="1.22"/>
+        <polygon points="931.94 221.85 931.94 222.35 926.88 222.35 926.88 223.06 923.68 222.1 926.88 221.14 926.88 221.85 931.94 221.85"/>
+        <text class="st19" transform="translate(935.06 222.1)"><tspan x="0" y="0">DKL</tspan></text>
+        <text class="st21" transform="translate(934.71 225.92)"><tspan x="0" y="0">45.7mm</tspan></text>
+        <text class="st28" transform="translate(927.81 221.36)"><tspan x="0" y="0">B</tspan></text>
+      </g>
+      <g id="Contax-G_copy_2">
+        <rect class="st10" x="175.23" y="263.06" width="35.1" height="10.96" rx="2.86" ry="2.86"/>
+        <circle cx="165.88" cy="269.29" r="1.22"/>
+        <polygon points="175.36 269.04 175.36 269.54 170.3 269.54 170.3 270.25 167.1 269.29 170.3 268.33 170.3 269.04 175.36 269.04"/>
+        <text class="st19" transform="translate(176.47 269.29)"><tspan x="0" y="0">Contax-G</tspan></text>
+        <text class="st21" transform="translate(178.13 273.1)"><tspan x="0" y="0">29mm</tspan></text>
+        <text class="st28" transform="translate(171.23 268.54)"><tspan x="0" y="0">B</tspan></text>
+      </g>
+      <g id="Contax-RF_copy_2">
+        <rect class="st10" x="157.16" y="246.72" width="37.87" height="10.96" rx="2.86" ry="2.86"/>
+        <circle cx="147.61" cy="252.93" r="1.22"/>
+        <polygon points="157.09 252.68 157.09 253.18 152.03 253.18 152.03 253.89 148.83 252.93 152.03 251.97 152.03 252.68 157.09 252.68"/>
+        <text class="st19" transform="translate(158.64 252.93)"><tspan x="0" y="0">Contax-RF</tspan></text>
+        <text class="st21" transform="translate(159.1 256.6)"><tspan x="0" y="0">34.85mm</tspan></text>
+        <text class="st28" transform="translate(152.96 252.18)"><tspan x="0" y="0">B</tspan></text>
+      </g>
+      <g id="Contax-C_x2F_Y_copy_2">
+        <rect class="st10" x="183.88" y="216.35" width="40.97" height="10.96" rx="2.86" ry="2.86"/>
+        <circle cx="174.33" cy="222.56" r="1.22"/>
+        <polygon points="183.81 222.31 183.81 222.81 178.75 222.81 178.75 223.52 175.55 222.56 178.75 221.6 178.75 222.31 183.81 222.31"/>
+        <text class="st19" transform="translate(185.35 222.56)"><tspan x="0" y="0">Contax C/Y</tspan></text>
+        <text class="st21" transform="translate(185.82 226.23)"><tspan x="0" y="0">45.5mm</tspan></text>
+        <text class="st28" transform="translate(179.68 221.82)"><tspan x="0" y="0">B</tspan></text>
+      </g>
+      <g id="Contax-645_copy_2">
+        <rect class="st10" x="192.9" y="163.88" width="40.97" height="10.96" rx="2.86" ry="2.86"/>
+        <circle cx="183.35" cy="170.08" r="1.22"/>
+        <polygon points="192.83 169.83 192.83 170.33 187.77 170.33 187.77 171.04 184.57 170.08 187.77 169.12 187.77 169.83 192.83 169.83"/>
+        <text class="st19" transform="translate(194.38 170.08)"><tspan x="0" y="0">Contax 645</tspan></text>
+        <text class="st21" transform="translate(194.84 173.76)"><tspan x="0" y="0">64mm</tspan></text>
+        <text class="st28" transform="translate(188.7 169.34)"><tspan x="0" y="0">B</tspan></text>
+      </g>
+      <g id="Contax-N_copy_2">
+        <rect class="st10" x="133.85" y="209.23" width="35.85" height="10.96" rx="2.86" ry="2.86"/>
+        <circle cx="124.3" cy="215.43" r="1.22"/>
+        <polygon points="133.78 215.19 133.78 215.69 128.72 215.69 128.72 216.4 125.52 215.44 128.72 214.48 128.72 215.19 133.78 215.19"/>
+        <text class="st19" transform="translate(135.33 215.44)"><tspan x="0" y="0">Contax N</tspan></text>
+        <text class="st21" transform="translate(135.79 219.11)"><tspan x="0" y="0">48mm</tspan></text>
+        <text class="st28" transform="translate(129.65 214.69)"><tspan x="0" y="0">B</tspan></text>
+      </g>
+      <g id="Canon_FD_copy_2">
+        <rect class="st4" x="361.89" y="226.03" width="39.31" height="10.96" rx="2.86" ry="2.86"/>
+        <circle cx="352.4" cy="232.47" r="1.22"/>
+        <polygon points="361.89 232.22 361.89 232.72 356.83 232.72 356.83 233.43 353.63 232.47 356.83 231.51 356.83 232.22 361.89 232.22"/>
+        <text class="st31" transform="translate(363.95 232.47)"><tspan x="0" y="0">Canon FD</tspan></text>
+        <text class="st18" transform="translate(364.88 236.29)"><tspan x="0" y="0">42mm</tspan></text>
+        <text class="st28" transform="translate(357.76 231.73)"><tspan x="0" y="0">B</tspan></text>
+      </g>
+      <g id="Canon_EF_copy_2">
+        <rect class="st4" x="419.73" y="220.31" width="39.44" height="10.96" rx="2.86" ry="2.86"/>
+        <circle cx="410.24" cy="226.75" r="1.22"/>
+        <polygon points="419.73 226.5 419.73 227 414.67 227 414.67 227.71 411.47 226.75 414.67 225.79 414.67 226.5 419.73 226.5"/>
+        <text class="st31" transform="translate(421.76 226.75)"><tspan x="0" y="0">Canon EF</tspan></text>
+        <text class="st18" transform="translate(423.04 230.57)"><tspan x="0" y="0">44mm</tspan></text>
+        <text class="st28" transform="translate(415.6 226.01)"><tspan x="0" y="0">B</tspan></text>
+      </g>
+      <g id="Canon_EFM_copy_2">
+        <rect class="st4" x="354.53" y="294.04" width="46.91" height="10.96" rx="2.86" ry="2.86"/>
+        <circle cx="345.05" cy="300.48" r="1.22"/>
+        <polygon points="354.53 300.23 354.53 300.73 349.47 300.73 349.47 301.44 346.27 300.48 349.47 299.52 349.47 300.23 354.53 300.23"/>
+        <text class="st31" transform="translate(356.56 300.48)"><tspan x="0" y="0">Canon EFM</tspan></text>
+        <text class="st18" transform="translate(358.03 304.3)"><tspan x="0" y="0">18mm</tspan></text>
+        <text class="st28" transform="translate(350.4 299.74)"><tspan x="0" y="0">B</tspan></text>
+      </g>
+      <g id="Canon_RF_copy_2">
+        <rect class="st4" x="418.07" y="288.36" width="39.39" height="10.96" rx="2.86" ry="2.86"/>
+        <circle cx="408.58" cy="294.79" r="1.22"/>
+        <polygon points="418.07 294.55 418.07 295.05 413.01 295.05 413.01 295.76 409.81 294.8 413.01 293.84 413.01 294.55 418.07 294.55"/>
+        <text class="st31" transform="translate(420.15 294.8)"><tspan x="0" y="0">Canon RF</tspan></text>
+        <text class="st18" transform="translate(421.45 298.61)"><tspan x="0" y="0">20mm</tspan></text>
+        <text class="st28" transform="translate(413.94 294.05)"><tspan x="0" y="0">B</tspan></text>
+      </g>
+      <g id="Arri_LPL_copy_2">
+        <rect class="st9" x="238.6" y="220.6" width="32.28" height="10.96" rx="2.86" ry="2.86"/>
+        <circle cx="229.05" cy="226.8" r="1.22"/>
+        <polygon points="238.53 226.55 238.53 227.05 233.47 227.05 233.47 227.76 230.27 226.8 233.47 225.84 233.47 226.55 238.53 226.55"/>
+        <text class="st29" transform="translate(240.07 226.8)"><tspan x="0" y="0">Arri LPL</tspan></text>
+        <text class="st16" transform="translate(240.54 230.47)"><tspan x="0" y="0">44mm</tspan></text>
+        <text class="st28" transform="translate(234.4 226.06)"><tspan x="0" y="0">B</tspan></text>
+      </g>
+      <g id="ArriPL_copy_2">
+        <rect class="st9" x="242.44" y="197.84" width="27.95" height="10.96" rx="2.86" ry="2.86"/>
+        <circle cx="232.89" cy="204.04" r="1.22"/>
+        <polygon points="242.38 203.79 242.38 204.29 237.32 204.29 237.32 205 234.12 204.04 237.32 203.08 237.32 203.79 242.38 203.79"/>
+        <text class="st29" transform="translate(243.92 204.04)"><tspan x="0" y="0">Arri PL</tspan></text>
+        <text class="st16" transform="translate(244.39 207.71)"><tspan x="0" y="0">52mm</tspan></text>
+        <text class="st28" transform="translate(238.25 203.3)"><tspan x="0" y="0">B</tspan></text>
+      </g>
+      <g id="_x5F_C_copy_2">
+        <rect class="st9" x="670.01" y="292.75" width="37.02" height="10.96" rx="2.86" ry="2.86"/>
+        <circle cx="660.66" cy="298.97" r="1.22"/>
+        <polygon points="670.15 298.72 670.15 299.22 665.09 299.22 665.09 299.93 661.88 298.97 665.09 298.01 665.09 298.72 670.15 298.72"/>
+        <text class="st19" transform="translate(673.27 298.97)"><tspan x="0" y="0">C-mount</tspan></text>
+        <text class="st21" transform="translate(672.91 302.79)"><tspan x="0" y="0">17.526mm</tspan></text>
+        <text class="st27" transform="translate(666.81 298.04)"><tspan x="0" y="0">S</tspan></text>
+      </g>
+      <g id="_x5F_T_copy_2">
+        <rect class="st9" x="323.4" y="189.44" width="37.02" height="10.96" rx="2.86" ry="2.86"/>
+        <circle cx="314.04" cy="195.66" r="1.22"/>
+        <polygon points="323.53 195.41 323.53 195.91 318.47 195.91 318.47 196.62 315.27 195.66 318.47 194.7 318.47 195.41 323.53 195.41"/>
+        <text class="st19" transform="translate(326.65 195.66)"><tspan x="0" y="0">T-mount</tspan></text>
+        <text class="st27" transform="translate(320.14 194.44)"><tspan x="0" y="0">S</tspan></text>
+        <text class="st21" transform="translate(326.29 199.48)"><tspan x="0" y="0">55mm</tspan></text>
+      </g>
+    </g>
+    <g id="Layer_184">
+      <g id="Hasselblad_X_copy">
+        <rect class="st1" x="231.82" y="293" width="46.52" height="10.96" rx="2.86" ry="2.86"/>
+        <circle cx="222.47" cy="299.22" r="1.22"/>
+        <polygon points="231.96 298.97 231.96 299.47 226.9 299.47 226.9 300.18 223.7 299.22 226.9 298.26 226.9 298.97 231.96 298.97"/>
+        <text class="st23" transform="translate(234.27 298.66)"><tspan x="0" y="0">Hasselblad X</tspan></text>
+        <text class="st13" transform="translate(234.72 303.04)"><tspan x="0" y="0">18.4mm</tspan></text>
+        <text class="st28" transform="translate(227.83 298.48)"><tspan x="0" y="0">B</tspan></text>
+      </g>
+      <g id="Hasselblad_V_copy_2">
+        <rect class="st1" x="238.4" y="132.99" width="46.52" height="10.96" rx="2.86" ry="2.86"/>
+        <circle cx="229.05" cy="139.21" r="1.22"/>
+        <polygon points="238.53 138.96 238.53 139.46 233.47 139.46 233.47 140.17 230.27 139.21 233.47 138.25 233.47 138.96 238.53 138.96"/>
+        <text class="st23" transform="translate(240.84 138.65)"><tspan x="0" y="0">Hasselblad V</tspan></text>
+        <text class="st13" transform="translate(241.3 143.03)"><tspan x="0" y="0">74.9mm</tspan></text>
+        <text class="st28" transform="translate(234.4 138.47)"><tspan x="0" y="0">B</tspan></text>
+      </g>
+      <g id="Leica_M_copy_2">
+        <circle cx="484.42" cy="272.87" r="1.22"/>
+        <polygon points="493.91 272.62 493.91 273.12 488.85 273.12 488.85 273.83 485.65 272.87 488.85 271.91 488.85 272.62 493.91 272.62"/>
+        <text class="st28" transform="translate(489.78 272.13)"><tspan x="0" y="0">B</tspan></text>
+        <rect class="st8" x="493.78" y="266.65" width="29.26" height="10.96" rx="2.86" ry="2.86"/>
+        <text class="st26" transform="translate(496.22 272.87)"><tspan x="0" y="0">Leica M</tspan></text>
+        <text class="st13" transform="translate(496.67 276.69)"><tspan x="0" y="0">27.8mm</tspan></text>
+      </g>
+    </g>
+  </g>
+  <g id="MountsMirrorlessMask" class="st39">
+    <g id="SLR" class="st37">
+      <g id="_x5F_T_copy" class="st37">
+        <rect class="st9" x="323.4" y="189.44" width="37.02" height="10.96" rx="2.86" ry="2.86"/>
+        <circle cx="314.04" cy="195.66" r="1.22"/>
+        <polygon points="323.53 195.41 323.53 195.91 318.47 195.91 318.47 196.62 315.27 195.66 318.47 194.7 318.47 195.41 323.53 195.41"/>
+        <text class="st19" transform="translate(326.65 195.66)"><tspan x="0" y="0">T-mount</tspan></text>
+        <text class="st27" transform="translate(320.14 194.44)"><tspan x="0" y="0">S</tspan></text>
+        <text class="st21" transform="translate(326.29 199.48)"><tspan x="0" y="0">55mm</tspan></text>
+      </g>
+      <g id="Arri_LPL_copy" class="st37">
+        <rect class="st9" x="238.6" y="220.6" width="32.28" height="10.96" rx="2.86" ry="2.86"/>
+        <circle cx="229.05" cy="226.8" r="1.22"/>
+        <polygon points="238.53 226.55 238.53 227.05 233.47 227.05 233.47 227.76 230.27 226.8 233.47 225.84 233.47 226.55 238.53 226.55"/>
+        <text class="st29" transform="translate(240.07 226.8)"><tspan x="0" y="0">Arri LPL</tspan></text>
+        <text class="st16" transform="translate(240.54 230.47)"><tspan x="0" y="0">44mm</tspan></text>
+        <text class="st28" transform="translate(234.4 226.06)"><tspan x="0" y="0">B</tspan></text>
+      </g>
+      <g id="ArriPL_copy" class="st37">
+        <rect class="st9" x="242.44" y="197.84" width="27.95" height="10.96" rx="2.86" ry="2.86"/>
+        <circle cx="232.89" cy="204.04" r="1.22"/>
+        <polygon points="242.38 203.79 242.38 204.29 237.32 204.29 237.32 205 234.12 204.04 237.32 203.08 237.32 203.79 242.38 203.79"/>
+        <text class="st29" transform="translate(243.92 204.04)"><tspan x="0" y="0">Arri PL</tspan></text>
+        <text class="st16" transform="translate(244.39 207.71)"><tspan x="0" y="0">52mm</tspan></text>
+        <text class="st28" transform="translate(238.25 203.3)"><tspan x="0" y="0">B</tspan></text>
+      </g>
+      <g id="Canon_FD_copy" class="st37">
+        <rect class="st4" x="361.89" y="226.03" width="39.31" height="10.96" rx="2.86" ry="2.86"/>
+        <circle cx="352.4" cy="232.47" r="1.22"/>
+        <polygon points="361.89 232.22 361.89 232.72 356.83 232.72 356.83 233.43 353.63 232.47 356.83 231.51 356.83 232.22 361.89 232.22"/>
+        <text class="st31" transform="translate(363.95 232.47)"><tspan x="0" y="0">Canon FD</tspan></text>
+        <text class="st18" transform="translate(364.88 236.29)"><tspan x="0" y="0">42mm</tspan></text>
+        <text class="st28" transform="translate(357.76 231.73)"><tspan x="0" y="0">B</tspan></text>
+      </g>
+      <g id="Canon_EF_copy" class="st37">
+        <rect class="st4" x="419.73" y="220.31" width="39.44" height="10.96" rx="2.86" ry="2.86"/>
+        <circle cx="410.24" cy="226.75" r="1.22"/>
+        <polygon points="419.73 226.5 419.73 227 414.67 227 414.67 227.71 411.47 226.75 414.67 225.79 414.67 226.5 419.73 226.5"/>
+        <text class="st31" transform="translate(421.76 226.75)"><tspan x="0" y="0">Canon EF</tspan></text>
+        <text class="st18" transform="translate(423.04 230.57)"><tspan x="0" y="0">44mm</tspan></text>
+        <text class="st28" transform="translate(415.6 226.01)"><tspan x="0" y="0">B</tspan></text>
+      </g>
+      <g id="Contax-N_copy" class="st37">
+        <rect class="st10" x="133.85" y="209.23" width="35.85" height="10.96" rx="2.86" ry="2.86"/>
+        <circle cx="124.3" cy="215.43" r="1.22"/>
+        <polygon points="133.78 215.19 133.78 215.69 128.72 215.69 128.72 216.4 125.52 215.44 128.72 214.48 128.72 215.19 133.78 215.19"/>
+        <text class="st19" transform="translate(135.33 215.44)"><tspan x="0" y="0">Contax N</tspan></text>
+        <text class="st21" transform="translate(135.79 219.11)"><tspan x="0" y="0">48mm</tspan></text>
+        <text class="st28" transform="translate(129.65 214.69)"><tspan x="0" y="0">B</tspan></text>
+      </g>
+      <g id="Contax-C_x2F_Y_copy" class="st37">
+        <rect class="st10" x="183.88" y="216.35" width="40.97" height="10.96" rx="2.86" ry="2.86"/>
+        <circle cx="174.33" cy="222.56" r="1.22"/>
+        <polygon points="183.81 222.31 183.81 222.81 178.75 222.81 178.75 223.52 175.55 222.56 178.75 221.6 178.75 222.31 183.81 222.31"/>
+        <text class="st19" transform="translate(185.35 222.56)"><tspan x="0" y="0">Contax C/Y</tspan></text>
+        <text class="st21" transform="translate(185.82 226.23)"><tspan x="0" y="0">45.5mm</tspan></text>
+        <text class="st28" transform="translate(179.68 221.82)"><tspan x="0" y="0">B</tspan></text>
+      </g>
+      <g id="Contax-645_copy" class="st37">
+        <rect class="st10" x="192.9" y="163.88" width="40.97" height="10.96" rx="2.86" ry="2.86"/>
+        <circle cx="183.35" cy="170.08" r="1.22"/>
+        <polygon points="192.83 169.83 192.83 170.33 187.77 170.33 187.77 171.04 184.57 170.08 187.77 169.12 187.77 169.83 192.83 169.83"/>
+        <text class="st19" transform="translate(194.38 170.08)"><tspan x="0" y="0">Contax 645</tspan></text>
+        <text class="st21" transform="translate(194.84 173.76)"><tspan x="0" y="0">64mm</tspan></text>
+        <text class="st28" transform="translate(188.7 169.34)"><tspan x="0" y="0">B</tspan></text>
+      </g>
+      <g id="Exakta_copy" class="st37">
+        <rect class="st9" x="888.63" y="218.8" width="26.05" height="10.96" rx="2.86" ry="2.86"/>
+        <circle cx="879.28" cy="225.02" r="1.22"/>
+        <polygon points="888.76 224.77 888.76 225.27 883.7 225.27 883.7 225.98 880.5 225.02 883.7 224.06 883.7 224.77 888.76 224.77"/>
+        <text class="st19" transform="translate(891.07 225.02)"><tspan x="0" y="0">Exakta</tspan></text>
+        <text class="st21" transform="translate(891.53 228.84)"><tspan x="0" y="0">44.7mm</tspan></text>
+        <text class="st28" transform="translate(884.63 224.28)"><tspan x="0" y="0">B</tspan></text>
+      </g>
+      <g id="DKL_copy" class="st37">
+        <rect class="st9" x="931.81" y="215.88" width="21.26" height="10.96" rx="2.86" ry="2.86"/>
+        <circle cx="922.46" cy="222.1" r="1.22"/>
+        <polygon points="931.94 221.85 931.94 222.35 926.88 222.35 926.88 223.06 923.68 222.1 926.88 221.14 926.88 221.85 931.94 221.85"/>
+        <text class="st19" transform="translate(935.06 222.1)"><tspan x="0" y="0">DKL</tspan></text>
+        <text class="st21" transform="translate(934.71 225.92)"><tspan x="0" y="0">45.7mm</tspan></text>
+        <text class="st28" transform="translate(927.81 221.36)"><tspan x="0" y="0">B</tspan></text>
+      </g>
+      <g id="Fujica-X_copy" class="st37">
+        <rect class="st38" x="281.29" y="250.22" width="30.42" height="10.96" rx="2.86" ry="2.86"/>
+        <circle cx="271.94" cy="256.45" r="1.22"/>
+        <polygon points="281.42 256.2 281.42 256.7 276.36 256.7 276.36 257.41 273.16 256.45 276.36 255.49 276.36 256.2 281.42 256.2"/>
+        <text class="st15" transform="translate(283.73 256.45)"><tspan x="0" y="0">Fujica X</tspan></text>
+        <text class="st13" transform="translate(284.19 260.26)"><tspan x="0" y="0">43.5mm</tspan></text>
+        <text class="st28" transform="translate(277.29 255.7)"><tspan x="0" y="0">B</tspan></text>
+      </g>
+      <g id="Hasselblad_H_copy" class="st37">
+        <rect class="st1" x="269.04" y="172.32" width="47.13" height="10.96" rx="2.86" ry="2.86"/>
+        <circle cx="259.69" cy="178.55" r="1.22"/>
+        <polygon points="269.17 178.3 269.17 178.8 264.11 178.8 264.11 179.51 260.91 178.55 264.11 177.59 264.11 178.3 269.17 178.3"/>
+        <text class="st23" transform="translate(271.48 177.99)"><tspan x="0" y="0">Hasselblad H</tspan></text>
+        <text class="st13" transform="translate(271.94 182.36)"><tspan x="0" y="0">61mm</tspan></text>
+        <text class="st28" transform="translate(265.04 177.8)"><tspan x="0" y="0">B</tspan></text>
+      </g>
+      <g id="Hasselblad_V_copy" class="st37">
+        <rect class="st1" x="238.4" y="132.99" width="46.52" height="10.96" rx="2.86" ry="2.86"/>
+        <circle cx="229.05" cy="139.21" r="1.22"/>
+        <polygon points="238.53 138.96 238.53 139.46 233.47 139.46 233.47 140.17 230.27 139.21 233.47 138.25 233.47 138.96 238.53 138.96"/>
+        <text class="st23" transform="translate(240.84 138.65)"><tspan x="0" y="0">Hasselblad V</tspan></text>
+        <text class="st13" transform="translate(241.3 143.03)"><tspan x="0" y="0">74.9mm</tspan></text>
+        <text class="st28" transform="translate(234.4 138.47)"><tspan x="0" y="0">B</tspan></text>
+      </g>
+      <g id="Konica-F_copy" class="st37">
+        <rect class="st11" x="667.44" y="230.49" width="33.14" height="10.96" rx="2.86" ry="2.86"/>
+        <circle cx="658.09" cy="236.71" r="1.22"/>
+        <polygon points="667.57 236.46 667.57 236.96 662.51 236.96 662.51 237.67 659.31 236.71 662.51 235.75 662.51 236.46 667.57 236.46"/>
+        <text class="st19" transform="translate(669.88 236.71)"><tspan x="0" y="0">Konica F</tspan></text>
+        <text class="st21" transform="translate(670.34 240.53)"><tspan x="0" y="0">40.5mm</tspan></text>
+        <text class="st28" transform="translate(663.44 235.97)"><tspan x="0" y="0">B</tspan></text>
+      </g>
+      <g id="Konica-AR_copy" class="st37">
+        <rect class="st11" x="713.05" y="230.49" width="37.86" height="10.96" rx="2.86" ry="2.86"/>
+        <circle cx="703.7" cy="236.71" r="1.22"/>
+        <polygon points="713.19 236.46 713.19 236.96 708.13 236.96 708.13 237.67 704.93 236.71 708.13 235.75 708.13 236.46 713.19 236.46"/>
+        <text class="st19" transform="translate(715.5 236.71)"><tspan x="0" y="0">Konica AR</tspan></text>
+        <text class="st21" transform="translate(715.95 240.53)"><tspan x="0" y="0">40.5mm</tspan></text>
+        <text class="st28" transform="translate(709.06 235.97)"><tspan x="0" y="0">B</tspan></text>
+      </g>
+      <g id="Kiev_x2F_Salyut_copy" class="st37">
+        <rect class="st0" x="293.83" y="112.16" width="42.26" height="10.96" rx="2.86" ry="2.86"/>
+        <circle cx="284.48" cy="118.38" r="1.22"/>
+        <polygon points="293.96 118.13 293.96 118.63 288.9 118.63 288.9 119.34 285.7 118.38 288.9 117.42 288.9 118.13 293.96 118.13"/>
+        <text class="st19" transform="translate(296.27 118.38)"><tspan x="0" y="0">Kiev/Salyut</tspan></text>
+        <text class="st21" transform="translate(296.73 122.2)"><tspan x="0" y="0">82.1mm</tspan></text>
+        <text class="st28" transform="translate(289.83 117.64)"><tspan x="0" y="0">B</tspan></text>
+      </g>
+      <g id="Leica_R_copy" class="st37">
+        <circle cx="465.27" cy="218.26" r="1.22"/>
+        <polygon points="474.75 218.01 474.75 218.51 469.69 218.51 469.69 219.22 466.49 218.26 469.69 217.3 469.69 218.01 474.75 218.01"/>
+        <rect class="st8" x="474.62" y="212.04" width="29.26" height="10.96" rx="2.86" ry="2.86"/>
+        <text class="st28" transform="translate(470.62 217.52)"><tspan x="0" y="0">B</tspan></text>
+        <text class="st26" transform="translate(477.06 218.26)"><tspan x="0" y="0">Leica R</tspan></text>
+        <text class="st13" transform="translate(477.52 222.08)"><tspan x="0" y="0">47mm</tspan></text>
+      </g>
+      <g id="Leica_S_copy" class="st37">
+        <circle cx="464.16" cy="201.24" r="1.22"/>
+        <polygon points="473.65 200.99 473.65 201.49 468.59 201.49 468.59 202.2 465.39 201.24 468.59 200.28 468.59 200.99 473.65 200.99"/>
+        <rect class="st8" x="473.52" y="195.02" width="27.61" height="10.96" rx="2.86" ry="2.86"/>
+        <text class="st28" transform="translate(469.52 200.5)"><tspan x="0" y="0">B</tspan></text>
+        <text class="st26" transform="translate(475.96 201.24)"><tspan x="0" y="0">Leica S</tspan></text>
+        <text class="st13" transform="translate(476.41 205.06)"><tspan x="0" y="0">53mm</tspan></text>
+      </g>
+      <g id="M42_copy" class="st37">
+        <rect class="st2" x="289.3" y="216.44" width="20.77" height="10.96" rx="2.86" ry="2.86"/>
+        <circle cx="279.95" cy="222.67" r="1.22"/>
+        <polygon points="289.43 222.42 289.43 222.92 284.37 222.92 284.37 223.63 281.17 222.67 284.37 221.71 284.37 222.42 289.43 222.42"/>
+        <text class="st19" transform="translate(292.21 222.67)"><tspan x="0" y="0">M42</tspan></text>
+        <text class="st21" transform="translate(291.77 226.53)"><tspan x="0" y="0">45.46mm</tspan></text>
+        <text class="st27" transform="translate(285.3 221.92)"><tspan x="0" y="0">S</tspan></text>
+      </g>
+      <g id="M39_copy" class="st37">
+        <rect class="st2" x="326.24" y="216.92" width="20.77" height="10.96" rx="2.86" ry="2.86"/>
+        <circle cx="316.88" cy="223.15" r="1.22"/>
+        <polygon points="326.37 222.9 326.37 223.4 321.31 223.4 321.31 224.11 318.11 223.15 321.31 222.19 321.31 222.9 326.37 222.9"/>
+        <text class="st19" transform="translate(328.68 223.15)"><tspan x="0" y="0">M39</tspan></text>
+        <text class="st21" transform="translate(329.13 226.96)"><tspan x="0" y="0">45.2mm</tspan></text>
+        <text class="st27" transform="translate(322.24 222.4)"><tspan x="0" y="0">S</tspan></text>
+      </g>
+      <g id="Mamiya_6_copy" class="st37">
+        <rect class="st1" x="83.99" y="185.86" width="40.28" height="10.96" rx="2.86" ry="2.86"/>
+        <circle cx="74.64" cy="192.08" r="1.22"/>
+        <polygon points="84.13 191.83 84.13 192.33 79.07 192.33 79.07 193.04 75.87 192.08 79.07 191.12 79.07 191.83 84.13 191.83"/>
+        <text class="st24" transform="translate(86.44 192.08)"><tspan x="0" y="0">Mamiya 6</tspan></text>
+        <text class="st13" transform="translate(86.89 195.9)"><tspan x="0" y="0">56.2mm</tspan></text>
+        <text class="st28" transform="translate(80 191.34)"><tspan x="0" y="0">B</tspan></text>
+      </g>
+      <g id="Mamiya_7_copy" class="st37">
+        <rect class="st1" x="138.66" y="178.02" width="40.25" height="10.96" rx="2.86" ry="2.86"/>
+        <circle cx="129.31" cy="184.24" r="1.22"/>
+        <polygon points="138.79 183.99 138.79 184.49 133.73 184.49 133.73 185.2 130.53 184.24 133.73 183.28 133.73 183.99 138.79 183.99"/>
+        <text class="st24" transform="translate(141.1 184.24)"><tspan x="0" y="0">Mamiya 7</tspan></text>
+        <text class="st13" transform="translate(141.56 188.06)"><tspan x="0" y="0">59mm</tspan></text>
+        <text class="st28" transform="translate(134.66 183.5)"><tspan x="0" y="0">B</tspan></text>
+      </g>
+      <g id="Mamiya_645_copy" class="st37">
+        <rect class="st1" x="82.7" y="165.88" width="49.16" height="10.96" rx="2.86" ry="2.86"/>
+        <circle cx="73.35" cy="172.1" r="1.22"/>
+        <polygon points="82.84 171.85 82.84 172.35 77.78 172.35 77.78 173.06 74.58 172.1 77.78 171.14 77.78 171.85 82.84 171.85"/>
+        <text class="st24" transform="translate(85.15 172.1)"><tspan x="0" y="0">Mamiya 645</tspan></text>
+        <text class="st13" transform="translate(85.6 175.92)"><tspan x="0" y="0">63.3mm</tspan></text>
+        <text class="st28" transform="translate(78.71 171.36)"><tspan x="0" y="0">B</tspan></text>
+      </g>
+      <g id="Mamiya_RZ_copy" class="st37">
+        <rect class="st1" x="137.49" y="47.62" width="45.69" height="10.96" rx="2.86" ry="2.86"/>
+        <circle cx="128.14" cy="53.84" r="1.22"/>
+        <polygon points="137.62 53.59 137.62 54.09 132.56 54.09 132.56 54.8 129.36 53.84 132.56 52.88 132.56 53.59 137.62 53.59"/>
+        <text class="st24" transform="translate(139.94 53.84)"><tspan x="0" y="0">Mamiya RZ</tspan></text>
+        <text class="st13" transform="translate(140.39 57.66)"><tspan x="0" y="0">105mm</tspan></text>
+        <text class="st28" transform="translate(133.49 53.1)"><tspan x="0" y="0">B</tspan></text>
+      </g>
+      <g id="Mamiya_RB_copy" class="st37">
+        <rect class="st1" x="137.49" y="27.79" width="46.58" height="10.96" rx="2.86" ry="2.86"/>
+        <circle cx="128.14" cy="34.01" r="1.22"/>
+        <polygon points="137.62 33.76 137.62 34.26 132.56 34.26 132.56 34.97 129.36 34.01 132.56 33.05 132.56 33.76 137.62 33.76"/>
+        <text class="st24" transform="translate(139.94 34.01)"><tspan x="0" y="0">Mamiya RB</tspan></text>
+        <text class="st13" transform="translate(140.39 37.83)"><tspan x="0" y="0">112mm</tspan></text>
+        <text class="st28" transform="translate(133.49 33.27)"><tspan x="0" y="0">B</tspan></text>
+      </g>
+      <g id="Mamiya_Z_copy" class="st37">
+        <rect class="st1" x="77.8" y="216.29" width="40.42" height="10.96" rx="2.86" ry="2.86"/>
+        <circle cx="68.45" cy="222.51" r="1.22"/>
+        <polygon points="77.93 222.27 77.93 222.77 72.87 222.77 72.87 223.48 69.67 222.52 72.87 221.56 72.87 222.27 77.93 222.27"/>
+        <text class="st24" transform="translate(80.25 222.52)"><tspan x="0" y="0">Mamiya Z</tspan></text>
+        <text class="st13" transform="translate(80.7 226.33)"><tspan x="0" y="0">45.5mm</tspan></text>
+        <text class="st28" transform="translate(73.8 221.77)"><tspan x="0" y="0">B</tspan></text>
+      </g>
+      <g id="Minolta_V_copy" class="st37">
+        <rect class="st6" x="767.96" y="243.24" width="37.87" height="10.96" rx="2.86" ry="2.86"/>
+        <circle cx="758.42" cy="249.45" r="1.22"/>
+        <polygon points="767.9 249.2 767.9 249.7 762.84 249.7 762.84 250.41 759.64 249.45 762.84 248.49 762.84 249.2 767.9 249.2"/>
+        <text class="st19" transform="translate(769.44 249.45)"><tspan x="0" y="0">Minolta V</tspan></text>
+        <text class="st21" transform="translate(769.91 253.12)"><tspan x="0" y="0">36mm</tspan></text>
+        <text class="st28" transform="translate(763.77 248.7)"><tspan x="0" y="0">B</tspan></text>
+      </g>
+      <g id="Minolta_SR_copy" class="st37">
+        <rect class="st6" x="766.2" y="222" width="37.87" height="10.96" rx="2.86" ry="2.86"/>
+        <circle cx="756.65" cy="228.2" r="1.22"/>
+        <polygon points="766.13 227.96 766.13 228.46 761.07 228.46 761.07 229.17 757.87 228.21 761.07 227.25 761.07 227.96 766.13 227.96"/>
+        <text class="st19" transform="translate(767.67 228.21)"><tspan x="0" y="0">Minolta SR</tspan></text>
+        <text class="st21" transform="translate(768.14 231.88)"><tspan x="0" y="0">43.5mm</tspan></text>
+        <text class="st28" transform="translate(762 227.46)"><tspan x="0" y="0">B</tspan></text>
+      </g>
+      <g id="Minolta_x2F_SonyA_copy" class="st37">
+        <rect class="st6" x="819.77" y="219.15" width="55.24" height="10.96" rx="2.86" ry="2.86"/>
+        <circle cx="810.22" cy="225.36" r="1.22"/>
+        <polygon points="819.7 225.11 819.7 225.61 814.64 225.61 814.64 226.32 811.44 225.36 814.64 224.4 814.64 225.11 819.7 225.11"/>
+        <text class="st19" transform="translate(821.24 225.36)"><tspan x="0" y="0">Minolta/Sony A</tspan></text>
+        <text class="st21" transform="translate(821.71 229.03)"><tspan x="0" y="0">44.5mm</tspan></text>
+        <text class="st28" transform="translate(815.57 224.61)"><tspan x="0" y="0">B</tspan></text>
+      </g>
+      <g id="SigmaSA_copy" class="st37">
+        <rect class="st10" x="576.61" y="220.55" width="34.57" height="10.96" rx="2.86" ry="2.86"/>
+        <circle cx="567.06" cy="226.76" r="1.22"/>
+        <polygon points="576.54 226.51 576.54 227.01 571.48 227.01 571.48 227.72 568.28 226.76 571.48 225.8 571.48 226.51 576.54 226.51"/>
+        <text class="st19" transform="translate(578.09 226.76)"><tspan x="0" y="0">Sigma SA</tspan></text>
+        <text class="st21" transform="translate(578.55 230.43)"><tspan x="0" y="0">44mm</tspan></text>
+        <text class="st28" transform="translate(572.41 226.02)"><tspan x="0" y="0">B</tspan></text>
+      </g>
+      <g id="Pentacon_6_copy" class="st37">
+        <rect class="st9" x="640.85" y="135.03" width="46.04" height="10.96" rx="2.86" ry="2.86"/>
+        <circle cx="631.5" cy="141.25" r="1.22"/>
+        <polygon points="640.98 141 640.98 141.5 635.92 141.5 635.92 142.21 632.72 141.25 635.92 140.29 635.92 141 640.98 141"/>
+        <text class="st33" transform="translate(642.7 141.25)"><tspan x="0" y="0">Pentacon 6</tspan></text>
+        <text class="st21" transform="translate(643.75 145.07)"><tspan x="0" y="0">74.1mm</tspan></text>
+        <text class="st28" transform="translate(636.85 140.51)"><tspan x="0" y="0">B</tspan></text>
+      </g>
+      <g id="Pentacon_K_copy" class="st37">
+        <rect class="st9" x="708.06" y="216.29" width="39.94" height="10.96" rx="2.86" ry="2.86"/>
+        <circle cx="698.71" cy="222.51" r="1.22"/>
+        <polygon points="708.19 222.27 708.19 222.77 703.13 222.77 703.13 223.48 699.93 222.52 703.13 221.56 703.13 222.27 708.19 222.27"/>
+        <text class="st33" transform="translate(709.91 222.52)"><tspan x="0" y="0">Pentax K</tspan></text>
+        <text class="st21" transform="translate(710.96 226.33)"><tspan x="0" y="0">45.46mm</tspan></text>
+        <text class="st28" transform="translate(704.06 221.77)"><tspan x="0" y="0">B</tspan></text>
+      </g>
+      <g id="Pentacon_Auto100_copy" class="st37">
+        <rect class="st9" x="684.52" y="268.69" width="63.57" height="10.96" rx="2.86" ry="2.86"/>
+        <circle cx="675.17" cy="274.92" r="1.22"/>
+        <polygon points="684.65 274.67 684.65 275.17 679.59 275.17 679.59 275.88 676.39 274.92 679.59 273.96 679.59 274.67 684.65 274.67"/>
+        <text class="st33" transform="translate(686.37 274.92)"><tspan x="0" y="0">Pentax Auto110</tspan></text>
+        <text class="st21" transform="translate(687.42 278.74)"><tspan x="0" y="0">27mm</tspan></text>
+        <text class="st28" transform="translate(680.52 274.17)"><tspan x="0" y="0">B</tspan></text>
+      </g>
+      <g id="Pentacon_645_copy" class="st37">
+        <rect class="st9" x="700.7" y="144.54" width="46.04" height="10.96" rx="2.86" ry="2.86"/>
+        <circle cx="691.35" cy="150.76" r="1.22"/>
+        <polygon points="700.83 150.51 700.83 151.01 695.77 151.01 695.77 151.72 692.57 150.76 695.77 149.8 695.77 150.51 700.83 150.51"/>
+        <text class="st33" transform="translate(702.55 150.76)"><tspan x="0" y="0">Pentax 645</tspan></text>
+        <text class="st21" transform="translate(703.6 154.58)"><tspan x="0" y="0">74.1mm</tspan></text>
+        <text class="st28" transform="translate(696.7 150.02)"><tspan x="0" y="0">B</tspan></text>
+      </g>
+      <g id="Pentacon_67_copy" class="st37">
+        <rect class="st9" x="698.97" y="104.59" width="46.04" height="10.96" rx="2.86" ry="2.86"/>
+        <circle cx="689.61" cy="110.82" r="1.22"/>
+        <polygon points="699.1 110.57 699.1 111.07 694.04 111.07 694.04 111.78 690.84 110.82 694.04 109.86 694.04 110.57 699.1 110.57"/>
+        <text class="st33" transform="translate(700.81 110.82)"><tspan x="0" y="0">Pentax 67</tspan></text>
+        <text class="st21" transform="translate(701.86 114.63)"><tspan x="0" y="0">84.95mm/85mm</tspan></text>
+        <text class="st28" transform="translate(694.97 110.07)"><tspan x="0" y="0">B</tspan></text>
+      </g>
+      <g id="Olympus_PenF_copy" class="st37">
+        <rect class="st3" x="605.62" y="263.52" width="51.84" height="10.96" rx="2.86" ry="2.86"/>
+        <circle cx="596.27" cy="269.74" r="1.22"/>
+        <polygon points="605.75 269.49 605.75 269.99 600.69 269.99 600.69 270.7 597.49 269.74 600.69 268.78 600.69 269.49 605.75 269.49"/>
+        <text class="st19" transform="translate(606.86 269.74)"><tspan x="0" y="0">Olympus PenF</tspan></text>
+        <text class="st21" transform="translate(610.39 273.6)"><tspan x="0" y="0">28.95mm</tspan></text>
+        <text class="st28" transform="translate(601.62 269)"><tspan x="0" y="0">B</tspan></text>
+      </g>
+      <g id="Olympus_FT_copy" class="st37">
+        <rect class="st3" x="613" y="235.46" width="41.41" height="10.96" rx="2.86" ry="2.86"/>
+        <circle cx="603.65" cy="241.69" r="1.22"/>
+        <polygon points="613.13 241.44 613.13 241.94 608.07 241.94 608.07 242.65 604.87 241.69 608.07 240.73 608.07 241.44 613.13 241.44"/>
+        <text class="st19" transform="translate(614.24 241.69)"><tspan x="0" y="0">Four Thirds</tspan></text>
+        <text class="st21" transform="translate(615.28 245.55)"><tspan x="0" y="0">38.67mm</tspan></text>
+        <text class="st28" transform="translate(609 240.94)"><tspan x="0" y="0">B</tspan></text>
+      </g>
+      <g id="Olympus_OM_copy" class="st37">
+        <rect class="st3" x="630.29" y="214.85" width="47.1" height="10.96" rx="2.86" ry="2.86"/>
+        <circle cx="620.93" cy="221.08" r="1.22"/>
+        <polygon points="630.42 220.83 630.42 221.33 625.36 221.33 625.36 222.04 622.16 221.08 625.36 220.12 625.36 220.83 630.42 220.83"/>
+        <text class="st19" transform="translate(631.53 221.08)"><tspan x="0" y="0">Olympus OM</tspan></text>
+        <text class="st21" transform="translate(632.56 224.94)"><tspan x="0" y="0">46mm</tspan></text>
+        <text class="st28" transform="translate(626.29 220.33)"><tspan x="0" y="0">B</tspan></text>
+      </g>
+      <g id="Nikon_S_copy" class="st37">
+        <circle cx="520.35" cy="253.01" r="1.22"/>
+        <polygon points="529.84 252.76 529.84 253.26 524.78 253.26 524.78 253.97 521.58 253.01 524.78 252.05 524.78 252.76 529.84 252.76"/>
+        <text class="st28" transform="translate(525.36 252.27)"><tspan x="0" y="0">B</tspan></text>
+        <rect class="st12" x="529.9" y="246.8" width="35.72" height="10.96" rx="2.86" ry="2.86"/>
+        <text class="st33" transform="translate(532.26 253.01)"><tspan x="0" y="0">Nikon S</tspan></text>
+        <text class="st21" transform="translate(532.94 256.68)"><tspan x="0" y="0">34.8mm</tspan></text>
+      </g>
+      <g id="Nikon_F_copy" class="st37">
+        <circle cx="516.51" cy="219.61" r="1.22"/>
+        <polygon points="526 219.36 526 219.86 520.94 219.86 520.94 220.57 517.74 219.61 520.94 218.65 520.94 219.36 526 219.36"/>
+        <text class="st28" transform="translate(521.87 218.87)"><tspan x="0" y="0">B</tspan></text>
+        <rect class="st12" x="526.06" y="213.4" width="35.72" height="10.96" rx="2.86" ry="2.86"/>
+        <text class="st33" transform="translate(528.42 219.61)"><tspan x="0" y="0">Nikon F</tspan></text>
+        <text class="st21" transform="translate(529.1 223.28)"><tspan x="0" y="0">46.5mm</tspan></text>
+      </g>
+    </g>
+    <g id="Mirrorless">
+      <g id="Canon_EFM_copy">
+        <rect class="st4" x="354.53" y="294.04" width="46.91" height="10.96" rx="2.86" ry="2.86"/>
+        <circle cx="345.05" cy="300.48" r="1.22"/>
+        <polygon points="354.53 300.23 354.53 300.73 349.47 300.73 349.47 301.44 346.27 300.48 349.47 299.52 349.47 300.23 354.53 300.23"/>
+        <text class="st31" transform="translate(356.56 300.48)"><tspan x="0" y="0">Canon EFM</tspan></text>
+        <text class="st18" transform="translate(358.03 304.3)"><tspan x="0" y="0">18mm</tspan></text>
+        <text class="st28" transform="translate(350.4 299.74)"><tspan x="0" y="0">B</tspan></text>
+      </g>
+      <g id="Canon_RF_copy">
+        <rect class="st4" x="418.07" y="288.36" width="39.39" height="10.96" rx="2.86" ry="2.86"/>
+        <circle cx="408.58" cy="294.79" r="1.22"/>
+        <polygon points="418.07 294.55 418.07 295.05 413.01 295.05 413.01 295.76 409.81 294.8 413.01 293.84 413.01 294.55 418.07 294.55"/>
+        <text class="st31" transform="translate(420.15 294.8)"><tspan x="0" y="0">Canon RF</tspan></text>
+        <text class="st18" transform="translate(421.45 298.61)"><tspan x="0" y="0">20mm</tspan></text>
+        <text class="st28" transform="translate(413.94 294.05)"><tspan x="0" y="0">B</tspan></text>
+      </g>
+      <g id="_x5F_C_copy">
+        <rect class="st9" x="670.01" y="292.75" width="37.02" height="10.96" rx="2.86" ry="2.86"/>
+        <circle cx="660.66" cy="298.97" r="1.22"/>
+        <polygon points="670.15 298.72 670.15 299.22 665.09 299.22 665.09 299.93 661.88 298.97 665.09 298.01 665.09 298.72 670.15 298.72"/>
+        <text class="st19" transform="translate(673.27 298.97)"><tspan x="0" y="0">C-mount</tspan></text>
+        <text class="st21" transform="translate(672.91 302.79)"><tspan x="0" y="0">17.526mm</tspan></text>
+        <text class="st27" transform="translate(666.81 298.04)"><tspan x="0" y="0">S</tspan></text>
+      </g>
+      <g id="Contax-G_copy">
+        <rect class="st10" x="175.23" y="263.06" width="35.1" height="10.96" rx="2.86" ry="2.86"/>
+        <circle cx="165.88" cy="269.29" r="1.22"/>
+        <polygon points="175.36 269.04 175.36 269.54 170.3 269.54 170.3 270.25 167.1 269.29 170.3 268.33 170.3 269.04 175.36 269.04"/>
+        <text class="st19" transform="translate(176.47 269.29)"><tspan x="0" y="0">Contax-G</tspan></text>
+        <text class="st21" transform="translate(178.13 273.1)"><tspan x="0" y="0">29mm</tspan></text>
+        <text class="st28" transform="translate(171.23 268.54)"><tspan x="0" y="0">B</tspan></text>
+      </g>
+      <g id="Contax-RF_copy">
+        <rect class="st10" x="157.16" y="246.72" width="37.87" height="10.96" rx="2.86" ry="2.86"/>
+        <circle cx="147.61" cy="252.93" r="1.22"/>
+        <polygon points="157.09 252.68 157.09 253.18 152.03 253.18 152.03 253.89 148.83 252.93 152.03 251.97 152.03 252.68 157.09 252.68"/>
+        <text class="st19" transform="translate(158.64 252.93)"><tspan x="0" y="0">Contax-RF</tspan></text>
+        <text class="st21" transform="translate(159.1 256.6)"><tspan x="0" y="0">34.85mm</tspan></text>
+        <text class="st28" transform="translate(152.96 252.18)"><tspan x="0" y="0">B</tspan></text>
+      </g>
+      <g id="Fujica-XF_copy">
+        <rect class="st38" x="305.45" y="295.1" width="28.1" height="10.96" rx="2.86" ry="2.86"/>
+        <circle cx="296.1" cy="301.32" r="1.22"/>
+        <polygon points="305.58 301.07 305.58 301.57 300.52 301.57 300.52 302.28 297.32 301.32 300.52 300.36 300.52 301.07 305.58 301.07"/>
+        <text class="st15" transform="translate(307.89 301.32)"><tspan x="0" y="0">Fuji XF</tspan></text>
+        <text class="st13" transform="translate(308.35 305.14)"><tspan x="0" y="0">17.7mm</tspan></text>
+        <text class="st28" transform="translate(301.45 300.58)"><tspan x="0" y="0">B</tspan></text>
+      </g>
+      <g id="Fujica-GF_copy">
+        <rect class="st38" x="306.19" y="269.48" width="28.1" height="10.96" rx="2.86" ry="2.86"/>
+        <circle cx="296.84" cy="275.7" r="1.22"/>
+        <polygon points="306.32 275.45 306.32 275.95 301.26 275.95 301.26 276.66 298.06 275.7 301.26 274.74 301.26 275.45 306.32 275.45"/>
+        <text class="st15" transform="translate(308.64 275.7)"><tspan x="0" y="0">Fuji GF</tspan></text>
+        <text class="st13" transform="translate(309.09 279.52)"><tspan x="0" y="0">26.7mm</tspan></text>
+        <text class="st28" transform="translate(302.19 274.96)"><tspan x="0" y="0">B</tspan></text>
+      </g>
+      <g id="Hasselblad_X1" data-name="Hasselblad_X">
+        <rect class="st1" x="231.82" y="293" width="46.52" height="10.96" rx="2.86" ry="2.86"/>
+        <circle cx="222.47" cy="299.22" r="1.22"/>
+        <polygon points="231.96 298.97 231.96 299.47 226.9 299.47 226.9 300.18 223.7 299.22 226.9 298.26 226.9 298.97 231.96 298.97"/>
+        <text class="st23" transform="translate(234.27 298.66)"><tspan x="0" y="0">Hasselblad X</tspan></text>
+        <text class="st13" transform="translate(234.72 303.04)"><tspan x="0" y="0">18.4mm</tspan></text>
+        <text class="st28" transform="translate(227.83 298.48)"><tspan x="0" y="0">B</tspan></text>
+      </g>
+      <g id="Hasselblad_XPan_copy">
+        <rect class="st1" x="209.55" y="248.22" width="57.22" height="10.96" rx="2.86" ry="2.86"/>
+        <circle cx="200.2" cy="254.44" r="1.22"/>
+        <polygon points="209.68 254.19 209.68 254.69 204.62 254.69 204.62 255.4 201.42 254.44 204.62 253.48 204.62 254.19 209.68 254.19"/>
+        <text class="st23" transform="translate(211.99 253.89)"><tspan x="0" y="0">Hasselblad XPan</tspan></text>
+        <text class="st13" transform="translate(212.45 258.26)"><tspan x="0" y="0">45.5mm</tspan></text>
+        <text class="st28" transform="translate(205.55 253.7)"><tspan x="0" y="0">B</tspan></text>
+      </g>
+      <g id="Leica_M_copy">
+        <circle cx="484.42" cy="272.87" r="1.22"/>
+        <polygon points="493.91 272.62 493.91 273.12 488.85 273.12 488.85 273.83 485.65 272.87 488.85 271.91 488.85 272.62 493.91 272.62"/>
+        <text class="st28" transform="translate(489.78 272.13)"><tspan x="0" y="0">B</tspan></text>
+        <rect class="st8" x="493.78" y="266.65" width="29.26" height="10.96" rx="2.86" ry="2.86"/>
+        <text class="st26" transform="translate(496.22 272.87)"><tspan x="0" y="0">Leica M</tspan></text>
+        <text class="st13" transform="translate(496.67 276.69)"><tspan x="0" y="0">27.8mm</tspan></text>
+      </g>
+      <g id="Leica_L_copy">
+        <circle cx="464.16" cy="294.86" r="1.22"/>
+        <polygon points="473.65 294.62 473.65 295.12 468.59 295.12 468.59 295.83 465.39 294.87 468.59 293.91 468.59 294.62 473.65 294.62"/>
+        <text class="st28" transform="translate(469.52 294.12)"><tspan x="0" y="0">B</tspan></text>
+        <rect class="st8" x="473.52" y="288.64" width="27.61" height="10.96" rx="2.86" ry="2.86"/>
+        <text class="st26" transform="translate(475.96 294.87)"><tspan x="0" y="0">Leica L</tspan></text>
+        <text class="st13" transform="translate(476.41 298.68)"><tspan x="0" y="0">20mm</tspan></text>
+      </g>
+      <g id="M39_LTM_copy">
+        <rect class="st5" x="442.7" y="263.89" width="32.76" height="10.96" rx="2.86" ry="2.86"/>
+        <circle cx="433.35" cy="270.12" r="1.22"/>
+        <polygon points="442.83 269.87 442.83 270.37 437.77 270.37 437.77 271.08 434.57 270.12 437.77 269.16 437.77 269.87 442.83 269.87"/>
+        <text class="st14" transform="translate(445.14 270.12)"><tspan x="0" y="0">M39/LTS</tspan></text>
+        <text class="st20" transform="translate(445.6 273.94)"><tspan x="0" y="0">28.8mm</tspan></text>
+        <text class="st27" transform="translate(438.7 269.37)"><tspan x="0" y="0">S</tspan></text>
+      </g>
+      <g id="Nikon_CX_copy">
+        <circle cx="549.54" cy="303.26" r="1.22"/>
+        <polygon points="559.02 303.02 559.02 303.52 553.96 303.52 553.96 304.23 550.76 303.27 553.96 302.31 553.96 303.02 559.02 303.02"/>
+        <text class="st28" transform="translate(554.89 302.52)"><tspan x="0" y="0">B</tspan></text>
+        <rect class="st12" x="559.09" y="297.06" width="48.39" height="10.96" rx="2.86" ry="2.86"/>
+        <text class="st33" transform="translate(561.45 303.27)"><tspan x="0" y="0">Nikon 1/CX</tspan></text>
+        <text class="st21" transform="translate(562.13 306.94)"><tspan x="0" y="0">17mm</tspan></text>
+      </g>
+      <g id="Nikon_Z_copy">
+        <circle cx="499.81" cy="306.16" r="1.22"/>
+        <polygon points="509.29 305.91 509.29 306.41 504.23 306.41 504.23 307.12 501.03 306.16 504.23 305.2 504.23 305.91 509.29 305.91"/>
+        <text class="st28" transform="translate(505.16 305.41)"><tspan x="0" y="0">B</tspan></text>
+        <rect class="st12" x="509.35" y="299.95" width="35.72" height="10.96" rx="2.86" ry="2.86"/>
+        <text class="st33" transform="translate(511.71 306.16)"><tspan x="0" y="0">Nikon Z</tspan></text>
+        <text class="st21" transform="translate(512.39 309.83)"><tspan x="0" y="0">16mm</tspan></text>
+      </g>
+      <g id="MFT_copy">
+        <rect class="st3" x="628.03" y="290.51" width="21.1" height="10.96" rx="2.86" ry="2.86"/>
+        <circle cx="618.54" cy="296.82" r="1.22"/>
+        <polygon points="628.03 296.57 628.03 297.07 622.97 297.07 622.97 297.78 619.77 296.82 622.97 295.86 622.97 296.57 628.03 296.57"/>
+        <text class="st19" transform="translate(630.24 296.82)"><tspan x="0" y="0">MFT</tspan></text>
+        <text class="st21" transform="translate(629.97 300.64)"><tspan x="0" y="0">19.25mm</tspan></text>
+        <text class="st28" transform="translate(623.89 296.09)"><tspan x="0" y="0">B</tspan></text>
+      </g>
+      <g id="Sony_E_copy">
+        <rect class="st6" x="768.44" y="294.26" width="26.93" height="10.96" rx="2.86" ry="2.86"/>
+        <circle cx="759.09" cy="300.48" r="1.22"/>
+        <polygon points="768.57 300.23 768.57 300.73 763.51 300.73 763.51 301.44 760.31 300.48 763.51 299.52 763.51 300.23 768.57 300.23"/>
+        <text class="st19" transform="translate(770.29 300.48)"><tspan x="0" y="0">Sony E</tspan></text>
+        <text class="st21" transform="translate(771.34 304.3)"><tspan x="0" y="0">18mm</tspan></text>
+        <text class="st28" transform="translate(764.44 299.74)"><tspan x="0" y="0">B</tspan></text>
+      </g>
+      <g id="Pentacon_Q_copy">
+        <rect class="st9" x="669" y="319.09" width="39.94" height="10.96" rx="2.86" ry="2.86"/>
+        <circle cx="659.65" cy="325.31" r="1.22"/>
+        <polygon points="669.13 325.06 669.13 325.56 664.07 325.56 664.07 326.27 660.87 325.31 664.07 324.35 664.07 325.06 669.13 325.06"/>
+        <text class="st33" transform="translate(670.85 325.31)"><tspan x="0" y="0">Pentax Q</tspan></text>
+        <text class="st21" transform="translate(671.9 329.13)"><tspan x="0" y="0">9.2mm</tspan></text>
+        <text class="st28" transform="translate(665 324.57)"><tspan x="0" y="0">B</tspan></text>
+      </g>
+    </g>
+  </g>
+</svg>

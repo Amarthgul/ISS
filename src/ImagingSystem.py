@@ -48,10 +48,10 @@ class ImagingSystem:
         # I have no idea why this is needed, the sample ratio should have normalized the output image brightness, but still, a 10-stop compensator is required.
 
 
-        self.sourcePerSample = 9600
+        self.sourcePerSample = 12800
 
 
-        self.pupilPerSample = 512
+        self.pupilPerSample = 360
 
 
     def Render(self, objectDistance=None, focusDistance=None, fNumber=None, renderTime=None, iteration=None, fileName=None, realTimeUpdate=False, flareGlare=False):

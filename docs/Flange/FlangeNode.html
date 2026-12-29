@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Flange network · Lens mounts and adapters</title>
+  <link rel="stylesheet" href="flange.css">
+  <script defer src="mounts.js"></script>
+  <script defer src="adapters.js"></script>
+  <script defer src="graph.js"></script>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <svg width="32" height="32" viewBox="0 0 32 32" fill="none" stroke="currentColor" aria-hidden="true">
+        <circle cx="16" cy="16" r="14" stroke-width="2"/>
+        <circle cx="16" cy="16" r="9" stroke-width="2"/>
+        <path d="M16 2v5M16 25v5M2 16h5M25 16h5" stroke-width="2"/>
+        <circle cx="24" cy="8" r="1.5" fill="currentColor" stroke="none"/>
+      </svg>
+      <h1>Flange network</h1>
+      <span id="counts"></span>
+    </div>
+    <button id="credits" aria-haspopup="dialog" aria-controls="acknowledgements">Acknowledgements</button>
+  </header>
+  <dialog id="acknowledgements" aria-labelledby="creditsTitle" closedby="any">
+    <form method="dialog">
+      <h2 id="creditsTitle">Acknowledgements</h2>
+      <button aria-label="Close acknowledgements" autofocus>×</button>
+    </form>
+    <p>Sources for the mount data in this chart</p>
+    <ul id="references"></ul>
+  </dialog>
+  <main>
+    <section aria-label="Flange focal distance graph">
+      <div class="toolbar">
+        <button id="overview" hidden>← All mounts</button>
+        <span class="axis">Flange distance <b>mm</b></span>
+        <label class="picker">
+          <svg width="15" height="15" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <circle cx="8" cy="8" r="6"/><path d="M13 13l5 5"/>
+          </svg>
+          Find mount
+          <select id="picker" aria-label="Find mount"><option value="">All mounts</option></select>
+        </label>
+        <div class="zoom">
+          <button id="out" aria-label="Zoom out" title="Zoom out">−</button>
+          <button id="fit" aria-label="Fit graph" title="Fit graph">
+            <svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+              <path d="M2 7V2h5m6 0h5v5m0 6v5h-5m-6 0H2v-5"/>
+            </svg>
+          </button>
+          <button id="in" aria-label="Zoom in" title="Zoom in">+</button>
+        </div>
+      </div>
+      <div id="viewport">
+        <div id="scene">
+          <svg id="plot" aria-hidden="true">
+            <defs>
+              <marker id="head" orient="auto" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" refX="10" refY="6">
+                <path d="M0 1 11 6 0 11 2 6Z" fill="var(--blue)"/>
+              </marker>
+              <marker id="limited" orient="auto" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" refX="10" refY="6">
+                <path d="M0 1 11 6 0 11 2 6Z" fill="var(--amber)"/>
+              </marker>
+            </defs>
+            <g id="grid"></g>
+            <g id="edges"></g>
+          </svg>
+          <div id="nodes"></div>
+        </div>
+      </div>
+      <footer>
+        <div id="keys"><span><b>B</b> Bayonet</span><span><b>S</b> Screw</span><span><b>↗</b> Outbound</span><span><b>↙</b> Inbound</span></div>
+        <div id="lines" hidden><span><i></i>Commercial · infinity focus</span><span><i class="dashed"></i>Custom or no infinity</span></div>
+        <span class="hint">Drag to pan <em>·</em> Scroll to zoom</span>
+      </footer>
+    </section>
+    <aside hidden aria-label="Mount and adapter details">
+      <div id="details" aria-live="polite"></div>
+      <h3 id="listTitle"></h3>
+      <div id="list"></div>
+    </aside>
+  </main>
+</body>
+</html>
