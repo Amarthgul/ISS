@@ -625,7 +625,7 @@ def main():
     # exampleLens = CanonEF50mmf12L()
     # exampleLens = Industar50_50mmf35()
     # reader = LensFromZmx(RectPath(r"resources/Zmx/AdaptAll500mmf8.zmx"))
-    reader = LensFromZmx(RectPath(r"resources/Zmx/Nokton50f1ASPH.zmx"))
+    reader = LensFromZmx(RectPath(r"resources/Zmx/Retina‑XenonC50f2.zmx"))
 
     exampleLens = reader.GetLens()
 

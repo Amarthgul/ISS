@@ -1,0 +1,406 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Power &amp; pupils · Gaussian optics</title>
+<style>
+:root {
+  color-scheme: dark;
+  font: 14px "Segoe UI", system-ui, sans-serif;
+  --bg: #0c1016;
+  --panel: #131a23;
+  --line: #283340;
+  --muted: #9fabbb;
+  --gold: #ffc471;
+  --mint: #65e2ca;
+  --violet: #baabff;
+  --blue: #8ac8f7;
+  color: #eef3f8;
+  background: var(--bg);
+}
+* { box-sizing: border-box }
+body, h1, h2, p { margin: 0 }
+main { width: min(1240px, 94%); margin: 0 auto; padding: 28px 0 }
+header, .heading, .row, button, .legend, .legend span, h2 { display: flex; align-items: center }
+header { gap: 12px; margin-bottom: 22px }
+h1 { font-size: 26px; letter-spacing: -.7px; font-weight: 600; margin-right: auto }
+h2 { font-size: 16px; font-weight: 600; gap: 9px }
+button {
+  background: var(--panel); border: 1px solid #364350; border-radius: 7px;
+  color: inherit; font: 500 13px "Segoe UI", sans-serif; padding: 9px 13px; gap: 8px; cursor: pointer;
+}
+button:hover { background: #202c38 }
+button svg, header > svg { fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round }
+header > svg { color: var(--mint) }
+.workspace { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: 18px }
+.views { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px }
+section, form { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; overflow: hidden }
+.layout { grid-column: 1 / -1; display: flex; flex-direction: column }
+.heading { justify-content: space-between; padding: 16px 21px; gap: 10px; flex-wrap: wrap }
+.legend { gap: 18px; color: var(--muted); font-size: 12px }
+.legend span { gap: 6px }
+.legend span::before { content: ""; width: 19px; border-top: 2px solid var(--gold) }
+.legend .clipped::before { border-top: 2px dashed #ef8f81 }
+.legend .planes::before { border-top: 1px dashed var(--blue) }
+#layout { display: block; width: 100%; height: 324px; flex: 1 0 auto; background: #0d141e; border-block: 1px solid var(--line) }
+svg text { fill: var(--muted); font: 12px "Segoe UI", sans-serif; text-anchor: middle }
+.metrics { display: grid; grid-template-columns: 1fr 1.2fr 1fr; padding: 17px 0 }
+.metrics div { padding-left: 24px }
+.metrics div + div { border-left: 1px solid var(--line) }
+.metrics span, .pupil span, .pupil p { color: var(--muted); font-size: 13px }
+strong, output { font-variant-numeric: tabular-nums; font-weight: 500 }
+strong { display: block; margin-top: 3px; font-size: 22px }
+#area { color: var(--gold) }
+.pupil { padding: 18px 16px; color: var(--color) }
+.pupil h2 { color: #eef3f8 }
+.pupil h2::before { content: ""; width: 10px; height: 10px; border-radius: 50%; background: var(--color) }
+#entrance { --color: var(--mint) }
+#exit { --color: var(--violet) }
+#cone { --color: var(--gold) }
+.pupil .row { gap: 6%; margin: 12px 0 }
+.pupil svg { width: 51%; max-width: 148px }
+.pupil strong { font-size: 16px; color: #eef3f8; margin: 2px 0 14px }
+.pupil strong:last-child { margin-bottom: 0 }
+.pupil p { font-size: 12px }
+.pupil b { color: var(--color); font-weight: 500; font-variant-numeric: tabular-nums }
+form { display: grid; align-content: space-evenly }
+.controls { padding: 17px 21px 13px; --accent: var(--blue) }
+.controls + .controls { border-top: 1px solid var(--line) }
+#stop { --accent: var(--gold) }
+.controls h2 { margin-bottom: 13px }
+.controls h2 svg { fill: none; stroke: var(--accent); stroke-width: 1.6 }
+.control { font-size: 13px; color: #ced7e1 }
+.control + .control { margin-top: 6px }
+.control .row { justify-content: space-between }
+output { color: var(--accent) }
+input {
+  display: block; appearance: none; cursor: ew-resize; height: 21px; width: 100%; margin: 2px 0 0;
+  background: linear-gradient(to right, var(--accent) var(--value), #354150 var(--value)) center / 100% 3px no-repeat;
+}
+input::-webkit-slider-thumb { appearance: none; width: 13px; height: 13px; background: var(--accent); border-radius: 50% }
+input::-moz-range-thumb { width: 13px; height: 13px; background: var(--accent); border: none; border-radius: 50% }
+details { margin: 18px 2px; color: var(--muted); font-size: 13px; line-height: 1.6 }
+summary { cursor: pointer; color: #c7d2df; width: fit-content }
+details p { margin-top: 8px; max-width: 86ch }
+@media (max-width: 1140px) {
+  .workspace { grid-template-columns: minmax(0, 1fr) 275px; gap: 12px }
+  .pupil { padding: 16px 12px }
+  .pupil .row { display: block }
+  .pupil svg { display: block; width: 80%; margin: 0 auto 6px }
+  .pupil strong { margin-bottom: 6px }
+  .metrics div { padding-left: 14px }
+}
+@media (max-width: 890px) {
+  .workspace { grid-template-columns: 1fr }
+  form { grid-template-columns: repeat(3, 1fr) }
+  .controls { padding: 14px }
+  .controls + .controls { border-top: none; border-left: 1px solid var(--line) }
+}
+@media (max-width: 660px) {
+  main { padding: 16px 0 }
+  header { gap: 7px; margin-bottom: 14px }
+  header > svg, button svg { display: none }
+  h1 { font-size: 19px }
+  button { padding: 8px; font-size: 12px }
+  .views { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px }
+  #cone { grid-column: 1 / -1 }
+  #cone .row { display: flex; justify-content: space-around; margin: 4px 0 }
+  .pupil svg { width: 32vw }
+  #cone svg { margin: 0 }
+  .heading { padding: 11px 12px }
+  .legend { gap: 10px; font-size: 11px }
+  #layout { height: 246px }
+  .metrics { padding: 12px 0 }
+  .metrics div { padding-left: 8px }
+  .metrics span, .pupil span { font-size: 11px }
+  strong, .pupil strong { font-size: 15px }
+  .pupil { padding: 12px 10px }
+  .pupil h2 { font-size: 14px; gap: 5px }
+  .pupil p { font-size: 11px }
+  form { display: block }
+  .controls + .controls { border-left: none; border-top: 1px solid var(--line) }
+}
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <svg width="35" height="35" viewBox="0 0 36 36" aria-hidden="true">
+      <circle cx="18" cy="18" r="16"/>
+      <path d="M2 18h32M18 2c-12 8-12 24 0 32M18 2c12 8 12 24 0 32"/>
+    </svg>
+    <h1>Power &amp; pupils</h1>
+    <button id="swap"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 5h12l-3-3M14 11H2l3 3"/></svg>Swap powers</button>
+    <button id="reset"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 2v5h5M2 7a6 6 0 1 1 1 5"/></svg>Reset</button>
+  </header>
+  <div class="workspace">
+    <div class="views">
+      <section class="layout">
+        <div class="heading">
+          <h2>Optical layout</h2>
+          <div class="legend"><span>Field rays</span><span class="clipped">Clipped rays</span><span class="planes">Principal planes</span></div>
+        </div>
+        <svg id="layout" role="img" aria-label="Meridional rays from left to right with the stop at zero and dashed entrance and exit pupil markers"></svg>
+        <div class="metrics">
+          <div><span>Total power</span><strong id="power"></strong></div>
+          <div><span>Focal length</span><strong id="focal"></strong></div>
+          <div><span>Open fraction</span><strong id="area"></strong></div>
+        </div>
+      </section>
+      <section class="pupil" id="entrance"></section>
+      <section class="pupil" id="exit"></section>
+      <section class="pupil" id="cone"></section>
+    </div>
+    <form aria-label="Optical parameters">
+      <div class="controls" id="front"></div>
+      <div class="controls" id="stop"></div>
+      <div class="controls" id="rear"></div>
+    </form>
+  </div>
+  <details>
+    <summary>How the model works</summary>
+    <p>Light travels left to right in air. The field is the angle of a parallel beam from a distant object.
+    Each Gaussian group transfers rays at equal height between its principal planes. The shaded outlines are schematic.
+    The gap runs from the stop to the nearer principal plane, and the plane spacing sets the other plane farther out.</p>
+    <p>Moving a focal length slider right increases power. Negative focal lengths indicate a diverging group,
+    ∞ indicates zero power, and positive focal lengths indicate a converging group.
+    Each group's power in diopters is 1000 divided by its focal length in millimetres.
+    Total power is P₁ + P₂ − d P₁ P₂, where d is the sum of the two gaps in metres.
+    Swap the powers to keep total power fixed while changing how each group images the stop.</p>
+    <p>For each group, the pupil magnification is m = 1 / (1 − gap × power), using metres.
+    The entrance pupil (EP) and exit pupil (XP) each lie m × gap from the corresponding outer principal plane
+    in the direction of the stop. Positions are measured from the stop,
+    positive to the right. Diameters describe the full stop images.</p>
+    <p>All three views share a scale and field angle. Hatching shows clipping by the front aperture alone
+    in the entrance pupil and by the rear aperture alone in the exit pupil. The exiting cone shows their
+    overlap in the exit pupil plane. Only rays that pass both apertures are colored there.
+    Each percentage estimates the open fraction of the full stop image. The specified stop stays fixed
+    even if another aperture limits the beam.</p>
+  </details>
+</main>
+<script>
+const byId = id => document.getElementById(id);
+const form = document.querySelector("form");
+const layout = byId("layout");
+
+function slider(id, label, min, max, value, unit, step = 1) {
+  return `<div class="control"><div class="row"><label for="${id}">${label}</label><output for="${id}"></output></div>
+    <input id="${id}" type="range" min="${min}" max="${max}" step="${step}" value="${value}" data-unit="${unit}"></div>`;
+}
+function group(id, title, power, aperture) {
+  byId(id).innerHTML = `<h2><svg width="21" height="22" aria-hidden="true"><path d="M8 2Q1 11 8 20H13Q20 11 13 2Z M0 11H21"/></svg>${title}</h2>`
+    + slider(id + "Power", "Focal length", -20, 25, power, "focal", 0.01)
+    + slider(id + "Gap", "Gap to stop", 8, 30, 24, " mm")
+    + slider(id + "Spacing", "Plane spacing", 0, 15, 5, " mm")
+    + slider(id + "Diameter", "Clear aperture Ø", 6, 60, aperture, " mm");
+}
+group("front", "Front group", 16, 32);
+group("rear", "Rear group", 10, 22);
+byId("stop").innerHTML = `<h2><svg width="21" height="22" aria-hidden="true"><path d="M10 1V7H5 M10 21V15H5 M0 11H21"/></svg>Stop &amp; field</h2>`
+  + slider("diameter", "Stop diameter", 2, 30, 16, " mm")
+  + slider("field", "Reference field", -25, 25, 12, "°");
+
+function signed(n, digits = 0) {
+  return (n > 0 ? "+" : "") + n.toFixed(digits).replace("-", "−");
+}
+
+function focalLength(power) {
+  return power === 0 ? "∞" : signed(1 / power, 2) + " mm";
+}
+
+// All distances in mm, powers in inverse mm. The stop is at z = 0.
+function model() {
+  const value = id => byId(id).valueAsNumber;
+  const p = value("frontPower") / 1000, q = value("rearPower") / 1000;
+  const a = value("frontGap"), b = value("rearGap");
+  const h1 = -a - value("frontSpacing"), h2 = b + value("rearSpacing");
+  const r1 = value("frontDiameter") / 2, r2 = value("rearDiameter") / 2;
+  const r = value("diameter") / 2, u = Math.tan(value("field") * Math.PI / 180);
+  const A = 1 - a * p, B = 1 - b * q, C = 1 - (a + b) * p;
+  // The 0.01 D steps give a 1e-10 / mm grid for combined power. Preserve exact afocal settings.
+  const power = Math.round((p + q - (a + b) * p * q) * 1e10) / 1e10;
+  return {p, q, a, b, h1, h2, r1, r2, r, u, A, B, C, power,
+    entrance: {z: h1 + a / A, radius: r / A},
+    exit: {z: h2 - b / B, radius: r / B}};
+}
+
+// At stop height s, the group heights are (s − a u)/A and (C s + b u)/A.
+// The field slope vanishes across each horizontal slice. Clip the stop
+// separately by each group, then intersect those slices for the exiting cone.
+function pupilMasks({r, r1, r2, a, b, u, A, C}) {
+  const count = 600, dy = 2 * r / count;
+  const entrance = {edge: [], area: 0}, exit = {edge: [], area: 0}, cone = {edge: [], area: 0};
+  function slice(mask, s, widthSquared) {
+    if (widthSquared <= 0) return;
+    const x = Math.sqrt(widthSquared);
+    mask.area += 2 * x * dy;
+    mask.edge.push([(x / r).toFixed(4), (-s / r).toFixed(4)]);
+  }
+  for (let i = 0; i < count; i++) {
+    const s = (i + 0.5) * dy - r;
+    const stop = r * r - s * s;
+    const front = Math.min(stop, (A * r1) ** 2 - (s - a * u) ** 2);
+    const rear = (A * r2) ** 2 - (C * s + b * u) ** 2;
+    slice(entrance, s, front);
+    if (rear < 0) continue;
+    // At C = 0 all rays meet at one point in the rear aperture.
+    const back = C === 0 ? stop : Math.min(stop, rear / (C * C));
+    slice(exit, s, back);
+    slice(cone, s, Math.min(front, back));
+  }
+  const stopArea = Math.PI * r * r;
+  for (const mask of [entrance, exit, cone]) {
+    mask.fraction = Math.min(1, mask.area / stopArea);
+    mask.percent = (100 * mask.fraction).toFixed(1) + "%";
+  }
+  return {entrance, exit, cone};
+}
+
+function drawPupil(id, title, scope, pupil, scale, mask) {
+  const size = scale * pupil.radius;
+  const points = mask.edge.concat(mask.edge.map(([x, y]) => [-x, y]).reverse()).join(" ");
+  const area = Math.PI * pupil.radius ** 2;
+  const stats = id === "cone"
+    ? `<span>Open area</span><strong>${(area * mask.fraction).toFixed(1)} mm²</strong>
+       <span>Blocked area</span><strong>${(area * (1 - mask.fraction)).toFixed(1)} mm²</strong>`
+    : `<span>Diameter</span><strong>${(2 * pupil.radius).toFixed(2)} mm</strong>
+       <span>Position</span><strong>${signed(pupil.z, 2)} mm</strong>`;
+  byId(id).innerHTML = `
+    <h2>${title}</h2>
+    <div class="row">
+      <svg viewBox="-82 -82 164 164" role="img" aria-label="${title} with blocked regions hatched">
+        <defs>
+          <pattern id="${id}Hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(40)">
+            <path d="M0 0V6" stroke="currentColor" stroke-opacity=".46" stroke-width="2"/>
+          </pattern>
+          <radialGradient id="${id}Fill">
+            <stop stop-color="currentColor" stop-opacity=".68"/>
+            <stop offset="1" stop-color="currentColor" stop-opacity=".4"/>
+          </radialGradient>
+        </defs>
+        <circle r="${size}" fill="url(#${id}Hatch)"/>
+        <g fill="#131a23"><polygon id="${id}Open" points="${points}" transform="scale(${size})"/></g>
+        <use href="#${id}Open" fill="url(#${id}Fill)"/>
+        <circle r="${size}" fill="none" stroke="currentColor" stroke-width="1.6"/>
+        <path d="M-80 0H80M0 -80V80" stroke="#bfd3eb" opacity=".42" stroke-dasharray="3 4"/>
+        <circle r="2" fill="#f3f8ff"/>
+      </svg>
+      <div>${stats}</div>
+    </div>
+    <p>${scope} · <b>${mask.percent} open</b></p>`;
+}
+
+function drawLayout({p, q, a, b, h1, h2, r1, r2, r, u, A, C, entrance, exit}) {
+  const w = layout.clientWidth, h = layout.clientHeight;
+  const mid = (h - 22) / 2;
+  const extent = Math.max(56, -h1 + 20, h2 + 20, Math.abs(entrance.z) + 10, Math.abs(exit.z) + 10);
+  const sx = w / (2 * extent), sy = (mid - 34) / Math.max(26, r1, r2, entrance.radius, exit.radius, Math.abs(a * u / A));
+  const X = z => w / 2 + z * sx, Y = s => mid - s * sy;
+  const line = (x1, y1, x2, y2, style) => `<path d="M${x1} ${y1}L${x2} ${y2}" ${style}/>`;
+  const label = (x, y, name, color) => `<text x="${x}" y="${y}" style="fill:${color}">${name}</text>`;
+  let svg = `
+    <defs>
+      <pattern id="grid" width="${5 * sx}" height="${5 * sy}" x="${w / 2}" y="${mid}" patternUnits="userSpaceOnUse">
+        <path d="M0 ${5 * sy}V0H${5 * sx}" fill="none" stroke="#283749" stroke-width="1"/>
+      </pattern>
+      <linearGradient id="glass">
+        <stop stop-color="#6fbdf5" stop-opacity=".33"/>
+        <stop offset=".5" stop-color="#6fbdf5" stop-opacity=".09"/>
+        <stop offset="1" stop-color="#6fbdf5" stop-opacity=".33"/>
+      </linearGradient>
+      <clipPath id="window"><rect y="27" width="${w}" height="${h - 77}"/></clipPath>
+    </defs>
+    <rect width="${w}" height="${h - 25}" fill="url(#grid)"/>
+    <path d="M0 ${mid}H${w}" stroke="#70849b" stroke-dasharray="8 5"/>
+    <path d="M0 ${h - 25}H${w}" stroke="#354658"/>`;
+  const step = sx < 4.5 ? 20 : 10;
+  for (let z = -Math.floor(extent / step) * step; z <= extent; z += step) {
+    if (X(z) < 15 || X(z) > w - 35) continue;
+    svg += line(X(z), h - 25, X(z), h - 20, 'stroke="#607286"')
+      + label(X(z), h - 6, z, "#91a4ba");
+  }
+  svg += label(w - 17, h - 6, "mm", "#91a4ba");
+
+  function drawGroup(left, right, radius, power, title) {
+    const x1 = X(left), x2 = X(right), top = Y(radius), bottom = Y(-radius);
+    const bow = Math.max(-.75 * (x2 - x1), Math.min(power * 850, 1.7 * (x2 - x1)));
+    const center = (left + right) * sx / 2;
+    const name = Math.abs(center) < 85 || w / 2 - Math.abs(center) < 72 ? title : title + "  " + focalLength(power);
+    const labelX = w / 2 + Math.sign(center) * Math.max(42, Math.abs(center));
+    return `<path d="M${x1} ${top}Q${x1 - bow} ${mid} ${x1} ${bottom}H${x2}Q${x2 + bow} ${mid} ${x2} ${top}Z"
+      fill="url(#glass)" stroke="#679dcc" stroke-width="1.5"/>
+      <path d="M${x1} ${top}V${bottom}M${x2} ${top}V${bottom}" stroke="var(--blue)" stroke-dasharray="4 3"/>
+      <path d="M${x1 - 4} ${top}H${x2 + 4}M${x1 - 4} ${bottom}H${x2 + 4}" stroke="#acd9fa" stroke-width="3"/>`
+      + label(labelX, 19, name, "var(--blue)");
+  }
+  svg += drawGroup(h1, -a, r1, p, "Front") + drawGroup(b, h2, r2, q, "Rear");
+  svg += label(X(0), 19, "Stop", "#e7edf5");
+  for (const sign of [-1, 1]) {
+    const edge = Y(sign * r);
+    svg += `<path d="M${X(0)} ${mid - sign * (mid - 30)}V${edge}m-7 0h14" fill="none" stroke="#e1e9f1" stroke-width="3"/>`;
+  }
+
+  svg += '<g clip-path="url(#window)" fill="none">';
+  for (let i = -10; i <= 10; i++) {
+    const s = r * i / 10;
+    const y1 = (s - a * u) / A, y2 = (C * s + b * u) / A;
+    const slope = u - p * y1 - q * y2;
+    let path = `M0 ${Y(y1 - (extent + h1) * u)}L${X(h1)} ${Y(y1)}`;
+    const frontBlocked = Math.abs(y1) > r1;
+    const blocked = frontBlocked || Math.abs(y2) > r2;
+    if (!frontBlocked) path += `H${X(-a)}L${X(b)} ${Y(y2)}`;
+    if (!blocked) path += `H${X(h2)}L${w} ${Y(y2 + (extent - h2) * slope)}`;
+    const style = blocked ? 'stroke="#ef8f81" stroke-dasharray="4 4" opacity=".7"'
+      : i === 0 ? 'stroke="#ffdf9e" stroke-width="2"' : 'stroke="#ffbd60" opacity=".8"';
+    svg += `<path d="${path}" ${style}/>`;
+    if (blocked) svg += `<circle cx="${X(frontBlocked ? h1 : b)}" cy="${Y(frontBlocked ? y1 : y2)}" r="2" fill="#ef8f81"/>`;
+  }
+  svg += "</g>";
+
+  const ep = X(entrance.z), xp = X(exit.z);
+  const offset = Math.max(0, (46 - Math.abs(ep - xp)) / 2) * (ep >= xp ? 1 : -1);
+  function marker(x, radius, dx, title, color) {
+    const top = Y(radius), bottom = Y(-radius);
+    return `<path d="M${x} ${top}V${bottom}" stroke="${color}" stroke-width="2" stroke-dasharray="5 3"/>
+      <path d="M${x - 5} ${top}h10M${x - 5} ${bottom}h10" stroke="${color}" stroke-width="2"/>
+      <path d="M${x} ${bottom}L${x + dx} ${h - 50}" stroke="${color}" opacity=".6"/>`
+      + label(x + dx, h - 34, title, color);
+  }
+  layout.innerHTML = svg + marker(ep, entrance.radius, offset, "EP", "var(--mint)")
+    + marker(xp, exit.radius, -offset, "XP", "var(--violet)");
+}
+
+function update() {
+  for (const input of form.querySelectorAll("input")) {
+    const n = input.valueAsNumber, unit = input.dataset.unit;
+    input.style.setProperty("--value", 100 * (n - input.min) / (input.max - input.min) + "%");
+    const readout = unit === "focal" ? focalLength(n / 1000) : n + unit;
+    input.previousElementSibling.querySelector("output").value = readout;
+    input.setAttribute("aria-valuetext", readout);
+  }
+  const optics = model();
+  const {power, entrance, exit} = optics;
+  const masks = pupilMasks(optics);
+  byId("power").textContent = signed(power * 1000, 2) + " D";
+  byId("focal").textContent = power === 0 ? "∞" : (1 / power).toFixed(2) + " mm";
+  byId("area").textContent = masks.cone.percent;
+  const scale = 72 / Math.max(entrance.radius, exit.radius);
+  drawPupil("entrance", "Entrance pupil", "Front only", entrance, scale, masks.entrance);
+  drawPupil("exit", "Exit pupil", "Rear only", exit, scale, masks.exit);
+  drawPupil("cone", "Exiting cone", "Both groups", exit, scale, masks.cone);
+  drawLayout(optics);
+}
+
+form.addEventListener("input", update);
+byId("swap").onclick = () => {
+  const front = byId("frontPower"), rear = byId("rearPower");
+  [front.value, rear.value] = [rear.value, front.value];
+  update();
+};
+byId("reset").onclick = () => { form.reset(); update(); };
+new ResizeObserver(() => drawLayout(model())).observe(layout);
+update();
+</script>
+</body>
+</html>
