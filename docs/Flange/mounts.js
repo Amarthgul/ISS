@@ -38,12 +38,12 @@ const mounts = {
   "Konica F": { flange: 40.5, x: 658.09, diameter: null, type: "SLR", coupling: "Bayonet", note: null },
   "Konica AR": { flange: 40.5, x: 703.7, diameter: null, type: "SLR", coupling: "Bayonet", note: null },
   "Four Thirds": { flange: 38.67, x: 603.65, diameter: null, type: "SLR", coupling: "Bayonet", note: null },
-  "Minolta V": { flange: 36, x: 758.42, diameter: null, type: "SLR", coupling: "Bayonet", note: null },
+  "Minolta V": { flange: 36, x: 758.42, diameter: null, type: "SLR", coupling: "Bayonet", note: "When adapting, leaf shutter lenses like the C, CF, and CFE series must be cocked." },
   "Contax-RF": { flange: 34.85, x: 147.61, diameter: null, type: "Mirrorless (rangefinder)", coupling: "Bayonet", note: null },
   "Nikon S": { flange: 34.8, x: 520.35, diameter: null, type: "Mirrorless (rangefinder)", coupling: "Bayonet", note: null },
   "Contax-G": { flange: 29, x: 165.88, diameter: null, type: "Mirrorless (rangefinder)", coupling: "Bayonet", note: null },
   "Olympus PenF": { flange: 28.95, x: 596.27, diameter: null, type: "SLR", coupling: "Bayonet", note: null },
-  "M39/LTS": { flange: 28.8, x: 433.35, diameter: null, type: "Mirrorless (rangefinder)", coupling: "Screw", note: "Refers to all 39mm rangefinder mounts here. Technically, the Leica LTM/L39 has a 0.97692mm pitch and some Soviet/Japanese rangefinder are using 1mm pitch, but the difference is so small that in most cases they can be used interchangeably." },
+  "M39/LTS": { flange: 28.8, x: 433.35, diameter: null, type: "Mirrorless (rangefinder)", coupling: "Screw", note: "Refers to all 39mm-diameter rangefinder mounts here. Technically they are different, the Leica LTM/L39 has a 0.97692mm pitch while some Soviet/Japanese rangefinder are using 1mm pitch, but the difference is so small that in most cases they can be used interchangeably." },
   "Leica M": { flange: 27.8, x: 484.42, diameter: null, type: "Mirrorless (rangefinder)", coupling: "Bayonet", note: "Rangefinder coupling depends on the camera and adapter. Check rear lens clearance before mounting." },
   "Pentax Auto110": { flange: 27, x: 675.17, diameter: null, type: "SLR", coupling: "Bayonet", note: null },
   "Fuji GF": { flange: 26.7, x: 296.84, diameter: null, type: "Mirrorless", coupling: "Bayonet", note: null },
@@ -59,5 +59,5 @@ const mounts = {
   "Nikon Z": { flange: 16, x: 499.81, diameter: null, type: "Mirrorless", coupling: "Bayonet", note: null },
   "Pentax Q": { flange: 9.2, x: 659.65, diameter: null, type: "Mirrorless", coupling: "Bayonet", note: null },
   "Rollei QBM": { flange: 44.6, x: 848, diameter: null, type: "SLR", coupling: "Bayonet", note: null },
-  "Icarex BM": { flange: 48, x: 902, diameter: null, type: "SLR", coupling: "Breech-lock", note: null }
+  "Icarex BM": { flange: 48, x: 902, diameter: null, type: "SLR", coupling: "Breech-lock", note: "The 48mm measures from the front of the flange, and being a breech-lock mount this makes the flange distance to be significantly larger than the BFD clearance. Some of the BM mount lenses has a BFD of only around 36mm." }
 };

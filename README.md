@@ -327,8 +327,6 @@ The core lens construction and ray propagation are AI-free, not because of some 
 
 - Close focus (relative close focus with respect to effective focal length) may result in edge ray rejections and small artifacts. This is likely caused by the implementation currently calculating the location of the scene from first vertex instead of the principal point. 
 
-- The proxy surface method for solving even ASPH surface is only accurate when the surface still follows a general spherical sag. If there are multiple ASPH surfaces with very aggressive coefficients, the tracing would have higher bias as the proxies becoming too wide. 
-
 - Sample counts are currently static, with the value set based on my own machine, which is almost guaranteed to be over or under-utilizing the hardware when other people run it. 
 
 - Not all real lenses are rectilinear, but the virtual cameras in other renderers are almost exclusively modelled as having a perfect rectilinear projection. this may cause some scene to be rendered with seams, especially when rendered with ultra-wide angle lenses. 

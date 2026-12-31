@@ -3,20 +3,15 @@
 // dashed = custom conversion or no infinity focus. Use null for an empty note.
 const adapters = {
   "Canon FD": {
-    "Arri PL": {
-      line: "dashed", product: "True Lens Services · Canon FD",
-      url: "https://www.truelens.co.uk/products-208-canon-fd",
-      note: "TLS rebuilds selected FD lenses in PL cinema housings. This conversion requires work on the lens itself."
-    },
     "Canon EF": {
       line: "solid", product: "Fotodiox FD-EF-P",
       url: "https://fotodioxpro.com/products/fd-ef-p",
-      note: "The 1.4× corrective optic allows infinity focus. Removing it limits the adapter to close-up work."
+      note: "Requires additional corrective glass to mitigate the flange difference and achieve infinity focus."
     },
     "Leica M": {
       line: "solid", product: "Fotodiox FD-LM-6B",
       url: "https://fotodioxpro.com/products/fd-lm-6b",
-      note: "Use live view or an electronic viewfinder to focus. The adapter does not couple to the rangefinder."
+      note: "No known adapter with rangefinder coupling. Live view or zone focusing is needed."
     },
     "Canon RF": {
       line: "solid", product: "Fotodiox FD-CRF-P",
@@ -26,7 +21,7 @@ const adapters = {
     "Leica L": {
       line: "solid", product: "Fotodiox FD-L-DLXS",
       url: "https://fotodioxpro.com/products/fd-l-dlxs",
-      note: "The focusing helicoid extends for close-ups. Retract it for infinity focus."
+      note: null
     },
     "MFT": {
       line: "solid", product: "Fotodiox FD-MFT",
@@ -52,6 +47,11 @@ const adapters = {
       line: "solid", product: "Fotodiox FD-NKZ-P",
       url: "https://fotodioxpro.com/products/fd-nkz-p",
       note: null
+    },
+    "M39/LTS": {
+      line: "solid", product: null,
+      url: null,
+      note: "The only adapter of this kind is manufactured by Canon so that their FD lenses can be adapted onto their L39 rangefinder bodies. No rangefinder coupling."
     }
   },
 
@@ -59,12 +59,12 @@ const adapters = {
     "Canon RF": {
       line: "solid", product: "Fotodiox LM-CRF-P",
       url: "https://fotodioxpro.com/products/lm-crf-p",
-      note: "As of 2026, new adapters have provided auto focusing ability. Although do note that focusing is achieved by block focusing, so floating element lenses like the newer ASPH Summilux and APO Summicron will not be performing at their best. "
+      note: "As of 2026, new adapters have provided auto focusing ability. Although do note that AF is achieved by block focusing, so floating element lenses like the newer ASPH Summilux and APO Summicron will not be performing at their best. "
     },
     "Leica L": {
       line: "solid", product: "Fotodiox LM-L-DLXS",
       url: "https://fotodioxpro.com/products/lm-l-dlxs",
-      note: "An extending helicoid lets the lens focus closer than its native minimum distance."
+      note: "No known AF adapter. Some offer electronic contact or close up extensions. "
     },
     "MFT": {
       line: "solid", product: "Fotodiox LM-MFT-P",
@@ -89,7 +89,7 @@ const adapters = {
     "Nikon Z": {
       line: "solid", product: "Fotodiox LM-NKZ-P",
       url: "https://fotodioxpro.com/products/lm-nkz-p",
-      note: "There are existing adapters that provides auto focusing ability. Although do note that focusing is achieved by block focusing, so floating element lenses like the newer ASPH Summilux and APO Summicron will not be performing at their best. "
+      note: "There are existing adapters like TechArt that provides auto focusing ability. Although do note that focusing is achieved by block focusing, so floating element lenses like the newer ASPH Summilux and APO Summicron will not be performing at their best. "
     },
     "Hasselblad X": {
       line: "solid", product: null,
@@ -102,12 +102,12 @@ const adapters = {
     "Leica M": {
       line: "solid", product: "Fotodiox EF-LM",
       url: "https://fotodioxpro.com/products/ef-lm",
-      note: "While most EF-M adapters are built for infinity focus and delegate focusing to the lens, there are some products that has a built-in focusing helicoid, with which it can achieve rangefinder coupling. But that is only for 50mm lens. "
+      note: "While most EF-M adapters are built for infinity focus and delegate focusing to the lens, there are also products that has a built-in focusing helicoid, with which it can achieve rangefinder coupling for 50mm lens. "
     },
     "Fuji GF": {
       line: "solid", product: "Fotodiox EF-GFX-FSN",
       url: "https://fotodioxpro.com/products/ef-gfx-fsn",
-      note: "Electronic control depends on the lens. A 35 mm lens may vignette on the larger GFX sensor."
+      note: "Some adapters offer electronic control of the lens. For shorter focal lengths, expect coverage issues. "
     },
     "Canon RF": {
       line: "solid", product: "Fotodiox EF-CRF-FSN",
@@ -122,7 +122,7 @@ const adapters = {
     "MFT": {
       line: "solid", product: "Fotodiox EOS-MFT-Fusion",
       url: "https://fotodioxpro.com/products/eos-mft-fusion",
-      note: "Electronic communication is available with compatible lenses and bodies."
+      note: "Electronic communication is available with compatible lenses and bodies. Speed booster is also available. "
     },
     "Canon EFM": {
       line: "solid", product: "Canon Mount Adapter EF-EOS M",
@@ -747,7 +747,7 @@ const adapters = {
     "Canon FD": {
       line: "solid", product: null,
       url: null,
-      note: "For M42 lenses with a pin for stopping down, the adapter might not be able to work very well with that. No known adapter has the correct aperture control, so the FD body often thinks the lens is at f/5.6."
+      note: "Some latter M42 lenses has a pin for stopping down / DoF preview, the adapter often does not work well with that. No known adapter has the correct FD aperture control, so the FD body often thinks the lens is at f/5.6."
     },
     "Nikon F": {
       line: "solid", product: "Fotodiox M42-NKF-P-Gls",
@@ -762,12 +762,12 @@ const adapters = {
     "Minolta/Sony A": {
       line: "solid", product: "Fotodiox M42-SNA-P-V1",
       url: "https://fotodioxpro.com/products/m42-sna-p-v1",
-      note: "This example is the Type 1 version. Match the adapter to the lens’s aperture mechanism."
+      note: null
     },
     "Canon EF": {
       line: "solid", product: "Fotodiox M42-EF-P-V2",
       url: "https://fotodioxpro.com/products/m42-ef-p-v2",
-      note: "This example is the Type 2 version. Match the adapter to the lens’s aperture mechanism."
+      note: null
     },
     "Leica M": {
       line: "solid", product: "Fotodiox M42-LM-6B",
@@ -858,16 +858,26 @@ const adapters = {
     "Canon EF": {
       line: "dashed", product: "Fotodiox M39-EF",
       url: "https://fotodioxpro.com/products/m39-ef",
-      note: "For Russian M39 × 1 SLR lenses. This adapter is for close-ups only."
+      note: "Mostly for Russian M39 × 1 SLR lenses. Some adapters are for close-ups only so check carefully."
     },
     "M42": {
       line: "solid", product: null,
       url: null,
-      note: "Just one ring. Please be cautious and remember to periodically remove it, if the adapter ring and camera thread are of same material and both uncoated, it might become permanently attached after a while. "
+      note: "Just one ring. Please be cautious and remember to periodically remove it, if the adapter ring and camera thread are of same material and are both uncoated, it might become permanently attached after a while. "
     }
   },
 
   "Exakta": {
+    "Canon EF": {
+      line: "solid", product: null,
+      url: null,
+      note: "While technically exists, the thin adapter often does not have enough space for a locking mechanism, which makes focusing quite hard as the lens could fall out of the adapter as you turning the focus ring..."
+    },
+    "Canon RF": {
+      line: "solid", product: null,
+      url: null,
+      note: null
+    },
     "Pentax K": {
       line: "solid", product: "Fotodiox EXA-PK-P",
       url: "https://fotodioxpro.com/products/exa-pk-p",
@@ -995,7 +1005,7 @@ const adapters = {
   },
 
   "Contax-RF": {
-    "M39/LTM": {
+    "M39/LTS": {
       line: "solid", product: null,
       url: null,
       note: "Supports internal and external bayonets. Rangefinder coupling is not guaranteed. Most adapters does not have a coupling at all, and for the ones that do, it often is limited to 50mm lenses and the accuracy drops in close focus due to different effective focal lengths."
@@ -1152,7 +1162,7 @@ const adapters = {
 
   "Rollei QBM": {
     "Leica M": { line: "solid", product: null, url: null, note: null },
-    "Canon EF": { line: "solid", product: null, url: null, note: null },
+    "Canon EF": {line: "solid", product: null, url: null, note: "Might require manual adjust to push the aperture ping into the adapter." },
     "Canon RF": { line: "solid", product: null, url: null, note: null },
     "Canon EFM": { line: "solid", product: null, url: null, note: null },
     "Nikon Z": { line: "solid", product: null, url: null, note: null },
