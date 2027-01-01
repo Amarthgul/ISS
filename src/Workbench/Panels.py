@@ -1,14 +1,14 @@
 """Independently dockable optical analysis and manual through-focus views."""
 
-from copy import deepcopy
 import math
 
+import numpy as np
 from PyQt5.QtCore import Qt, pyqtSignal
 from PyQt5.QtWidgets import QGridLayout, QLabel, QMenu, QPushButton, QSpinBox, QToolButton
 
 from Util.Analysis import SurfaceData as SD
 from . import Plots
-from .Optics import Aberrations, DefaultDistances, Detector, ProjectSpots, ReferenceField, TraceSpots
+from .Optics import Aberrations, DEFAULT_OFFSETS, Detector, ProjectSpots, ReferenceField, SourceDistances, TraceSpots
 from .Settings import DistanceEditor
 from .Widgets import Button, Choice, FigurePanel, Number
 
@@ -176,27 +176,29 @@ class AnalysisPanel(FigurePanel):
 class SpotPanel(FigurePanel):
     finished = pyqtSignal(object)
 
-    def __init__(self, settings):
+    def __init__(self, settings, aperture):
         super().__init__()
         self.settings = settings
-        self.distances = DefaultDistances(settings.focus.value())
-        self.automatic = True
-        self.linkCentre = True
+        self.aperture = aperture
+        self.offsets = DEFAULT_OFFSETS
         self.updateButton = Button("Update spots", lambda: self.Calculate())
         self.updateButton.setObjectName("primary")
         self.columns = Button("5 columns…", self.EditDistances)
         self.tools.addWidget(self.updateButton)
         self.tools.addWidget(self.columns)
+        self.fit = Button("Fit", self.Fit)
+        self.fit.setToolTip("Show the full spot grid (double-click the diagram)")
+        self.tools.addWidget(self.fit)
         self.tools.addStretch()
         self.samples = Choice([])
         for power in range(11, 18):
             self.samples.addItem(f"{2 ** power:,}", 2 ** power)
         self.samples.setCurrentIndex(3)
-        self.samples.setToolTip("Incident spectral rays per field, shared across detector planes")
-        self.tools.addWidget(QLabel("Rays / field"))
+        self.samples.setToolTip("Incident spectral rays per point at each field and source distance")
+        self.tools.addWidget(QLabel("Rays / point"))
         self.tools.addWidget(self.samples)
         self.offset = Number(0, -10000, 10000, 2, 1)
-        self.offset.setToolTip("Axial shift of all detectors. Positive moves away from the lens.")
+        self.offset.setToolTip("Axial shift of the detector. Positive moves away from the lens.")
         self.pixels = QSpinBox()
         self.pixels.setRange(16, 1024)
         self.pixels.setSingleStep(32)
@@ -221,35 +223,73 @@ class SpotPanel(FigurePanel):
         self.running = False
         self.samples.currentIndexChanged.connect(self.MarkStale)
         self.finished.connect(self.Finish, Qt.QueuedConnection)
-        settings.focus.valueChanged.connect(self.FocusChanged)
-        settings.prescriptionChanged.connect(self.MarkStale)
+        settings.focus.valueChanged.connect(self.MarkStale)
         settings.fieldsChanged.connect(self.MarkStale)
-        settings.apertureChanged.connect(self.MarkStale)
+        aperture.changed.connect(self.MarkStale)
+        self.zoom = 1
+        self.drag = None
         self.canvas.mpl_connect("resize_event", self.Resize)
-        self.canvas.mpl_connect("motion_notify_event", self.Hover)
+        self.canvas.mpl_connect("scroll_event", self.Zoom)
+        self.canvas.mpl_connect("button_press_event", self.Press)
+        self.canvas.mpl_connect("button_release_event", self.Release)
+        self.canvas.mpl_connect("motion_notify_event", self.Motion)
         self.canvas.mpl_connect("figure_leave_event", self.Hover)
 
     def Resize(self, event=None):
         height = self.figure.get_figheight()
-        self.figure.axes[0].set_position([.04, .035, .92, .965 - .77 / height])
+        self.figure.axes[0].set_position([.04, .035, .92, .965 - .94 / height])
 
-    def FocusChanged(self, focus):
-        n = len(self.distances)
-        if self.automatic:
-            self.distances = DefaultDistances(focus, n)
-        elif self.linkCentre:
-            self.distances[n // 2] = focus
-        self.MarkStale()
+    def SetView(self, origin, zoom):
+        ax = self.figure.axes[0]
+        self.zoom = zoom
+        span = self.bounds.size / zoom
+        self.origin = np.clip(origin, self.bounds.min, self.bounds.max - span)
+        ax.set_xlim(self.origin[0], self.origin[0] + span[0])
+        ax.set_ylim(self.origin[1], self.origin[1] + span[1])
+        self.fit.setEnabled(zoom > 1)
+        self.canvas.draw_idle()
+
+    def Fit(self):
+        self.drag = None
+        self.SetView(self.bounds.min, 1)
+        self.canvas.unsetCursor()
+
+    def Zoom(self, event):
+        if event.inaxes is None or self.drag is not None:
+            return
+        zoom = min(32, max(1, self.zoom * 1.25 ** event.step))
+        anchor = np.array([event.xdata, event.ydata])
+        self.SetView(anchor + (self.origin - anchor) * (self.zoom / zoom), zoom)
+        self.canvas.setCursor(Qt.OpenHandCursor if zoom > 1 else Qt.ArrowCursor)
+
+    def Press(self, event):
+        if event.button == 1 and event.inaxes is not None:
+            if event.dblclick:
+                self.Fit()
+            elif self.zoom > 1:
+                self.drag = self.origin, np.array([event.x, event.y])
+                self.canvas.setCursor(Qt.ClosedHandCursor)
+
+    def Motion(self, event):
+        if self.drag is None:
+            self.Hover(event)
+        else:
+            origin, anchor = self.drag
+            pixels = self.figure.axes[0].bbox.size
+            shift = (anchor - [event.x, event.y]) * self.bounds.size / (pixels * self.zoom)
+            self.SetView(origin + shift, self.zoom)
+
+    def Release(self, event):
+        if self.drag is not None:
+            self.drag = None
+            self.canvas.setCursor(Qt.OpenHandCursor)
+            self.Status()
 
     def EditDistances(self):
-        focus = self.settings.focus.value()
-        editor = DistanceEditor(self, focus, self.distances)
+        editor = DistanceEditor(self, self.settings.focus.value(), self.offsets)
         if editor.exec():
-            self.distances = editor.Distances()
-            n = len(self.distances)
-            self.automatic = self.distances == [round(d, 3) for d in DefaultDistances(focus, n)]
-            self.linkCentre = self.distances[n // 2] == focus
-            self.columns.setText(f"{n} columns…")
+            self.offsets = editor.Offsets()
+            self.columns.setText(f"{len(self.offsets)} columns…")
             self.MarkStale()
         editor.deleteLater()
 
@@ -263,7 +303,7 @@ class SpotPanel(FigurePanel):
             self.hint = "Settings changed · showing previous spots"
         else:
             self.message.setStyleSheet("")
-            self.hint = "Hover over a spot for its RMS radius"
+            self.hint = "Scroll to zoom · Drag to pan · Hover for RMS"
         self.message.setText(self.hint)
 
     def Hover(self, event):
@@ -295,17 +335,23 @@ class SpotPanel(FigurePanel):
 
     def Calculate(self, background=True):
         state = self.settings
-        self.focus = state.focus.value()
-        self.title = f"{state.name}  ·  f/{state.aperture.value():g}"
+        focus = state.focus.value()
+        self.pendingFocus = focus
+        label = self.aperture.label
+        self.pendingTitle = f"{state.name}  ·  f/{state.aperture.value():g}"
+        self.pendingIris = f"{label}   /   Nominal max f/{self.aperture.nominal.value():g}"
         self.pendingName = (f"{state.files.currentText()}_{state.config.currentText()}_"
-                            f"f{state.aperture.value():g}_focus{self.focus:g}m_Spots")
+                            f"f{state.aperture.value():g}_max{self.aperture.nominal.value():g}_"
+                            f"{label}_focus{focus:g}m_Spots")
         samples = self.samples.currentData()
-        args = state.angles, self.focus, tuple(self.distances), samples, self.DetectorSettings()
+        args = state.angles, focus, SourceDistances(focus, self.offsets), samples, self.DetectorSettings()
         self.stale = False
         if background:
-            self.Submit("Tracing…", TraceSpots, deepcopy(state.lens), *args)
+            self.Submit("Tracing…", TraceSpots, self.aperture.lens, *args)
         else:
-            self.Draw(TraceSpots(state.lens, *args))
+            if self.aperture.task is not None:
+                self.aperture.task.result()
+            self.Draw(TraceSpots(self.aperture.lens, *args))
 
     def Finish(self, task):
         grid = task.result()
@@ -321,11 +367,22 @@ class SpotPanel(FigurePanel):
 
     def Draw(self, grid):
         self.grid = grid
+        self.focus = self.pendingFocus
+        self.title = self.pendingTitle
+        self.iris = self.pendingIris
         self.figure.clear()
-        Plots.Spots(self.figure, grid, self.title, self.focus)
+        Plots.Spots(self.figure, grid, self.title, self.focus, self.iris)
+        bounds = self.figure.axes[0].viewLim.frozen()
+        if self.zoom == 1 or not np.array_equal(bounds.size, self.bounds.size):
+            self.bounds = bounds
+            self.Fit()
+        else:
+            self.SetView(self.origin, self.zoom)
         self.canvas.setMinimumSize(max(430, 80 + 73 * len(grid.distances)),
                                    145 + 67 * len(grid.fields))
         self.Resize()
-        self.canvas.draw_idle()
-        self.filename = self.pendingName
+        self.filename = f"{self.pendingName}_{grid.detector.pixels}px"
         self.Status()
+
+    def SaveFigure(self, path):
+        Plots.SaveSpots(path, self.grid, self.title, self.focus, self.iris)

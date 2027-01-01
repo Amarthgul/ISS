@@ -11,22 +11,26 @@ from Raytracing.Emission import EmitField
 from Raytracing.Raypath import RayPath
 from Util.Analysis.PAEFL import LensPartitionFL
 from Util.ColorPDF import ColorPDF, LAM_MIN, LAM_MAX
+from Util.DiaphragmSVG import SingleEndPinnedDiaphragm
 from Util.Globals import LambdaLines
 
 
 def DefaultFields(lens, count=5):
-    """Equally spaced meridional angles through the full-frame corner."""
+    """Equally spaced meridional angles from the full-frame corner to the axis."""
     diagonal = float(lens.GetAoV(w=36, h=24)[2])
-    return [(0.0, y) for y in np.linspace(0, diagonal, count)]
+    return [(0.0, y) for y in np.linspace(diagonal, 0, count)]
 
 
 def ReferenceField(fields):
     return max(math.hypot(x, y) for x, y in fields)
 
 
-def DefaultDistances(focus, count=5):
-    """Absolute object distances for successive detector planes, in metres."""
-    return [focus + 5 * (index - count // 2) for index in range(count)]
+DEFAULT_OFFSETS = (-.5, -.2, 0, 3.8, 48.8)
+
+
+def SourceDistances(focus, offsets):
+    """Signed distances from the first vertex, at the editor's millimetre precision."""
+    return tuple(round(focus + offset, 3) for offset in offsets)
 
 
 def Aberrations(lens, fields, objectDistance, higherOrder=0):
@@ -67,7 +71,7 @@ class Detector:
 @dataclass
 class SpotTrace:
     distances: tuple
-    nominalZ: np.ndarray
+    nominalZ: float
     fields: tuple
     samples: int
     rows: list
@@ -77,18 +81,18 @@ class SpotTrace:
 @dataclass
 class SpotGrid(SpotTrace):
     detector: Detector
-    detectorZ: np.ndarray
+    detectorZ: float
     width: float  # Square detector crop in µm, common to every cell
     rms: np.ndarray
     images: np.ndarray
 
 
-def AxialBundle(distance, targets):
+def SourceBundle(field, distance, targets):
     """Aim from a real object or toward a virtual one, always travelling forward."""
-    rays = EmitField(0, 0, distance * 1000, targets)
+    rays = EmitField(*field, distance * 1000, targets)
     if distance < 0:
         # Extrapolate the line through each pupil sample back into object space.
-        slopes = targets[:, :2] / (distance * 1000 + targets[:, 2:])
+        slopes = (targets[:, :2] - rays.value[:, :2]) / (distance * 1000 + targets[:, 2:])
         directions = np.column_stack((slopes, np.ones(len(targets))))
         rays.SetDirection(directions / np.linalg.norm(directions, axis=1, keepdims=True),
                           transport=False)
@@ -96,34 +100,66 @@ def AxialBundle(distance, targets):
     return rays
 
 
-def DetectorPlanes(lens, distances):
-    """Locate the detectors with the same d-line reference at any sampling density."""
-    targets = lens.entrancePupil.GetEvenSamplePoints(1024)
-    path = RayPath()
-    detector = {0: np.nan}
-    for d in dict.fromkeys(distances):
-        if d:
-            rays, _, _ = lens.Propagate(AxialBundle(d, targets))
-            # One transmitted ray cannot establish a point of convergence.
-            detector[d] = (path.FindConvergingPoint(rays.Position(), rays.Direction())[2]
-                           if len(rays.value) > 1 else np.nan)
-    return np.array([detector[d] for d in distances])
+def FitDiaphragm(lens, profile, blades):
+    """Fit the imaging copy once. The analysis lens always stays circular."""
+    iris = SingleEndPinnedDiaphragm(profile)
+    iris.bladeCount = blades
+    # Repeatable blade positions for comparisons across lenses and settings.
+    iris.randRateMax = iris.randOffsetMax = 0
+    lens.diaphragm = iris
+    lens.SetAperture(lens.fNumber, maskOnly=True)
+
+
+def DetectorPlane(lens, focus):
+    """Fit the single detector at the chosen focus independently of the source grid."""
+    pupil = lens.entrancePupil
+    if pupil._alphaShape is None:
+        targets = pupil.GetEvenSamplePoints(1024)
+    else:
+        # Keep the d-line focus fixed when F5 draws a fresh spectral sample.
+        area, azimuth, _ = qmc.Sobol(3, seed=42).random_base2(10).T
+        targets, keep = PupilTargets(pupil, area, azimuth)
+        targets = targets[keep]
+    rays, _, _ = lens.Propagate(EmitField(0, 0, focus * 1000, targets))
+    return float(RayPath().FindConvergingPoint(rays.Position(), rays.Direction())[2])
+
+
+def PupilTargets(pupil, area, azimuth):
+    """Map two uniform coordinates into the opening and check the final mask."""
+    mask = pupil._alphaShape
+    if mask is None:
+        r = np.sqrt(area)
+        angle = 2 * np.pi * azimuth
+        x, y = r * np.cos(angle), r * np.sin(angle)
+    else:
+        # Invert the mask's row and column area distributions. Sample within
+        # each pixel, keeping the full ray budget even at very small apertures.
+        if mask.ndim == 3:
+            mask = mask[..., 0]
+        height, width = mask.shape
+        rows, columns = np.nonzero(mask)
+        sizes = np.bincount(rows, minlength=height)
+        starts = np.cumsum(sizes) - sizes
+        target = area * len(rows)
+        row = rows[target.astype(int)]
+        along = azimuth * sizes[row]
+        col = columns[starts[row] + along.astype(int)]
+        x = 2 * (col + along % 1) / width - 1
+        y = 1 - 2 * (row + (target - starts[row]) / sizes[row]) / height
+    unit = np.column_stack((x, y, np.zeros(len(area))))
+    return pupil.MapNormalizedSamples(unit)
 
 
 def SpectralSamples(pupil, samples):
-    """Repeatable, joint area and wavelength sampling over a circular pupil."""
-    sequence = qmc.Sobol(3, seed=42)
-    area, azimuth, spectral = sequence.random_base2((samples - 1).bit_length())[:samples].T
-    r = np.sqrt(area)
-    angle = 2 * np.pi * azimuth
-    unit = np.column_stack((r * np.cos(angle), r * np.sin(angle), np.zeros(samples)))
-    targets, keep = pupil.MapNormalizedSamples(unit)
+    """Randomly pair jittered strata of pupil area, azimuth and wavelength."""
+    area, azimuth, spectral = qmc.LatinHypercube(3).random(samples).T
+    targets, keep = PupilTargets(pupil, area, azimuth)
     return targets[keep], LAM_MIN + (LAM_MAX - LAM_MIN) * spectral[keep]
 
 
-def SpectralField(lens, field, focus, targets, wavelengths, pdf):
+def SpectralField(lens, field, distance, targets, wavelengths, pdf):
     """Return centred exit lines in µm and RGB energy for a white point source."""
-    incident = EmitField(*field, focus * 1000, targets)
+    incident = SourceBundle(field, distance, targets)
     incident.value[:, 6] = wavelengths
     # Apply the SpotGrid source's cos⁴ falloff by weighting instead of random rejection.
     incident.RadianceChange(incident.value[:, 5] ** 4)
@@ -159,49 +195,46 @@ def IntegrateSpot(xy, rgb, width, pixels=160):
 
 
 def TraceSpots(lens, fields, focus, distances, samples=16384, detector=Detector()):
-    """Trace one spectral batch per field and intersect it with every detector."""
-    planes = DetectorPlanes(lens, distances)
+    """Trace one point at every field and object distance onto a common detector."""
     targets, wavelengths = SpectralSamples(lens.entrancePupil, samples)
+    z = DetectorPlane(lens, focus)
     pdf = ColorPDF()
-    rows = [SpectralField(lens, field, focus, targets, wavelengths, pdf) for field in fields]
-    trace = SpotTrace(tuple(distances), planes, tuple(fields), samples, rows, AutoWidth(rows, planes))
+    rows = [[SpectralField(lens, field, d, targets, wavelengths, pdf) if d else None
+             for d in distances] for field in fields]
+    trace = SpotTrace(tuple(distances), z, tuple(fields), samples, rows, AutoWidth(rows, z))
     return ProjectSpots(trace, detector)
 
 
-def AutoWidth(rows, planes):
-    """Extremes of a straight ray over the sweep occur at the two outer planes."""
-    assigned = planes[np.isfinite(planes)]
+def AutoWidth(rows, z):
+    """Fit every transmitted spot at the common image plane."""
     width = .01
-    if assigned.size:
-        limits = assigned.min(), assigned.max()
-        for row in rows:
-            if row is not None:
-                p, slope, _ = row
-                for z in limits:
-                    width = max(width, 2.25 * np.max(np.abs(p + z * slope)))
+    for row in rows:
+        for bundle in row:
+            if bundle is not None:
+                p, slope, _ = bundle
+                width = max(width, 2.25 * np.max(np.abs(p + z * slope)))
     return width
 
 
 def ProjectSpots(trace, detector):
-    """Move the detectors along +Z and rasterize the stored exit rays."""
-    planes = trace.nominalZ + detector.offset / 1000
-    assigned = np.flatnonzero(np.isfinite(planes))
-    width = detector.region or (AutoWidth(trace.rows, planes) if detector.offset else trace.nominalWidth)
+    """Move the detector along +Z and rasterize each point's stored exit rays."""
+    z = trace.nominalZ + detector.offset / 1000
+    width = detector.region or (AutoWidth(trace.rows, z) if detector.offset else trace.nominalWidth)
     pixels = detector.pixels
     # Keep the original exposure reference fixed while refocusing or cropping.
     gain = (pixels * trace.nominalWidth / width) ** 2 * 2 ** detector.exposure
     rms = np.full((len(trace.fields), len(trace.distances)), np.nan)
     images = np.zeros((*rms.shape, pixels, pixels, 3), dtype=np.uint8)
     for i, row in enumerate(trace.rows):
-        if row is None:
-            continue
-        p, slope, rgb = row
-        energy = rgb.sum(axis=1)
-        for j in assigned:
-            xy = p + planes[j] * slope
+        for j, bundle in enumerate(row):
+            if bundle is None:
+                continue
+            p, slope, rgb = bundle
+            energy = rgb.sum(axis=1)
+            xy = p + z * slope
             rms[i, j] = np.sqrt(np.average(np.sum(xy ** 2, axis=1), weights=energy))
             light = IntegrateSpot(xy, rgb, width, pixels) * gain
             # One exposure and display curve for every field and detector.
             images[i, j] = 255 * (light / (light + .5)) ** (1 / 2.2)
     return SpotGrid(trace.distances, trace.nominalZ, trace.fields, trace.samples, trace.rows,
-                    trace.nominalWidth, detector, planes, width, rms, images)
+                    trace.nominalWidth, detector, z, width, rms, images)

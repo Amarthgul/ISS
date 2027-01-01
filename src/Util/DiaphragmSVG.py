@@ -1,6 +1,7 @@
 
 from xml.etree import ElementTree as ET
 from copy import deepcopy
+from functools import lru_cache
 from typing import Optional, Tuple, Iterable
 from svgpathtools import parse_path
 from PIL import Image, ImageDraw, ImageColor
@@ -268,6 +269,7 @@ def _ellipse_poly(cx, cy, rx, ry, n=128):
     return [(cx + rx * math.cos(2 * math.pi * i / n), cy + ry * math.sin(2 * math.pi * i / n)) for i in range(n)]
 
 
+@lru_cache(maxsize=32)
 def _path_to_poly(d: str, samples_per_unit=1.0, min_samples=8, max_samples=256):
     # approximate any path into a polyline list (assumes closed shapes if Z present)
     P = parse_path(d)
@@ -285,6 +287,13 @@ def _path_to_poly(d: str, samples_per_unit=1.0, min_samples=8, max_samples=256):
     return pts
 
 
+def CircleMask(size):
+    """Open disk inscribed in a square, sampled at pixel centers."""
+    y, x = bd.ogrid[:size, :size]
+    center = (size - 1) / 2.0
+    return (x - center) ** 2 + (y - center) ** 2 <= (size / 2.0) ** 2
+
+
 def _MultiplyCircle(img: bd.ndarray) -> bd.ndarray:
     """
     Given a square RGBA image array (H, W, 4), create a black image of the
@@ -296,14 +305,7 @@ def _MultiplyCircle(img: bd.ndarray) -> bd.ndarray:
     """
     h, w, c = img.shape
     assert c == 4 and h == w, "Input must be a square RGBA image (H==W, 4 channels)."
-    n = h
-
-    # 1) Generate white circle mask (same size)
-    yy, xx = bd.ogrid[:n, :n]
-    cx = (n - 1) / 2.0
-    cy = (n - 1) / 2.0
-    r = n / 2.0
-    circle_mask = (xx - cx) ** 2 + (yy - cy) ** 2 <= r ** 2
+    circle_mask = CircleMask(h)
 
     # 2) Create the white circle RGBA image
     circle_img = bd.zeros_like(img, dtype=bd.uint8)
@@ -488,7 +490,7 @@ class SingleEndPinnedDiaphragm(ApertureDiaphragm):
             _append_transform(e, f"rotate({deg_jittered} {px} {py})")
 
 
-    def toArray(self) -> bd.ndarray:
+    def _Rasterize(self):
         """
         Rasterize the current SVG (simple fills) to an RGBA uint8 array using svgpathtools for geometry
         and Pillow for fast polygon filling. Assumes simple shapes/paths; no gradients/filters.
@@ -592,11 +594,15 @@ class SingleEndPinnedDiaphragm(ApertureDiaphragm):
         default_fill = (0, 0, 0, 255)
         render_elem(self.root, I, default_fill)
 
-        arr = bd.array(img, dtype=bd.uint8)  # (H, W, 4)
+        return img
 
-        arr = _MultiplyCircle(arr)
+    def toArray(self) -> bd.ndarray:
+        return _MultiplyCircle(bd.array(self._Rasterize(), dtype=bd.uint8))
 
-        return bd.asarray(arr)
+    def OpenMask(self):
+        """Only transparent pixels inside the full-open circle pass light."""
+        alpha = bd.array(self._Rasterize().getchannel("A"))
+        return CircleMask(self.size) & (alpha == 0)
 
 
     def toImage(self):
@@ -625,7 +631,9 @@ class SingleEndPinnedDiaphragm(ApertureDiaphragm):
         currentRatio = self.CalculateRatio()
         difference = currentRatio - ratio
 
-        if bd.abs(difference) < eps:
+        # A small opening needs a relative tolerance. Once motion is below
+        # raster precision, further angle subdivisions cannot improve the fit.
+        if bd.abs(difference) <= min(eps, ratio * .01) or abs(step) < 1e-6:
             return angle
 
         if difference > 0:
@@ -657,15 +665,7 @@ class SingleEndPinnedDiaphragm(ApertureDiaphragm):
     def CalculateRatio(self):
         """Calculate the current the pupil size compare to the full pupil size"""
 
-        currentImg = bd.array(self.toImage())
-
-
-        if currentImg.dtype == bd.uint8:
-            white_mask = bd.all(currentImg == bd.array(255), axis=2)
-        else:
-            white_mask = bd.all(currentImg >= bd.array(0.999), axis=2)
-
-        white_pixels = int(bd.count_nonzero(white_mask))
+        white_pixels = int(bd.count_nonzero(self.OpenMask()))
 
         # Area of a circle whose diameter is self.size (in pixels)
         r = self.size / 2.0

@@ -5,6 +5,7 @@ from PyQt5.QtWidgets import (
     QDockWidget, QFileDialog, QMainWindow, QScrollArea,
 )
 
+from .Aperture import AperturePanel
 from .Panels import AnalysisPanel, SpotPanel
 from .Settings import LENSES, LensSettings, LoadLens
 
@@ -52,10 +53,13 @@ class MainWindow(QMainWindow):
         scroll.setMinimumWidth(222)
         scroll.setFrameShape(QScrollArea.NoFrame)
         self.analysis = AnalysisPanel(self.settings)
-        self.spots = SpotPanel(self.settings)
+        self.aperture = AperturePanel(self.settings)
+        self.spots = SpotPanel(self.settings, self.aperture)
         self.controlsDock = self.Dock("Lens settings", scroll)
+        self.apertureDock = self.Dock("Aperture", self.aperture)
         self.analysisDock = self.Dock("Layout & aberrations", self.analysis)
         self.spotsDock = self.Dock("Through focus", self.spots)
+        self.docks = (self.controlsDock, self.apertureDock, self.analysisDock, self.spotsDock)
         self.settings.files.setCurrentText("Helios-44")
         _, lens, configurations = LoadLens(self.settings.files.currentData(), None)
         self.settings.SetLens(lens, configurations)
@@ -64,29 +68,37 @@ class MainWindow(QMainWindow):
         self.preferences = QSettings("ISS", "LensWorkbench")
         if self.preferences.contains("workspace"):
             self.restoreGeometry(self.preferences.value("geometry"))
-            self.restoreState(self.preferences.value("workspace"))
+            workspace = self.preferences.value("workspace")
+            if not self.restoreState(workspace, 1):
+                # The original three-panel layout predates the aperture dock.
+                self.restoreState(workspace)
+                self.tabifyDockWidget(self.controlsDock, self.apertureDock)
+                self.controlsDock.raise_()
 
         bar = self.menuBar()
         file = bar.addMenu("&File")
         file.addAction("Open lens…", self.Open, "Ctrl+O")
         file.addAction("Save analysis image…", self.analysis.Save)
+        file.addAction("Save aperture image…", self.aperture.Save)
         file.addAction("Save spot image…", self.spots.Save)
         file.addSeparator()
         file.addAction("Exit", self.close, "Ctrl+Q")
         edit = bar.addMenu("&Edit")
         edit.addAction("Copy analysis image", self.analysis.Copy)
+        edit.addAction("Copy aperture image", self.aperture.Copy)
         edit.addAction("Copy spot image", self.spots.Copy)
         edit.addAction("Reset fields", self.settings.ResetFields)
         analysis = bar.addMenu("&Analysis")
+        analysis.addAction("Aperture and blades…", self.ShowAperture, "Ctrl+D")
         analysis.addAction("Switch 2D / 3D", self.analysis.threeD.click, "Ctrl+3")
         analysis.addAction("Through-focus columns…", self.spots.EditDistances)
         analysis.addAction("Update spots", self.spots.updateButton.click, "F5")
         window = bar.addMenu("&Window")
-        for dock in (self.controlsDock, self.analysisDock, self.spotsDock):
+        for dock in self.docks:
             window.addAction(dock.toggleViewAction())
         window.addSeparator()
         window.addAction("Reset layout", self.DefaultLayout)
-        self.statusBar().showMessage("Object sets the aberration conjugate. Spot focus sets the ray source.    F5   Update spots")
+        self.statusBar().showMessage("Object sets the aberration conjugate. Spot focus sets the detector and column reference.    F5   Update spots")
 
     def Dock(self, title, content):
         dock = QDockWidget(title, self)
@@ -94,13 +106,19 @@ class MainWindow(QMainWindow):
         dock.setWidget(content)
         return dock
 
+    def ShowAperture(self):
+        self.apertureDock.show()
+        self.apertureDock.raise_()
+
     def DefaultLayout(self):
-        for dock in (self.controlsDock, self.analysisDock, self.spotsDock):
+        for dock in self.docks:
             dock.setFloating(False)
             self.addDockWidget(Qt.LeftDockWidgetArea, dock)
             dock.show()
         self.splitDockWidget(self.controlsDock, self.analysisDock, Qt.Horizontal)
         self.splitDockWidget(self.analysisDock, self.spotsDock, Qt.Horizontal)
+        self.tabifyDockWidget(self.controlsDock, self.apertureDock)
+        self.controlsDock.raise_()
         if self.width() < 1160:
             self.tabifyDockWidget(self.analysisDock, self.spotsDock)
             self.analysisDock.raise_()
@@ -114,5 +132,5 @@ class MainWindow(QMainWindow):
 
     def closeEvent(self, event):
         self.preferences.setValue("geometry", self.saveGeometry())
-        self.preferences.setValue("workspace", self.saveState())
+        self.preferences.setValue("workspace", self.saveState(1))
         super().closeEvent(event)

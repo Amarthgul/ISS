@@ -65,7 +65,10 @@ class FigurePanel(QWidget):
             self, "Save figure", self.filename + ".png",
             "PNG image (*.png);;SVG drawing (*.svg);;PDF document (*.pdf)")
         if path:
-            self.figure.savefig(path, dpi=300, bbox_inches="tight", pad_inches=.18)
+            self.SaveFigure(path)
+
+    def SaveFigure(self, path):
+        self.figure.savefig(path, dpi=300, bbox_inches="tight", pad_inches=.18)
 
     def Copy(self):
         image = BytesIO()

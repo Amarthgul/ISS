@@ -30,6 +30,7 @@ class Pupil(VirtualSurface):
 
         # The maximum possible pupil size, derived from the theoretical height 
         self._maxPupilSD = None
+        self.fullOpenScale = 1.0
 
         self._firstElementSD = None
 
@@ -105,15 +106,19 @@ class Pupil(VirtualSurface):
         self._ResetSamplePool()
 
 
-    def SetPupilShape(self, pupilShape, areaRatio=1):
+    def SetPupilShape(self, pupilShape, areaRatio=1, *, cacheSamples=True):
         """
         Given an image representing the pupil shape, reset the pupil sample points to fit the image.
 
-        :param pupilShape: square RGB image array, with white meaning open, black indicating blacked.
+        :param pupilShape: Square binary or RGB image with white meaning open.
+        :param cacheSamples: Generate a random sample pool for GetSamplePoints().
         """
         self._alphaShape = pupilShape
-        self._ResetSamplePool(int(4096.0/areaRatio))
-        self._GenerateAccordingToAlphaShape()
+        if cacheSamples:
+            self._ResetSamplePool(int(4096.0/areaRatio))
+            self._GenerateAccordingToAlphaShape()
+        else:
+            self._pupilPointSamples = bd.empty((0, 3))
 
 
     def GetPupilPoints(self):
@@ -125,9 +130,9 @@ class Pupil(VirtualSurface):
 
     def GetMaxPupilSize(self):
         """
-        Get the maximum possible diameter in mm.
+        Get the full-open diameter in mm, including the nominal aperture limit.
         """
-        return self._maxPupilSD * 2
+        return self._maxPupilSD * 2 * self.fullOpenScale
 
 
     def GetSamplePoints(self, sampleCount=None):
@@ -423,6 +428,3 @@ class Pupil(VirtualSurface):
 
         # Filter out blocked points.
         self._pupilPointSamples = samples[open_mask]
-
-        # Optionally update the effective clearSemiDiameter based on open region.
-        self.clearSemiDiameter = self._maxPupilSD

@@ -11,6 +11,7 @@ from Util.ColorPDF import ColorPDF
 from Raytracing.RayBatch import RayBatch
 
 
+EMISSION_EQUALIZATION = 0.5
 
 
 class PointsSource:
@@ -49,8 +50,7 @@ class PointsSource:
         self.forceExposureScalar = 1
 
 
-        self.emissionPDF = ColorPDF()
-
+        self.emissionPDF = ColorPDF(equalizationPower=EMISSION_EQUALIZATION)
 
         self._ResetSampleRecord()
 
@@ -558,17 +558,10 @@ class PointsSource:
             angMask = bd.ones(dirCross.shape[:2], dtype=bool)
 
         # ------------------------------------------------------------------
-        # AOV grid (per point, per target)
+        # Vectorized wavelength sampling per source and RGB channel
         # ------------------------------------------------------------------
-        pointAOV = sampleSource.AOV()  # (n, k) or None
-        aov_grid = None
-        if pointAOV is not None:
-            aov_grid = bd.tile(pointAOV[:, bd.newaxis, :], (1, m, 1))  # (n, m, k)
-
-        # ------------------------------------------------------------------
-        # Vectorized wavelength sampling + emission build (multi-sample per channel)
-        # ------------------------------------------------------------------
-        colorConverter = self.emissionPDF if self.emissionPDF is not None else ColorPDF()
+        pointAOV = sampleSource.AOV()
+        colorConverter = self.emissionPDF if self.emissionPDF is not None else ColorPDF(equalizationPower=EMISSION_EQUALIZATION)
         colorConverter._Update()
         colors = sampleSource.Color()  # (n, 3)
 
@@ -586,98 +579,38 @@ class PointsSource:
 
         blocks = []
 
-        def _append_core_from_flat(base_flat, lam_flat, ch_idx, aov_flat=None):
-            # base_flat: (N,6), lam_flat: (N,)
-            rays7 = bd.concatenate([base_flat, lam_flat[:, bd.newaxis]], axis=1)
-            core11 = bd.concatenate([rays7, bd.tile(temp, (rays7.shape[0], 1))], axis=1)
-            ch_col = bd.full((core11.shape[0], 1), bd.array(float(ch_idx)), dtype=core11.dtype)
-            core12 = bd.concatenate([core11, ch_col], axis=1)
-            if aov_flat is not None:
-                core12 = bd.concatenate([core12, aov_flat], axis=1)
-            blocks.append(core12)
-
-        def _emit_integer_sheet(keep_src_mask, lam_per_src, ch_idx):
-            # This keeps your existing integer-copy behavior:
-            # one wavelength per source, replicated across all targets, masked by angMask.
-            if not bd.any(keep_src_mask):
+        def _emit_targets(mask, channel):
+            source, target = bd.nonzero(mask)
+            if source.size == 0:
                 return
 
-            base_c = base_pd[keep_src_mask]  # (ns, m, 6)
-            mask_c = angMask[keep_src_mask]  # (ns, m)
-            ns = base_c.shape[0]
+            if m == 1:
+                lam = colorConverter.SampleChannel(channel, (source.size,))
+            else:
+                lam = colorConverter.SampleStratified(channel, source, bd.sum(mask, axis=1))
+            ch_col = bd.full((source.size, 1), channel.value, dtype=base_pd.dtype)
+            columns = [base_pd[source, target], lam[:, bd.newaxis], bd.broadcast_to(temp, (source.size, 4)), ch_col]
+            if pointAOV is not None:
+                columns.append(pointAOV[source])
+            blocks.append(bd.concatenate(columns, axis=1))
 
-            base_flat = bd.reshape(base_c, (ns * m, 6))
-            mask_flat = bd.reshape(mask_c, (ns * m,))
-            base_flat = base_flat[mask_flat]
-
-            lam_rep = bd.repeat(lam_per_src[keep_src_mask], m)
-            lam_rep = lam_rep[mask_flat]
-
-            aov_flat = None
-            if aov_grid is not None:
-                aov_c = aov_grid[keep_src_mask]
-                aov_flat = bd.reshape(aov_c, (ns * m, aov_c.shape[2]))
-                aov_flat = aov_flat[mask_flat]
-
-            _append_core_from_flat(base_flat, lam_rep, ch_idx, aov_flat)
-
-        def _emit_fractional_nm(frac_mask_nm, lam_nm, ch_idx):
-            # Fraunhofer-like fractional behavior:
-            # per (source,target) mask AND per (source,target) wavelength.
-            if not bd.any(frac_mask_nm):
-                return
-
-            base_flat = base_pd[frac_mask_nm]  # (N,6)
-            lam_flat = lam_nm[frac_mask_nm]  # (N,)
-
-            aov_flat = None
-            if aov_grid is not None:
-                aov_flat = aov_grid[frac_mask_nm]  # (N,k)
-
-            _append_core_from_flat(base_flat, lam_flat, ch_idx, aov_flat)
-
-        # Safety cap to prevent extreme HDR values (e.g., 1000+) from exploding memory.
         MAX_COPIES_PER_SRC = 256
 
-        def _sample_channel(ch_idx, shape):
-            if ch_idx == 0:
-                return colorConverter.SampleChannel(Channels.R, shape)
-            if ch_idx == 1:
-                return colorConverter.SampleChannel(Channels.G, shape)
-            return colorConverter.SampleChannel(Channels.B, shape)
-
-        def _emit_weighted(w, ch_idx):
+        def _emit_weighted(w, channel):
             k = bd.floor(w).astype(int)
-            frac = w - bd.array(k, dtype=w.dtype)
+            frac = w - k
+            kmax = min(int(bd.max(k)), MAX_COPIES_PER_SRC)
 
-            # Determine loop count on CPU (works for numpy/cupy)
-            kmax = bd.max(k)
-            if hasattr(kmax, "get"):
-                kmax = int(kmax.get())
-            else:
-                kmax = int(kmax)
-
-            kmax = min(kmax, MAX_COPIES_PER_SRC)
-
-            # Integer copies (unchanged)
+            # Stratify each copy over the targets that survived both masks.
             for rep in range(kmax):
-                keep = k > rep
-                lam = _sample_channel(ch_idx, (n,))
-                _emit_integer_sheet(keep, lam, ch_idx)
+                _emit_targets((k[:, bd.newaxis] > rep) & angMask, channel)
 
-            # Fractional copy (CHANGED to per-(n,m), Fraunhofer-like)
-            # - per-target decision avoids coherent "sheet" speckles
-            # - per-target wavelength avoids identical-wavelength pupil sheets
-            frac_b = bd.clip(frac[:, bd.newaxis], ZERO, ONE)  # (n,1)
-            randFrac = RNG.rand(n, m)  # (n,m)
-            frac_mask_nm = (randFrac < frac_b) & angMask  # (n,m)
+            frac_mask = (RNG.rand(n, m) < frac[:, bd.newaxis]) & angMask
+            _emit_targets(frac_mask, channel)
 
-            lam_nm = _sample_channel(ch_idx, (n, m))
-            _emit_fractional_nm(frac_mask_nm, lam_nm, ch_idx)
-
-        _emit_weighted(wR, 0)
-        _emit_weighted(wG, 1)
-        _emit_weighted(wB, 2)
+        _emit_weighted(wR, Channels.R)
+        _emit_weighted(wG, Channels.G)
+        _emit_weighted(wB, Channels.B)
 
         if len(blocks) == 0:
             col_count = 12 + (pointAOV.shape[1] if pointAOV is not None else 0)

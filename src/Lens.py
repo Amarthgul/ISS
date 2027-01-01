@@ -7,7 +7,7 @@ from Util.Globals import ZERO, TWO, Axis, LambdaLines, AXIAL_ZERO, PBR, MIRROR, 
 from Util.Misc import TransversalDistance, RectPath
 from Util.SpatialEllipse import SpatialCircle
 from Util.Sampling import RandomEllipticalDistribution
-from Util.DiaphragmSVG import SingleEndPinnedDiaphragm
+from Util.DiaphragmSVG import CircleMask, SingleEndPinnedDiaphragm
 from Util.Analysis.PAEFL import LensPartitionFL, SingleGroup
 from Util.Analysis.Paraxial import GaussianImageDistance, SurfaceMatrix, SystemMatrix
 from Util.Analysis.SurfaceData import PlotSurfaceData
@@ -31,8 +31,10 @@ from Raytracing.Emission import EmitFromObjectSpace, EmitFromPoint, EmitField, E
 
 
 class Lens:
-    def __init__(self):
+    def __init__(self, nominalF=None):
         self.fNumber = constant(2.0)
+        self.fNumberNominal = nominalF
+        self._originalStopSD = None
 
         """The actual focal length of the lens."""
         self.focalLength = constant(50.0)
@@ -231,9 +233,15 @@ class Lens:
         # Total axial length, counting from the first surface vertex to the last  
         self.totalAxialLength = currentT
 
+        if self._originalStopSD is not None:
+            self._ClearNominalAperture()
+            # Trace the prescribed stop again, including any explicit diameter.
+            self.surfaces[self.stopIndex].apertureReferenceSemiDiameter = None
+
         # Grouping and boundary makes little sense when the lens becomes catadioptric... might as well switching the update to something entirely different
         if self._hasMirrorElement:
             self._UpdateCatadioptric()
+            self._ApplyNominalAperture()
             return
 
         self._PartitionGroups()
@@ -248,6 +256,7 @@ class Lens:
         self._TraceFocalPrincipal()
         self.frontFocalPoint = self._TracePrincipalPlane(
             self.exitPupil, self.frontPrincipalPlane, inverted=True)
+        self._ApplyNominalAperture()
         
         
     def DrawLens(self):
@@ -262,20 +271,76 @@ class Lens:
         return self.surfaces[self._lastSurfaceIndex].thickness
 
 
-    def SetAperture(self, fNumber, useDiaphragm=True):
+    @property
+    def nominalAperture(self):
+        """Designed wide-open f-number, assignable before or after UpdateLens.
+
+        None or a value at or below the traced f-number leaves the opening
+        unrestricted. A larger value sets the full-open circle for SetAperture.
+        """
+        return self.fNumberNominal
+
+    @nominalAperture.setter
+    def nominalAperture(self, value):
+        self.fNumberNominal = value
+        if self.entrancePupil.clearSemiDiameter is None or self.isAfocal:
+            return
+        if self._originalStopSD is not None:
+            self._ClearNominalAperture()
+        self._ApplyNominalAperture()
+
+
+    def _ClearNominalAperture(self):
+        """Restore the prescription before changing the limit or tracing again."""
+        stop = self.surfaces[self.stopIndex]
+        stop.clearSemiDiameter = self._originalStopSD
+        self._originalStopSD = None
+        stop.apertureShape = None
+        stop.apertureShapeSemiDiameter = None
+        for pupil in (self.entrancePupil, self.exitPupil):
+            pupil.fullOpenScale = 1.0
+            if pupil.clearSemiDiameter is not None:
+                pupil.SetPupilSize(pupil.GetMaxPupilSize() / TWO)
+        self.fNumber = self.focalLength / self.entrancePupil.GetMaxPupilSize()
+
+
+    def _ApplyNominalAperture(self):
+        if self.nominalAperture is None:
+            return
+        tracedNumber = self.focalLength / self.entrancePupil.GetMaxPupilSize()
+        if self.nominalAperture > tracedNumber:
+            stop = self.surfaces[self.stopIndex]
+            self._originalStopSD = stop.clearSemiDiameter
+            if stop.apertureReferenceSemiDiameter is not None:
+                # SetAperture may already have stopped the lens down.
+                self._originalStopSD = bd.maximum(self._originalStopSD, stop.apertureReferenceSemiDiameter)
+            scale = tracedNumber / self.nominalAperture
+            self.entrancePupil.fullOpenScale = scale
+            self.exitPupil.fullOpenScale = scale
+            self.SetAperture(self.nominalAperture)
+
+
+    def SetAperture(self, fNumber, useDiaphragm=True, *, maskOnly=False):
         """
         Set the aperture of the lens.
-        Note that if there is a diaphragm, then this operation will make some attributes less useful.
+        A limiting nominal aperture defines the full-open circle for blade rotation.
 
         :param fNumber: f-number of the lens.
+        :param maskOnly: Use a binary diaphragm without cached random points
+            for traces that supply their own pupil samples.
         """
 
 
         if not bd.isfinite(fNumber) or fNumber <= 0:
             raise ValueError("f-number must be finite and positive")
-        self.fNumber = constant(fNumber)
+        nominalOpen = self._originalStopSD is not None and fNumber <= self.nominalAperture
         fullPupilDiameter = self.entrancePupil.GetMaxPupilSize()
-        calculatedPupilDiameter = bd.minimum(self.focalLength / fNumber, fullPupilDiameter)
+        if nominalOpen:
+            fNumber = self.nominalAperture
+            calculatedPupilDiameter = fullPupilDiameter
+        else:
+            calculatedPupilDiameter = bd.minimum(self.focalLength / fNumber, fullPupilDiameter)
+        self.fNumber = constant(fNumber)
         ratio = calculatedPupilDiameter**2 / fullPupilDiameter**2
         stop = self.surfaces[self.stopIndex]
         if stop.apertureReferenceSemiDiameter is None:
@@ -287,17 +352,20 @@ class Lens:
                              for i in (self.stopIndex - 1, self.stopIndex + 1)
                              if 0 <= i < len(self.surfaces)]
                 stop.apertureReferenceSemiDiameter = bd.min(bd.asarray(neighbors))
-        referenceSD = stop.apertureReferenceSemiDiameter
+        referenceSD = stop.apertureReferenceSemiDiameter * self.entrancePupil.fullOpenScale
         if useDiaphragm:
-            self.diaphragm.Reset()
-            self.diaphragm.DuplicateAroundCenter()
-            if ratio < 1:
-                self.diaphragm.StopDownToRatio(ratio)
-            shape = self.diaphragm.toImage()
+            if nominalOpen:
+                shape = CircleMask(self.diaphragm.size)
+            else:
+                self.diaphragm.Reset()
+                self.diaphragm.DuplicateAroundCenter()
+                if ratio < 1:
+                    self.diaphragm.StopDownToRatio(ratio)
+                shape = self.diaphragm.OpenMask() if maskOnly else self.diaphragm.toImage()
             # Always map the image to the full-open pupil/stop, including
             # when switching back from a circular aperture.
             self.entrancePupil.SetPupilSize(fullPupilDiameter / TWO)
-            self.entrancePupil.SetPupilShape(shape, ratio)
+            self.entrancePupil.SetPupilShape(shape, ratio, cacheSamples=not maskOnly)
             stop.clearSemiDiameter = bd.copy(referenceSD)
             stop.SetApertureShape(shape, referenceSD)
         else:
@@ -310,7 +378,7 @@ class Lens:
             exitSD = self.exitPupil.GetMaxPupilSize() / TWO
             if useDiaphragm:
                 self.exitPupil.SetPupilSize(exitSD)
-                self.exitPupil.SetPupilShape(shape, ratio)
+                self.exitPupil.SetPupilShape(shape, ratio, cacheSamples=not maskOnly)
             else:
                 self.exitPupil.SetPupilSize(exitSD * bd.sqrt(ratio))
 

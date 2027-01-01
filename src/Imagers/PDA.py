@@ -45,7 +45,7 @@ class PDA(StdImager):
 
         # MLA and PDA are abstracted to have 0 thickness and occupies the same plane
         """Depth from the MLA/CFA to the actual PDA plane."""
-        self.wellDepth = 0.02
+        self.wellDepth = 0.004
 
 
         # ==================================================================

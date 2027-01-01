@@ -6,8 +6,8 @@ Probability Density Function for color-wavelength conversion.
 
 
 from Util.Backend import backend as bd
-from Util.Globals import RNG, RefreshRNG, NEAR_ZERO, AXIAL_ZERO, ZERO, ONE, TWO, LambdaLines, Channels
-from Util.MathFunctions import Erf, SkewNormPDF
+from Util.Globals import RNG, NEAR_ZERO, ZERO, ONE, LambdaLines, Channels
+from Util.MathFunctions import SkewNormPDF
 
 
 LAM_MIN = 380.0
@@ -38,16 +38,20 @@ def sample_skew_normal(mu, sigma, alpha, shape):
 
 class ColorPDF:
 
-    def __init__(self):
+    def __init__(self, equalizationPower: float = 0.0):
+        # 0 leaves the channel PDFs alone. 1 flattens their sum before
+        # edge tapering and per-channel normalization.
+        self.equalizationPower = equalizationPower
+
         # These Fraunhofer lines are also the mu of the Gaussian distribution
         self.lineR = "r"
         self.lineG = "e"
         self.lineB = "h"
 
         # Sigma parameter for the three Gaussian respectively
-        self.sigmaR = 45
-        self.sigmaG = 30
-        self.sigmaB = 40
+        self.sigmaR = 55
+        self.sigmaG = 36
+        self.sigmaB = 50
 
         # Alpha set is for skewed Gaussian, when set to 0 they're just standard Gaussian
         self.alphaR = -2
@@ -93,9 +97,6 @@ class ColorPDF:
         """
         self._Update()
 
-        if self.fastGaussian:
-            return self._FastGaussian(colors)
-
         m = colors.shape[0]
 
         # 1) Normalize colors row-wise into [0,1]
@@ -111,9 +112,6 @@ class ColorPDF:
         pG = bd.clip(colors_n[:, 1] * bd.array(self.normGainG), ZERO, ONE)
         pB = bd.clip(colors_n[:, 2] * bd.array(self.normGainB), ZERO, ONE)
 
-        # ------------------------------------------------------------------
-        #    General path: perChannelSample > 1
-        # ------------------------------------------------------------------
         lamR = self.SampleChannel(Channels.R, (m, perChannelSample))
         lamG = self.SampleChannel(Channels.G, (m, perChannelSample))
         lamB = self.SampleChannel(Channels.B, (m, perChannelSample))
@@ -144,34 +142,37 @@ class ColorPDF:
         return bd.concatenate(parts, axis=0)
 
 
-    def SampleChannel(self, channel, shape):
+    def SampleChannel(self, channel: Channels | int, shape):
         """
         Sample wavelengths for one RGB channel using this PDF instance's current settings.
 
-        When fastGaussian is enabled, skew is ignored and the channel uses the standard
-        Gaussian counterpart, matching ColorToWavelength's fast path.
+        fastGaussian ignores skew before applying floor lift and equalization.
         """
         self._Update()
 
-        channel = int(getattr(channel, "value", channel))
+        channel = Channels(channel).value
 
-        if channel == Channels.R.value:
-            line, sigma, alpha, cdf, fastCdf = self.lineR, self.sigmaR, self.alphaR, self._cdfR, self._cdfFastR
-        elif channel == Channels.G.value:
-            line, sigma, alpha, cdf, fastCdf = self.lineG, self.sigmaG, self.alphaG, self._cdfG, self._cdfFastG
-        else:
-            line, sigma, alpha, cdf, fastCdf = self.lineB, self.sigmaB, self.alphaB, self._cdfB, self._cdfFastB
+        if self.floorLiftPower <= 1.0 and self.equalizationPower == 0:
+            return sample_skew_normal(self._mu[channel], self._sigma[channel], self._alpha[channel], shape)
 
-        if self.fastGaussian:
-            if self.floorLiftPower <= 1.0:
-                return sample_skew_normal(LambdaLines[line], sigma, 0, shape)
+        return bd.interp(RNG.rand(*shape), self._cdf[channel], self._sampleGrid)
 
-            return self._SampleFromCDF(fastCdf, shape)
 
-        if self.floorLiftPower <= 1.0:
-            return sample_skew_normal(LambdaLines[line], sigma, alpha, shape)
+    def SampleStratified(self, channel: Channels, source, counts):
+        """Draw one jittered quantile per accepted target, grouped by source.
 
-        return self._SampleFromCDF(cdf, shape)
+        source contains the row indices from nonzero(mask), in row order.
+        counts gives the number of accepted targets in each source row.
+        """
+        self._Update()
+        starts = bd.cumsum(counts) - counts
+        rank = bd.arange(source.size) - starts[source]
+        u = (rank + RNG.rand(source.size)) / counts[source]
+
+        # Each source occupies a distinct unit interval, so sorting shuffles
+        # its quantiles independently without mixing adjacent sources.
+        order = bd.argsort(source + RNG.rand(source.size))
+        return bd.interp(u[order], self._cdf[channel.value], self._sampleGrid)
 
 
     def SpectralResponse(self, wavelength, channel):
@@ -186,29 +187,18 @@ class ColorPDF:
 
         self._Update()
 
-        # Output
         resp = bd.zeros_like(wavelength, dtype=bd.float64)
-
-        # Channel masks
-        mR = (channel == 0)
-        mG = (channel == 1)
-        mB = (channel == 2)
-
-        # Evaluate per-channel PDF and apply *non-normalized* gains
-        if bd.any(mR):
-            resp[mR] = self._LiftedPDF(
-                wavelength[mR], self.lineR, self.sigmaR, self.alphaR, self._pdfPeakR, self._pdfNormR
-            ) * bd.array(self.gainR)
-
-        if bd.any(mG):
-            resp[mG] = self._LiftedPDF(
-                wavelength[mG], self.lineG, self.sigmaG, self.alphaG, self._pdfPeakG, self._pdfNormG
-            ) * bd.array(self.gainG)
-
-        if bd.any(mB):
-            resp[mB] = self._LiftedPDF(
-                wavelength[mB], self.lineB, self.sigmaB, self.alphaB, self._pdfPeakB, self._pdfNormB
-            ) * bd.array(self.gainB)
+        for c, gain in enumerate((self.gainR, self.gainG, self.gainB)):
+            mask = channel == c
+            if bd.any(mask):
+                x = wavelength[mask]
+                if self.equalizationPower:
+                    pdf = bd.interp(x, self._sampleGrid, self._pdf[c])
+                else:
+                    pdf = SkewNormPDF(x, self._mu[c], self._sigma[c], self._alpha[c])
+                    if self.floorLiftPower > 1.0:
+                        pdf = self._LiftedPDF(pdf, self._peak[c]) * self._norm[c]
+                resp[mask] = pdf * gain
 
         return resp * self._unitScalar
 
@@ -217,47 +207,19 @@ class ColorPDF:
         # Draw the three skewed gaussian distribution using the line, the sigma, and alpha
         # Color them in RGB respectively
 
-        import numpy as np
         import matplotlib.pyplot as plt
         from Util.Backend import backend_name
 
         self._Update()
 
-        # Visible-ish range
-        x = bd.linspace(LAM_MIN, LAM_MAX, 2000)
-
-        muR = LambdaLines[self.lineR]
-        muG = LambdaLines[self.lineG]
-        muB = LambdaLines[self.lineB]
-
-        sigR = self.sigmaR
-        sigG = self.sigmaG
-        sigB = self.sigmaB
-
-        if self.fastGaussian:
-            aR = aG = aB = 0
-            modeLabel = "fast Gaussian"
-
-            if self.floorLiftPower <= 1.0:
-                peakR = peakG = peakB = ONE
-                normR = normG = normB = ONE
-            else:
-                peakR, normR, _ = self._BuildPDFCache(self.lineR, sigR, aR)
-                peakG, normG, _ = self._BuildPDFCache(self.lineG, sigG, aG)
-                peakB, normB, _ = self._BuildPDFCache(self.lineB, sigB, aB)
-        else:
-            aR = self.alphaR
-            aG = self.alphaG
-            aB = self.alphaB
-            modeLabel = "skew-normal"
-
-            peakR, normR = self._pdfPeakR, self._pdfNormR
-            peakG, normG = self._pdfPeakG, self._pdfNormG
-            peakB, normB = self._pdfPeakB, self._pdfNormB
-
-        yR = self._LiftedPDF(x, self.lineR, sigR, aR, peakR, normR) * self.normGainR
-        yG = self._LiftedPDF(x, self.lineG, sigG, aG, peakG, normG) * self.normGainG
-        yB = self._LiftedPDF(x, self.lineB, sigB, aB, peakB, normB) * self.normGainB
+        x = self._sampleGrid
+        muR, muG, muB = self._mu
+        sigR, sigG, sigB = self._sigma
+        aR, aG, aB = self._alpha
+        modeLabel = "fast Gaussian" if self.fastGaussian else "skew-normal"
+        yR = self._pdf[0] * self.normGainR
+        yG = self._pdf[1] * self.normGainG
+        yB = self._pdf[2] * self.normGainB
         ySum = yR + yG + yB
 
         # Plt, again, does not accept cupy
@@ -288,7 +250,8 @@ class ColorPDF:
 
         ax.set_xlim(LAM_MIN, LAM_MAX)
         ax.set_ylabel("PDF")
-        ax.set_title(f"Channel Wavelength PDFs ({modeLabel}, floor lift k={self.floorLiftPower:g})")
+        ax.set_title(f"Channel wavelength PDFs ({modeLabel}, lift {self.floorLiftPower:g}, "
+                     f"equalization {self.equalizationPower:g})")
         ax.legend()
 
         ax_sum.set_xlim(LAM_MIN, LAM_MAX)
@@ -317,6 +280,7 @@ class ColorPDF:
             float(self.alphaR), float(self.alphaG), float(self.alphaB),
             float(self.gainR), float(self.gainG), float(self.gainB),
             float(self.floorLiftPower), int(self.floorLiftSamples),
+            self.equalizationPower, self.fastGaussian,
         )
 
         if updateKey == self._updateKey:
@@ -327,191 +291,51 @@ class ColorPDF:
         self.normGainG = self.gainG / maxGain
         self.normGainB = self.gainB / maxGain
 
-        if self.floorLiftPower <= 1.0:
-            self._pdfPeakR = self._pdfPeakG = self._pdfPeakB = ONE
-            self._pdfNormR = self._pdfNormG = self._pdfNormB = ONE
-            self._cdfR = self._cdfG = self._cdfB = None
-            self._cdfFastR = self._cdfFastG = self._cdfFastB = None
-            self._updateKey = updateKey
-            return
-
-        sampleCount = max(2, int(self.floorLiftSamples))
-        self._sampleGrid = bd.linspace(LAM_MIN, LAM_MAX, sampleCount)
-
-        self._pdfPeakR, self._pdfNormR, self._cdfR = self._BuildPDFCache(self.lineR, self.sigmaR, self.alphaR)
-        self._pdfPeakG, self._pdfNormG, self._cdfG = self._BuildPDFCache(self.lineG, self.sigmaG, self.alphaG)
-        self._pdfPeakB, self._pdfNormB, self._cdfB = self._BuildPDFCache(self.lineB, self.sigmaB, self.alphaB)
-
-        self._cdfFastR = self._cdfR if self.alphaR == 0 else self._BuildPDFCache(self.lineR, self.sigmaR, 0)[2]
-        self._cdfFastG = self._cdfG if self.alphaG == 0 else self._BuildPDFCache(self.lineG, self.sigmaG, 0)[2]
-        self._cdfFastB = self._cdfB if self.alphaB == 0 else self._BuildPDFCache(self.lineB, self.sigmaB, 0)[2]
-
+        self._mu = (LambdaLines[self.lineR], LambdaLines[self.lineG], LambdaLines[self.lineB])
+        self._sigma = (self.sigmaR, self.sigmaG, self.sigmaB)
+        self._alpha = (0, 0, 0) if self.fastGaussian else (self.alphaR, self.alphaG, self.alphaB)
+        self._sampleGrid = bd.linspace(LAM_MIN, LAM_MAX, self.floorLiftSamples)
+        self._BuildPDFCache()
         self._updateKey = updateKey
 
 
-    def _RawPDF(self, wavelength, line, sigma, alpha):
-        return SkewNormPDF(wavelength, LambdaLines[line], sigma, alpha)
-
-
-    def _BuildPDFCache(self, line, sigma, alpha):
-        raw = self._RawPDF(self._sampleGrid, line, sigma, alpha)
-        peak = bd.max(raw)
-
-        if self.floorLiftPower <= 1.0:
-            pdf = raw
-            norm = ONE
-        else:
-            raw_n = bd.clip(raw / (peak + NEAR_ZERO), ZERO, ONE)
-            pdf = ONE - (ONE - raw_n) ** bd.array(self.floorLiftPower)
-
-            dx = (LAM_MAX - LAM_MIN) / (self._sampleGrid.shape[0] - 1)
-            area = bd.sum((pdf[:-1] + pdf[1:]) * 0.5) * dx
-            norm = ONE / (area + NEAR_ZERO)
-            pdf = pdf * norm
-
-        cdf = self._PDFToCDF(pdf)
-        return peak, norm, cdf
-
-
-    def _PDFToCDF(self, pdf):
-        dx = (LAM_MAX - LAM_MIN) / (self._sampleGrid.shape[0] - 1)
-        seg = (pdf[:-1] + pdf[1:]) * 0.5 * dx
-        cdf = bd.concatenate([bd.zeros((1,), dtype=pdf.dtype), bd.cumsum(seg)])
-        return cdf / (cdf[-1] + NEAR_ZERO)
-
-
-    def _LiftedPDF(self, wavelength, line, sigma, alpha, peak, norm):
-        raw = self._RawPDF(wavelength, line, sigma, alpha)
-
-        if self.floorLiftPower <= 1.0:
-            return raw
-
+    def _LiftedPDF(self, raw, peak):
         raw_n = bd.clip(raw / (peak + NEAR_ZERO), ZERO, ONE)
-        lifted = ONE - (ONE - raw_n) ** bd.array(self.floorLiftPower)
-        return lifted * norm
+        return ONE - (ONE - raw_n) ** self.floorLiftPower
 
 
-    def _SampleFromCDF(self, cdf, shape):
-        u = RNG.rand(*shape)
-        idx_hi = bd.searchsorted(cdf, u, side="left")
-        idx_hi = bd.clip(idx_hi, 1, self._sampleGrid.shape[0] - 1)
-        idx_lo = idx_hi - 1
+    def _BuildPDFCache(self):
+        x = self._sampleGrid
+        dx = (LAM_MAX - LAM_MIN) / (x.size - 1)
+        pdf = bd.stack([SkewNormPDF(x, mu, sigma, alpha)
+                        for mu, sigma, alpha in zip(self._mu, self._sigma, self._alpha)])
+        if self.floorLiftPower > 1.0:
+            self._peak = bd.max(pdf, axis=1)
+            pdf = self._LiftedPDF(pdf, self._peak[:, bd.newaxis])
 
-        cdf_lo = cdf[idx_lo]
-        cdf_hi = cdf[idx_hi]
-        lam_lo = self._sampleGrid[idx_lo]
-        lam_hi = self._sampleGrid[idx_hi]
+        if self.floorLiftPower > 1.0 or self.equalizationPower:
+            area = bd.sum(pdf[:, :-1] + pdf[:, 1:], axis=1) * (0.5 * dx)
+            self._norm = ONE / (area + NEAR_ZERO)
+            pdf *= self._norm[:, bd.newaxis]
 
-        t = (u - cdf_lo) / (cdf_hi - cdf_lo + NEAR_ZERO)
-        return bd.clip(lam_lo + t * (lam_hi - lam_lo), LAM_MIN, LAM_MAX)
+        if self.equalizationPower:
+            # Fade the boost to zero at the outer line centres, over one
+            # sigma on each side. Leave the far blue and red tails alone.
+            total = bd.sum(pdf, axis=0)
+            edge = bd.minimum((x - self._mu[2]) / self.sigmaB, (self._mu[0] - x) / self.sigmaR)
+            t = bd.clip(edge, ZERO, ONE)
+            taper = t * t * (3 - 2 * t)
+            boost = (bd.max(total) / (total + NEAR_ZERO)) ** self.equalizationPower
+            pdf *= ONE + taper * (boost - ONE)
 
-
-
-
-    def _FastGaussian(self, colors, perChannelSample=1):
-        """
-        Fast emission sampler:
-          - Ignores alpha (no skew); uses standard Gaussian N(mu, sigma^2)
-          - Defaults perChannelSample=1; if >1, will sample that many but still stays Gaussian-only
-          - Keeps gain-based pruning via _normGain*
-        """
-
-        self._Update()
-
-        m = colors.shape[0]
-
-        # Normalize colors row-wise into [0,1]
-        row_max = bd.max(colors, axis=1, keepdims=True)
-        denom = bd.maximum(row_max, ONE)
-        colors_n = bd.clip(colors / denom, ZERO, ONE)
-
-        muR, muG, muB = LambdaLines[self.lineR], LambdaLines[self.lineG], LambdaLines[self.lineB]
-
-        # Keep probability includes normalized gain
-        pR = bd.clip(colors_n[:, 0] * bd.array(self.normGainR), ZERO, ONE)
-        pG = bd.clip(colors_n[:, 1] * bd.array(self.normGainG), ZERO, ONE)
-        pB = bd.clip(colors_n[:, 2] * bd.array(self.normGainB), ZERO, ONE)
-
-        # ------------------------------------------------------------------
-        # perChannelSample == 1 fast path (common)
-        # ------------------------------------------------------------------
-        if perChannelSample == 1:
-            if self.floorLiftPower <= 1.0:
-                lamR = bd.array(muR) + bd.array(self.sigmaR) * RNG.randn(m)
-                lamG = bd.array(muG) + bd.array(self.sigmaG) * RNG.randn(m)
-                lamB = bd.array(muB) + bd.array(self.sigmaB) * RNG.randn(m)
-
-                lamR = bd.clip(lamR, LAM_MIN, LAM_MAX)
-                lamG = bd.clip(lamG, LAM_MIN, LAM_MAX)
-                lamB = bd.clip(lamB, LAM_MIN, LAM_MAX)
-            else:
-                lamR = self._SampleFromCDF(self._cdfFastR, (m,))
-                lamG = self._SampleFromCDF(self._cdfFastG, (m,))
-                lamB = self._SampleFromCDF(self._cdfFastB, (m,))
-
-            keepR = RNG.rand(m) < pR
-            keepG = RNG.rand(m) < pG
-            keepB = RNG.rand(m) < pB
-
-            selR = lamR[keepR]
-            selG = lamG[keepG]
-            selB = lamB[keepB]
-
-            def pack1d(lams_1d, ch_idx):
-                if lams_1d.size == 0:
-                    return None
-                ch = bd.full((lams_1d.shape[0],), bd.array(ch_idx), dtype=lams_1d.dtype)
-                return bd.stack([lams_1d, ch], axis=1)
-
-            arrR = pack1d(selR, 0.0)
-            arrG = pack1d(selG, 1.0)
-            arrB = pack1d(selB, 2.0)
-
-            parts = [a for a in (arrR, arrG, arrB) if a is not None]
-            if len(parts) == 0:
-                return bd.zeros((0, 2), dtype=bd.float64)
-
-            return bd.concatenate(parts, axis=0)
-
-        # ------------------------------------------------------------------
-        # Optional: perChannelSample > 1 (still Gaussian-only)
-        # ------------------------------------------------------------------
-        if self.floorLiftPower <= 1.0:
-            lamR = bd.array(muR) + bd.array(self.sigmaR) * RNG.randn(m, perChannelSample)
-            lamG = bd.array(muG) + bd.array(self.sigmaG) * RNG.randn(m, perChannelSample)
-            lamB = bd.array(muB) + bd.array(self.sigmaB) * RNG.randn(m, perChannelSample)
-
-            lamR = bd.clip(lamR, LAM_MIN, LAM_MAX)
-            lamG = bd.clip(lamG, LAM_MIN, LAM_MAX)
-            lamB = bd.clip(lamB, LAM_MIN, LAM_MAX)
-        else:
-            lamR = self._SampleFromCDF(self._cdfFastR, (m, perChannelSample))
-            lamG = self._SampleFromCDF(self._cdfFastG, (m, perChannelSample))
-            lamB = self._SampleFromCDF(self._cdfFastB, (m, perChannelSample))
-
-        keepR = RNG.rand(m, perChannelSample) < pR[:, bd.newaxis]
-        keepG = RNG.rand(m, perChannelSample) < pG[:, bd.newaxis]
-        keepB = RNG.rand(m, perChannelSample) < pB[:, bd.newaxis]
-
-        selR = lamR[keepR]
-        selG = lamG[keepG]
-        selB = lamB[keepB]
-
-        def pack(lams_1d, ch_idx):
-            if lams_1d.size == 0:
-                return None
-            ch = bd.full((lams_1d.shape[0],), bd.array(ch_idx), dtype=lams_1d.dtype)
-            return bd.stack([lams_1d, ch], axis=1)
-
-        arrR = pack(selR, 0.0)
-        arrG = pack(selG, 1.0)
-        arrB = pack(selB, 2.0)
-
-        parts = [a for a in (arrR, arrG, arrB) if a is not None]
-        if len(parts) == 0:
-            return bd.zeros((0, 2), dtype=bd.float64)
-
-        return bd.concatenate(parts, axis=0)
+        # Integrate after equalization so each RGB channel retains unit area.
+        cdf = bd.zeros_like(pdf)
+        cdf[:, 1:] = bd.cumsum(pdf[:, :-1] + pdf[:, 1:], axis=1) * (0.5 * dx)
+        area = cdf[:, -1:]
+        if self.equalizationPower:
+            pdf /= area
+        self._pdf = pdf
+        self._cdf = cdf / area
 
 
 # ==================================================================

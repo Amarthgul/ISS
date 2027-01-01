@@ -2,6 +2,9 @@
 
 import numpy as np
 from matplotlib import ticker
+from matplotlib.colors import ListedColormap
+from matplotlib.figure import Figure
+from matplotlib.patches import Circle
 from matplotlib.transforms import ScaledTranslation
 
 from Surfaces.Surface import CurvatureType
@@ -158,32 +161,79 @@ def Prescription(figure, lens, tracks, pupils, planes, marginal):
     return vertices, ends
 
 
-def Spots(figure, grid, title, focus):
-    """Show all additive detectors on black, with a single physical scale."""
+def Aperture(figure, lens, label):
+    """Draw the imaging mask in the nominal pupil frame."""
+    diameter = float(lens.entrancePupil.GetMaxPupilSize())
+    mask = lens.surfaces[lens.stopIndex].apertureShape
+    ratio = float(lens.fNumberNominal / lens.fNumber)
+    figure.set_facecolor(INK)
+    ax = figure.add_axes([.04, .04, .92, .92], aspect="equal")
+    ax.set_axis_off()
+    ax.set_xlim(-1.1, 1.1)
+    ax.set_ylim(-1.53, 1.53)
+    dark, light = "#0a1926", "#f4fcff"
+    if mask is None:
+        ax.add_patch(Circle((0, 0), 1, color=dark))
+        ax.add_patch(Circle((0, 0), ratio, color=light))
+        area = ratio ** 2
+    else:
+        im = ax.imshow(mask, extent=(-1, 1, -1, 1), origin="upper",
+                       cmap=ListedColormap([dark, light]), interpolation="antialiased")
+        im.set_clip_path(Circle((0, 0), 1, transform=ax.transData))
+        area = mask.mean() * 4 / np.pi
+    ax.add_patch(Circle((0, 0), 1, fill=False, edgecolor="#69cfc0", lw=1.3))
+    for y, text, size, color in (
+            (1.36, f"Entrance pupil   ·   f/{float(lens.fNumber):.3f}", 9, "white"),
+            (1.15, label, 8, "#9fe1d7"),
+            (-1.16, f"{area:.1%} open", 9, "white"),
+            (-1.38, f"Max Ø {diameter:.2f} mm   ·   f/{lens.fNumberNominal:.3f}", 8, "#9fe1d7")):
+        ax.text(0, y, text, color=color, ha="center", va="center", fontsize=size)
+
+
+def Spots(figure, grid, title, focus, iris="", interpolation="bilinear"):
+    """Show the source distances and signed offsets on a single physical scale."""
     figure.set_facecolor("black")
     gray = "#bcc4cc"
     detector = grid.detector
-    caption = (f"Source {focus:g} m   /   380–780 nm   /   {grid.samples:,} rays per field\n"
-               f"Offset {detector.offset:+g} µm   /   {detector.pixels} × {detector.pixels} px"
+    caption = (f"{iris}\nFocus {focus:g} m   /   380–780 nm   /   {grid.samples:,} rays per point\n"
+               f"Detector {detector.offset:+g} µm   /   {detector.pixels} × {detector.pixels} px"
                f"   /   {grid.width:.2f} µm wide   /   {detector.exposure:+g} EV")
     Heading(figure, title, caption, "white", gray)
     nrows, ncols = grid.rms.shape
     ax = figure.add_axes([.04, .035, .92, .85])
     ax.set_xlim(-1.06, ncols)
-    ax.set_ylim(-.52, nrows + .52)
+    ax.set_ylim(-.52, nrows + .74)
     ax.set_axis_off()
-    ax.text(-.1, nrows + .18, "X°,  Y°", ha="right", color=gray, fontsize=8)
+    ax.text(-.1, nrows + .43, "From lens", ha="right", color=gray, fontsize=8)
+    ax.text(-.1, nrows + .13, "Δ focus", ha="right", color=gray, fontsize=8)
     for j, distance in enumerate(grid.distances):
-        label = f"{distance:g} m" if distance else "Unset"
-        ax.text(j + .5, nrows + .18, label, ha="center", color="white", fontsize=9)
+        ax.text(j + .5, nrows + .43, f"{distance:g} m", ha="center", color="white", fontsize=9)
+        ax.text(j + .5, nrows + .13, f"{distance - focus:+g} m", ha="center", color=gray, fontsize=8)
     for i, (x, y) in enumerate(grid.fields):
         bottom = nrows - i - 1
         ax.text(-.1, bottom + .5, f"{x:.2f}\n{y:.2f}", ha="right", va="center",
                 color=gray, fontsize=8)
         for j, image in enumerate(grid.images[i]):
+            # Positive object Y images at negative detector Y. Show it at the top.
             ax.imshow(image, extent=(j, j + 1, bottom, bottom + 1),
-                      origin="lower", interpolation="bilinear")
+                      origin="upper", interpolation=interpolation)
     ax.vlines(range(ncols + 1), 0, nrows, color="#303438", lw=.65)
     ax.hlines(range(nrows + 1), 0, ncols, color="#303438", lw=.65)
     ax.plot([0, .5], [-.24, -.24], color="white", lw=1.5)
     ax.text(.58, -.24, f"{grid.width / 2:.2f} µm", va="center", color=gray, fontsize=8)
+    ax.text(-.1, -.24, "X°, Y°", ha="right", va="center", color=gray, fontsize=8)
+    for label in ax.texts:
+        label.set_clip_on(True)
+
+
+def SaveSpots(path, grid, title, focus, iris=""):
+    """One inch per detector at its native pixel density, independent of dock size."""
+    rows, columns = grid.rms.shape
+    width, height = max(5.5, columns + 1.4), rows + 2.25
+    pixels = grid.detector.pixels
+    figure = Figure(figsize=(width, height), dpi=pixels, facecolor="black")
+    Spots(figure, grid, title, focus, iris, interpolation="none")
+    ax = figure.axes[0]
+    spanX, spanY = np.ptp(ax.get_xlim()), np.ptp(ax.get_ylim())
+    ax.set_position([.5 * (1 - spanX / width), .1 / height, spanX / width, spanY / height])
+    figure.savefig(path, dpi=pixels)
