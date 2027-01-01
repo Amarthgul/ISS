@@ -10,7 +10,7 @@ prescription thicknesses without changing the lens or its real-ray state.
 from dataclasses import dataclass
 import math
 
-from Util.Globals import LambdaLines
+from Util.Globals import LambdaLines, NEAR_ZERO
 
 
 IDENTITY = ((1.0, 0.0), (0.0, 1.0))
@@ -51,6 +51,21 @@ def SystemMatrix(surfaces, wavelength=LambdaLines["d"], initialRI=1.0):
         if index < len(surfaces) - 1:
             matrix = MatMul(TranslationMatrix(surface.thickness), matrix)
     return matrix
+
+
+def GroupCardinalPoints(surfaces, wavelength=LambdaLines["d"]):
+    """Return EFL, front H and rear H' in mm for a refractive group in air.
+
+    The surfaces retain their full-lens vertex coordinates. A group with
+    zero optical power has no finite principal planes.
+    """
+    (a, _), (c, d) = SystemMatrix(surfaces, wavelength)
+    if abs(c) <= NEAR_ZERO:
+        return math.inf, None, None
+
+    frontZ = float(surfaces[0].cumulativeThickness) + (d - 1.0) / c
+    rearZ = float(surfaces[-1].cumulativeThickness) + (1.0 - a) / c
+    return -1.0 / c, frontZ, rearZ
 
 
 def GaussianImageDistance(matrix, objectDistance):

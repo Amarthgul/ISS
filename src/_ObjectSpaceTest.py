@@ -324,7 +324,7 @@ def ISSphericalTest():
 
     RefreshRNG(3452345)
     # Render the scene into an image
-    IS.Render(focusDistance=1350, renderTime=2*60, fileName="Summicro50Mn_2min", realTimeUpdate=False, flareGlare=False)
+    IS.Render(focusDistance=1350, renderTime=32*60, fileName="Summicro50M_32min", realTimeUpdate=False, flareGlare=False)
     # IS.SpotGrid(objectDistance=1500, focusDistance=1500, renderTime=4*60, fileName="SummicronNewPDF")
     # IS.T_Lightfield(maxRayCount=300000, fileName="docs/LightFieldJupiter.lfb")
     # IS.RenderFlareOnly(focusDistance=1000, renderTime= 40 * 60, fileName="AnamorphicBlueShort", realTimeUpdate=False, flareGlare=True)

@@ -38,9 +38,12 @@ header > svg { color: var(--mint) }
 section, form { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; overflow: hidden }
 .layout { grid-column: 1 / -1; display: flex; flex-direction: column }
 .heading { justify-content: space-between; padding: 16px 21px; gap: 10px; flex-wrap: wrap }
-.legend { gap: 18px; color: var(--muted); font-size: 12px }
+.legend { gap: 16px; flex-wrap: wrap; color: var(--muted); font-size: 12px }
+.legend label { display: flex; align-items: center; gap: 6px; cursor: pointer; color: var(--gold) }
+.legend .axial { color: #69d7ff }
+.legend input { margin: 0; accent-color: currentColor; color: inherit; cursor: pointer }
 .legend span { gap: 6px }
-.legend span::before { content: ""; width: 19px; border-top: 2px solid var(--gold) }
+.legend span::before { content: ""; width: 19px }
 .legend .clipped::before { border-top: 2px dashed #ef8f81 }
 .legend .planes::before { border-top: 1px dashed var(--blue) }
 #layout { display: block; width: 100%; height: 324px; flex: 1 0 auto; background: #0d141e; border-block: 1px solid var(--line) }
@@ -74,7 +77,7 @@ form { display: grid; align-content: space-evenly }
 .control + .control { margin-top: 6px }
 .control .row { justify-content: space-between }
 output { color: var(--accent) }
-input {
+input[type=range] {
   display: block; appearance: none; cursor: ew-resize; height: 21px; width: 100%; margin: 2px 0 0;
   background: linear-gradient(to right, var(--accent) var(--value), #354150 var(--value)) center / 100% 3px no-repeat;
 }
@@ -109,7 +112,7 @@ details p { margin-top: 8px; max-width: 86ch }
   .pupil svg { width: 32vw }
   #cone svg { margin: 0 }
   .heading { padding: 11px 12px }
-  .legend { gap: 10px; font-size: 11px }
+  .legend { display: grid; grid-template-columns: auto auto; gap: 10px 18px; font-size: 12px }
   #layout { height: 246px }
   .metrics { padding: 12px 0 }
   .metrics div { padding-left: 8px }
@@ -139,7 +142,11 @@ details p { margin-top: 8px; max-width: 86ch }
       <section class="layout">
         <div class="heading">
           <h2>Optical layout</h2>
-          <div class="legend"><span>Field rays</span><span class="clipped">Clipped rays</span><span class="planes">Principal planes</span></div>
+          <div class="legend">
+            <label class="axial"><input type="checkbox" id="onAxis" form="parameters">On-axis rays</label>
+            <label><input type="checkbox" id="offAxis" form="parameters" checked>Off-axis rays</label>
+            <span class="clipped">Clipped rays</span><span class="planes">Principal planes</span>
+          </div>
         </div>
         <svg id="layout" role="img" aria-label="Meridional rays from left to right with the stop at zero and dashed entrance and exit pupil markers"></svg>
         <div class="metrics">
@@ -152,7 +159,7 @@ details p { margin-top: 8px; max-width: 86ch }
       <section class="pupil" id="exit"></section>
       <section class="pupil" id="cone"></section>
     </div>
-    <form aria-label="Optical parameters">
+    <form id="parameters" aria-label="Optical parameters">
       <div class="controls" id="front"></div>
       <div class="controls" id="stop"></div>
       <div class="controls" id="rear"></div>
@@ -161,6 +168,7 @@ details p { margin-top: 8px; max-width: 86ch }
   <details>
     <summary>How the model works</summary>
     <p>Light travels left to right in air. The field is the angle of a parallel beam from a distant object.
+    The layout can show rays at 0° and at the reference field. The pupil and cone views always use the reference field.
     Each Gaussian group transfers rays at equal height between its principal planes. The shaded outlines are schematic.
     The gap runs from the stop to the nearer principal plane, and the plane spacing sets the other plane farther out.</p>
     <p>Moving a focal length slider right increases power. Negative focal lengths indicate a diverging group,
@@ -191,7 +199,7 @@ function slider(id, label, min, max, value, unit, step = 1) {
 function group(id, title, power, aperture) {
   byId(id).innerHTML = `<h2><svg width="21" height="22" aria-hidden="true"><path d="M8 2Q1 11 8 20H13Q20 11 13 2Z M0 11H21"/></svg>${title}</h2>`
     + slider(id + "Power", "Focal length", -20, 25, power, "focal", 0.01)
-    + slider(id + "Gap", "Gap to stop", 8, 30, 24, " mm")
+    + slider(id + "Gap", "Gap to stop", 8, 35, 24, " mm")
     + slider(id + "Spacing", "Plane spacing", 0, 15, 5, " mm")
     + slider(id + "Diameter", "Clear aperture Ø", 6, 60, aperture, " mm");
 }
@@ -341,22 +349,26 @@ function drawLayout({p, q, a, b, h1, h2, r1, r2, r, u, A, C, entrance, exit}) {
     svg += `<path d="M${X(0)} ${mid - sign * (mid - 30)}V${edge}m-7 0h14" fill="none" stroke="#e1e9f1" stroke-width="3"/>`;
   }
 
-  svg += '<g clip-path="url(#window)" fill="none">';
-  for (let i = -10; i <= 10; i++) {
-    const s = r * i / 10;
-    const y1 = (s - a * u) / A, y2 = (C * s + b * u) / A;
-    const slope = u - p * y1 - q * y2;
-    let path = `M0 ${Y(y1 - (extent + h1) * u)}L${X(h1)} ${Y(y1)}`;
-    const frontBlocked = Math.abs(y1) > r1;
-    const blocked = frontBlocked || Math.abs(y2) > r2;
-    if (!frontBlocked) path += `H${X(-a)}L${X(b)} ${Y(y2)}`;
-    if (!blocked) path += `H${X(h2)}L${w} ${Y(y2 + (extent - h2) * slope)}`;
-    const style = blocked ? 'stroke="#ef8f81" stroke-dasharray="4 4" opacity=".7"'
-      : i === 0 ? 'stroke="#ffdf9e" stroke-width="2"' : 'stroke="#ffbd60" opacity=".8"';
-    svg += `<path d="${path}" ${style}/>`;
-    if (blocked) svg += `<circle cx="${X(frontBlocked ? h1 : b)}" cy="${Y(frontBlocked ? y1 : y2)}" r="2" fill="#ef8f81"/>`;
+  function drawRays(fieldSlope, color, chiefColor) {
+    svg += '<g clip-path="url(#window)" fill="none">';
+    for (let i = -10; i <= 10; i++) {
+      const s = r * i / 10;
+      const y1 = (s - a * fieldSlope) / A, y2 = (C * s + b * fieldSlope) / A;
+      const slope = fieldSlope - p * y1 - q * y2;
+      let path = `M0 ${Y(y1 - (extent + h1) * fieldSlope)}L${X(h1)} ${Y(y1)}`;
+      const frontBlocked = Math.abs(y1) > r1;
+      const blocked = frontBlocked || Math.abs(y2) > r2;
+      if (!frontBlocked) path += `H${X(-a)}L${X(b)} ${Y(y2)}`;
+      if (!blocked) path += `H${X(h2)}L${w} ${Y(y2 + (extent - h2) * slope)}`;
+      const style = blocked ? 'stroke="#ef8f81" stroke-dasharray="4 4" opacity=".7"'
+        : i === 0 ? `stroke="${chiefColor}" stroke-width="2"` : `stroke="${color}" opacity=".8"`;
+      svg += `<path d="${path}" ${style}/>`;
+      if (blocked) svg += `<circle cx="${X(frontBlocked ? h1 : b)}" cy="${Y(frontBlocked ? y1 : y2)}" r="2" fill="#ef8f81"/>`;
+    }
+    svg += "</g>";
   }
-  svg += "</g>";
+  if (byId("onAxis").checked) drawRays(0, "#69d7ff", "#b4edff");
+  if (byId("offAxis").checked) drawRays(u, "#ffbd60", "#ffdf9e");
 
   const ep = X(entrance.z), xp = X(exit.z);
   const offset = Math.max(0, (46 - Math.abs(ep - xp)) / 2) * (ep >= xp ? 1 : -1);
@@ -393,6 +405,7 @@ function update() {
 }
 
 form.addEventListener("input", update);
+document.querySelector(".legend").addEventListener("change", () => drawLayout(model()));
 byId("swap").onclick = () => {
   const front = byId("frontPower"), rear = byId("rearPower");
   [front.value, rear.value] = [rear.value, front.value];

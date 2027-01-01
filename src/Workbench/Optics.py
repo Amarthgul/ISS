@@ -7,12 +7,13 @@ import numpy as np
 from scipy.ndimage import gaussian_filter
 from scipy.stats import qmc
 
+from ObjectSpace.Points import EMISSION_EQUALIZATION
 from Raytracing.Emission import EmitField
 from Raytracing.Raypath import RayPath
 from Util.Analysis.PAEFL import LensPartitionFL
 from Util.ColorPDF import ColorPDF, LAM_MIN, LAM_MAX
 from Util.DiaphragmSVG import SingleEndPinnedDiaphragm
-from Util.Globals import LambdaLines
+from Util.Globals import Channels, LambdaLines
 
 
 def DefaultFields(lens, count=5):
@@ -151,28 +152,44 @@ def PupilTargets(pupil, area, azimuth):
 
 
 def SpectralSamples(pupil, samples):
-    """Randomly pair jittered strata of pupil area, azimuth and wavelength."""
-    area, azimuth, spectral = qmc.LatinHypercube(3).random(samples).T
+    """Sample a white point with the same equalized channel spectra as PointsSource."""
+    area, azimuth = qmc.LatinHypercube(2).random(samples).T
     targets, keep = PupilTargets(pupil, area, azimuth)
-    return targets[keep], LAM_MIN + (LAM_MAX - LAM_MIN) * spectral[keep]
+    targets = targets[keep]
+
+    # Split the accepted ray budget across the three channels. Each channel
+    # gets its own shuffled quantiles for one white source, shared by the grid.
+    pdf = ColorPDF(equalizationPower=EMISSION_EQUALIZATION)
+    wavelengths = np.empty(len(targets))
+    counts = []
+    for channel in Channels:
+        band = wavelengths[channel.value::3]
+        counts.append(len(band))
+        band[:] = pdf.SampleStratified(channel, np.zeros(len(band), dtype=int), np.array([len(band)]))
+
+    # Each wavelength contributes to all three bands. Divide by the combined
+    # sampling density to avoid applying the emission spectrum twice. Retain
+    # the exposure scale of the previous uniform wavelength integral.
+    density = np.interp(wavelengths, pdf._sampleGrid, counts @ pdf._pdf)
+    rgb = np.column_stack([pdf.SpectralResponse(wavelengths, np.full(len(targets), c.value))
+                           for c in Channels])
+    rgb /= ((LAM_MAX - LAM_MIN) * density[:, None])
+    return targets, wavelengths, rgb
 
 
-def SpectralField(lens, field, distance, targets, wavelengths, pdf):
+def SpectralField(lens, field, distance, targets, wavelengths, weights):
     """Return centred exit lines in µm and RGB energy for a white point source."""
     incident = SourceBundle(field, distance, targets)
     incident.value[:, 6] = wavelengths
+    incident.AppendAOV(weights)
     # Apply the SpotGrid source's cos⁴ falloff by weighting instead of random rejection.
     incident.RadianceChange(incident.value[:, 5] ** 4)
     rays, _, _ = lens.Propagate(incident)
     if rays.IsNoneType():
         return None
 
-    # Uniform spectral sampling lets each ray contribute to all three overlapping
-    # ColorPDF bands. Fresnel transmission and vignetting are already in the batch.
-    wl = rays.Wavelength()
-    rgb = np.column_stack([pdf.SpectralResponse(wl, np.full(len(wl), channel))
-                           for channel in range(3)])
-    rgb *= rays.PolarizedRadiance()[:, None] / len(targets)
+    # The RGB weights travel with surviving rays through the physical stop.
+    rgb = rays.GetAoV() * rays.PolarizedRadiance()[:, None]
     energy = rgb.sum(axis=1)
     p, v = rays.Position(), rays.Direction()
     slope = v[:, :2] / v[:, 2:]
@@ -196,10 +213,9 @@ def IntegrateSpot(xy, rgb, width, pixels=160):
 
 def TraceSpots(lens, fields, focus, distances, samples=16384, detector=Detector()):
     """Trace one point at every field and object distance onto a common detector."""
-    targets, wavelengths = SpectralSamples(lens.entrancePupil, samples)
+    targets, wavelengths, weights = SpectralSamples(lens.entrancePupil, samples)
     z = DetectorPlane(lens, focus)
-    pdf = ColorPDF()
-    rows = [[SpectralField(lens, field, d, targets, wavelengths, pdf) if d else None
+    rows = [[SpectralField(lens, field, d, targets, wavelengths, weights) if d else None
              for d in distances] for field in fields]
     trace = SpotTrace(tuple(distances), z, tuple(fields), samples, rows, AutoWidth(rows, z))
     return ProjectSpots(trace, detector)

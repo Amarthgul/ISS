@@ -1,8 +1,10 @@
 """Dockable lens study workspace."""
 
 from PyQt5.QtCore import QSettings, Qt
+from PyQt5.QtGui import QFontDatabase, QFontMetricsF, QTextCursor, QTextOption
 from PyQt5.QtWidgets import (
-    QDockWidget, QFileDialog, QMainWindow, QScrollArea,
+    QDockWidget, QFileDialog, QLabel, QMainWindow, QScrollArea, QTextEdit,
+    QVBoxLayout, QWidget,
 )
 
 from .Aperture import AperturePanel
@@ -60,6 +62,7 @@ class MainWindow(QMainWindow):
         self.analysisDock = self.Dock("Layout & aberrations", self.analysis)
         self.spotsDock = self.Dock("Through focus", self.spots)
         self.docks = (self.controlsDock, self.apertureDock, self.analysisDock, self.spotsDock)
+        self.reports = {}
         self.settings.files.setCurrentText("Helios-44")
         _, lens, configurations = LoadLens(self.settings.files.currentData(), None)
         self.settings.SetLens(lens, configurations)
@@ -89,6 +92,9 @@ class MainWindow(QMainWindow):
         edit.addAction("Copy spot image", self.spots.Copy)
         edit.addAction("Reset fields", self.settings.ResetFields)
         analysis = bar.addMenu("&Analysis")
+        analysis.addAction("Prescription data", lambda: self.ShowReport("Prescription data", self.settings.lens.GetInfo()))
+        analysis.addAction("Surface data", lambda: self.ShowReport("Surface data", self.settings.lens.SurfaceReport()))
+        analysis.addSeparator()
         analysis.addAction("Aperture and blades…", self.ShowAperture, "Ctrl+D")
         analysis.addAction("Switch 2D / 3D", self.analysis.threeD.click, "Ctrl+3")
         analysis.addAction("Through-focus columns…", self.spots.EditDistances)
@@ -110,6 +116,48 @@ class MainWindow(QMainWindow):
         self.apertureDock.show()
         self.apertureDock.raise_()
 
+    def ShowReport(self, title, text):
+        if title not in self.reports:
+            panel = QWidget()
+            layout = QVBoxLayout(panel)
+            heading = QLabel()
+            heading.setObjectName("info")
+            output = QTextEdit()
+            output.setReadOnly(True)
+            output.setLineWrapMode(QTextEdit.NoWrap)
+            font = QFontDatabase.systemFont(QFontDatabase.FixedFont)
+            font.setPointSize(10)
+            output.setFont(font)
+            layout.addWidget(heading)
+            layout.addWidget(output)
+            dock = self.Dock(title, panel)
+            if not self.restoreDockWidget(dock):
+                self.tabifyDockWidget(self.analysisDock, dock)
+            self.reports[title] = dock, heading, output
+        dock, heading, output = self.reports[title]
+        heading.setText(self.settings.name)
+        output.setPlainText(text)
+        width = QFontMetricsF(output.font()).horizontalAdvance("0")
+
+        def TabStops(cursor, columns):
+            options = QTextOption()
+            options.setTabArray([column * width for column in columns])
+            block = cursor.blockFormat()
+            block.setTabPositions(options.tabs())
+            cursor.setBlockFormat(block)
+
+        cursor = output.textCursor()
+        cursor.select(QTextCursor.Document)
+        if title == "Surface data":
+            TabStops(cursor, (8, 22, 25, 39, 52, 55))
+            # STOP has one tab before thickness and four before the material.
+            TabStops(output.document().find("STOP"), (8, 25, 39, 44, 52, 55))
+        else:
+            TabStops(cursor, (40,))
+        dock.show()
+        dock.raise_()
+        output.setFocus()
+
     def DefaultLayout(self):
         for dock in self.docks:
             dock.setFloating(False)
@@ -122,6 +170,10 @@ class MainWindow(QMainWindow):
         if self.width() < 1160:
             self.tabifyDockWidget(self.analysisDock, self.spotsDock)
             self.analysisDock.raise_()
+        for dock, _, _ in self.reports.values():
+            dock.hide()
+            dock.setFloating(False)
+            self.tabifyDockWidget(self.analysisDock, dock)
         self.resizeDocks([self.controlsDock, self.analysisDock, self.spotsDock],
                          [238, 625, 550], Qt.Horizontal)
 

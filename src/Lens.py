@@ -8,8 +8,8 @@ from Util.Misc import TransversalDistance, RectPath
 from Util.SpatialEllipse import SpatialCircle
 from Util.Sampling import RandomEllipticalDistribution
 from Util.DiaphragmSVG import CircleMask, SingleEndPinnedDiaphragm
-from Util.Analysis.PAEFL import LensPartitionFL, SingleGroup
-from Util.Analysis.Paraxial import GaussianImageDistance, SurfaceMatrix, SystemMatrix
+from Util.Analysis.PAEFL import LensPartitionFL
+from Util.Analysis.Paraxial import GaussianImageDistance, GroupCardinalPoints, SurfaceMatrix, SystemMatrix
 from Util.Analysis.SurfaceData import PlotSurfaceData
 from Util.Analysis.Seidel import ComputeSeidel, ComputeSeidelCoefficients
 from Util.Analysis.HigherOrder import ComputeHigherOrder
@@ -290,36 +290,6 @@ class Lens:
         self._ApplyNominalAperture()
 
 
-    def _ClearNominalAperture(self):
-        """Restore the prescription before changing the limit or tracing again."""
-        stop = self.surfaces[self.stopIndex]
-        stop.clearSemiDiameter = self._originalStopSD
-        self._originalStopSD = None
-        stop.apertureShape = None
-        stop.apertureShapeSemiDiameter = None
-        for pupil in (self.entrancePupil, self.exitPupil):
-            pupil.fullOpenScale = 1.0
-            if pupil.clearSemiDiameter is not None:
-                pupil.SetPupilSize(pupil.GetMaxPupilSize() / TWO)
-        self.fNumber = self.focalLength / self.entrancePupil.GetMaxPupilSize()
-
-
-    def _ApplyNominalAperture(self):
-        if self.nominalAperture is None:
-            return
-        tracedNumber = self.focalLength / self.entrancePupil.GetMaxPupilSize()
-        if self.nominalAperture > tracedNumber:
-            stop = self.surfaces[self.stopIndex]
-            self._originalStopSD = stop.clearSemiDiameter
-            if stop.apertureReferenceSemiDiameter is not None:
-                # SetAperture may already have stopped the lens down.
-                self._originalStopSD = bd.maximum(self._originalStopSD, stop.apertureReferenceSemiDiameter)
-            scale = tracedNumber / self.nominalAperture
-            self.entrancePupil.fullOpenScale = scale
-            self.exitPupil.fullOpenScale = scale
-            self.SetAperture(self.nominalAperture)
-
-
     def SetAperture(self, fNumber, useDiaphragm=True, *, maskOnly=False):
         """
         Set the aperture of the lens.
@@ -585,6 +555,11 @@ class Lens:
 
 
     def GetInfo(self):
+        """Report lens properties and d-line paraxial data for each side of the stop.
+
+        Full-lens planes use the first vertex as origin. Half-lens planes use
+        the stop as origin, with positive distances toward image space.
+        """
 
         FLP = 2
 
@@ -616,12 +591,20 @@ class Lens:
             )
             info += "Per group FF:    \t" + groupFocalLengthInfo
 
-        beforeStop = SingleGroup(self.surfaces[:self.stopIndex], "d")
-        afterStop = SingleGroup(self.surfaces[self.stopIndex + 1:], "d")
-        info += f"\nEFL before stop:\t{float(beforeStop):.{FLP}f} mm\n"
-        info += f"EFL after stop:  \t{float(afterStop):.{FLP}f} mm\n"
+        stopZ = float(self.surfaces[self.stopIndex].cumulativeThickness)
+        # Principal planes positions calculated as to the stop
+        for side, half, surfaces in (("before", "Front", self.surfaces[:self.stopIndex]),
+                                     ("after", "Rear", self.surfaces[self.stopIndex + 1:])):
+            efl, frontZ, rearZ = GroupCardinalPoints(surfaces)
+            info += f"\nEFL {side} stop:\t{efl:.{FLP}f} mm"
+            if not self._hasMirrorElement:
+                info += f"\n{half} principal planes (H, H'):\t"
+                if frontZ is None:
+                    info += "undefined (afocal)"
+                else:
+                    info += f"{frontZ - stopZ:+.{FLP}f} mm, {rearZ - stopZ:+.{FLP}f} mm"
 
-        return info
+        return info + "\n"
 
 
     def GetAoV(self, useNominal=None, unitInDegrees=True, halfAngle=True, w=36.0, h=24.0):
@@ -1524,6 +1507,38 @@ class Lens:
 
     def IsMirrorSurface(self, index):
         return self.surfaces[index].material.name == "MIRROR"
+
+
+    def _ClearNominalAperture(self):
+        """Restore the prescription before changing the limit or tracing again."""
+        stop = self.surfaces[self.stopIndex]
+        stop.clearSemiDiameter = self._originalStopSD
+        self._originalStopSD = None
+        stop.apertureShape = None
+        stop.apertureShapeSemiDiameter = None
+        for pupil in (self.entrancePupil, self.exitPupil):
+            pupil.fullOpenScale = 1.0
+            if pupil.clearSemiDiameter is not None:
+                pupil.SetPupilSize(pupil.GetMaxPupilSize() / TWO)
+        self.fNumber = self.focalLength / self.entrancePupil.GetMaxPupilSize()
+
+
+    def _ApplyNominalAperture(self):
+        if self.nominalAperture is None:
+            return
+        tracedNumber = self.focalLength / self.entrancePupil.GetMaxPupilSize()
+        if self.nominalAperture > tracedNumber:
+            stop = self.surfaces[self.stopIndex]
+            self._originalStopSD = stop.clearSemiDiameter
+            if stop.apertureReferenceSemiDiameter is not None:
+                # SetAperture may already have stopped the lens down.
+                self._originalStopSD = bd.maximum(self._originalStopSD, stop.apertureReferenceSemiDiameter)
+            scale = tracedNumber / self.nominalAperture
+            self.entrancePupil.fullOpenScale = scale
+            self.exitPupil.fullOpenScale = scale
+            self.SetAperture(self.nominalAperture)
+
+
 
 
 

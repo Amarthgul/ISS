@@ -15,6 +15,7 @@ This desktop tool uses PyQt5, Matplotlib and the NumPy backend. It opens the Hel
 - **Object (m)** sets the aberration conjugate. Zero selects infinity. All tracks use the circular working pupil, the same reference field in ISS angular units and the d line at 587.56 nm. Spot focus does not add detector defocus to these coefficients.
 - Use the first selector to switch between surface and group power in dioptres. The second selects cumulative Seidel wavefront coefficients, individual surface contributions, group contributions or cumulative optical-path wavefronts. **Tracks** selects coefficients in µm. Higher orders are available for spherical and plane prescriptions. Cumulative optical-path W uses each partial system's Gaussian reference.
 - Hover over a bar to highlight its axial span and read the value. **Layout** controls pupils, principal planes and the marginal ray. **3D** (Ctrl+3) switches to a rotatable view.
+- **Analysis → Prescription data** displays `Lens.GetInfo()`. **Analysis → Surface data** displays `Lens.SurfaceReport()`. Both open on request as read-only snapshots. Select the menu item again to refresh the report for the current lens and configuration.
 - Drag a panel by its title to dock, float or tab it. **Window** reopens panels and resets the layout. Dock positions persist on close. **Save image** exports the plotted figure to PNG, SVG or PDF. **Copy** puts an image on the clipboard.
 
 ## Aperture and blades
@@ -45,7 +46,11 @@ Offsets stay fixed when the focus changes. Zero offset follows focus. A negative
 
 **Rays / point** selects 2,048 to 131,072 incident rays per source. Start with 16,384 and increase the count to resolve faint colour fringes. Manual updates run in the background using a snapshot of the lens settings. Hover over any cell to read its energy-weighted RMS radius in µm in the footer.
 
-Each **Update spots** draws a fresh randomized Latin hypercube sample across the open pupil and the 380–780 nm spectrum. Each source emits its own bundle using those same targets and wavelengths. The pupil mask is checked after sampling. The d-line focus fit uses a separate fixed sample so the detector stays in place across updates. The white source uses cosine-fourth falloff and transmitted power, weighted by the three ISS `ColorPDF` responses.
+Each **Update spots** draws a fresh randomized Latin hypercube sample across the open pupil and checks it against the mask. The d-line focus fit uses a separate fixed sample so the detector stays in place across updates.
+
+The white source uses the same `EMISSION_EQUALIZATION` setting as `PointsSource`. The Workbench divides **Rays / point** as evenly as possible among the three `ColorPDF` distributions over 380–780 nm. Each band gets a shuffled, stratified set of wavelengths. Each source traces its own bundle using the same targets and wavelengths for comparison across the grid.
+
+Each transmitted ray contributes to all three overlapping RGB responses. The weights account for how often each wavelength is sampled, preserving the exposure scale while filling dips between bands. The trace also accounts for cosine-fourth falloff and transmitted power.
 
 ### Inspecting spots
 
