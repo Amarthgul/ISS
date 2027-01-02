@@ -191,34 +191,55 @@ def Aperture(figure, lens, label):
 
 
 def Spots(figure, grid, title, focus, iris="", interpolation="bilinear"):
-    """Show the source distances and signed offsets on a single physical scale."""
+    """Show through-focus columns or paired traces on a single physical scale."""
     figure.set_facecolor("black")
     gray = "#bcc4cc"
     detector = grid.detector
-    caption = (f"{iris}\nFocus {focus:g} m   /   380–780 nm   /   {grid.samples:,} rays per point\n"
+    source = f"Focus {focus:g} m   /   380–780 nm   /   {grid.samples:,} rays per point"
+    if grid.comparison:
+        inner, outer = grid.comparison.zonal
+        iris += f"   /   Zone {inner:g}–{outer:g}"
+        source = (f"Gaussian focus {focus:g} m  /  Object {grid.distances[0]:g} m"
+                  f"  /  380–780 nm  /  {grid.samples:,} rays")
+    caption = (f"{iris}\n{source}\n"
                f"Detector {detector.offset:+g} µm   /   {detector.pixels} × {detector.pixels} px"
                f"   /   {grid.width:.2f} µm wide   /   {detector.exposure:+g} EV")
     Heading(figure, title, caption, "white", gray)
     nrows, ncols = grid.rms.shape
     ax = figure.add_axes([.04, .035, .92, .85])
-    ax.set_xlim(-1.06, ncols)
+    ax.set_xlim(-1.06, ncols + 1.06 if grid.comparison else ncols)
     ax.set_ylim(-.52, nrows + .74)
     ax.set_axis_off()
-    ax.text(-.1, nrows + .43, "From lens", ha="right", color=gray, fontsize=8)
-    ax.text(-.1, nrows + .13, "Δ focus", ha="right", color=gray, fontsize=8)
-    for j, distance in enumerate(grid.distances):
-        ax.text(j + .5, nrows + .43, f"{distance:g} m", ha="center", color="white", fontsize=9)
-        ax.text(j + .5, nrows + .13, f"{distance - focus:+g} m", ha="center", color=gray, fontsize=8)
+    if grid.comparison:
+        for j, label in enumerate(("Paraxial", "Geometric")):
+            ax.text(j + .5, nrows + .16, label, ha="center", color="white", fontsize=9)
+        ax.text(2.1, nrows + .16, "ΔX →\nΔY ↑ (µm)", color=gray, fontsize=8)
+    else:
+        ax.text(-.1, nrows + .43, "From lens", ha="right", color=gray, fontsize=8)
+        ax.text(-.1, nrows + .13, "Δ focus", ha="right", color=gray, fontsize=8)
+        for j, distance in enumerate(grid.distances):
+            ax.text(j + .5, nrows + .43, f"{distance:g} m", ha="center", color="white", fontsize=9)
+            ax.text(j + .5, nrows + .13, f"{distance - focus:+g} m", ha="center", color=gray, fontsize=8)
     for i, (x, y) in enumerate(grid.fields):
         bottom = nrows - i - 1
         ax.text(-.1, bottom + .5, f"{x:.2f}\n{y:.2f}", ha="right", va="center",
                 color=gray, fontsize=8)
+        if grid.comparison:
+            dx, dy = grid.shift[i]
+            label = f"{dx:+.2f}\n{-dy:+.2f}" if np.isfinite(dx) else "—"
+            ax.text(2.1, bottom + .5, label, va="center", color=gray, fontsize=8)
         for j, image in enumerate(grid.images[i]):
             # Positive object Y images at negative detector Y. Show it at the top.
             ax.imshow(image, extent=(j, j + 1, bottom, bottom + 1),
                       origin="upper", interpolation=interpolation)
     ax.vlines(range(ncols + 1), 0, nrows, color="#303438", lw=.65)
     ax.hlines(range(nrows + 1), 0, ncols, color="#303438", lw=.65)
+    if grid.comparison:
+        # Mark the common origin at the cell edges without covering faint rays.
+        for x in (.5, 1.5):
+            ax.plot([x] * (nrows + 1), range(nrows + 1), "|", color=gray, ms=5)
+        for y in np.arange(nrows) + .5:
+            ax.plot([0, 1, 2], [y] * 3, "_", color=gray, ms=5)
     ax.plot([0, .5], [-.24, -.24], color="white", lw=1.5)
     ax.text(.58, -.24, f"{grid.width / 2:.2f} µm", va="center", color=gray, fontsize=8)
     ax.text(-.1, -.24, "X°, Y°", ha="right", va="center", color=gray, fontsize=8)

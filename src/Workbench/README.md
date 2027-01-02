@@ -75,6 +75,17 @@ For focus comparisons, set a fixed region and adjust **Offset** while hovering o
 
 **Save image** uses **Pixels / side** for each spot independently of the dock size. Including labels and margins, the default grid saves as a 1,024 × 1,160 PNG at 160 pixels per side or 3,276 × 3,712 at 512 pixels per side.
 
+## Spot comparison
+
+Open **Analysis → Spot comparison** (F6). The new dock starts on the column closest to focus. Select a different **Column** to trace that object distance immediately. **Columns…** edits the same offsets as Through focus. Each field in Lens settings gets a row with **Paraxial** on the left and **Geometric** on the right.
+
+Both paths use the Gaussian detector plane at **Spot focus**, as in `DualSystem.RenderParaxial`. The usual Through focus grid uses a geometric best-focus plane. At zero offset with the object at focus, a transmitted paraxial spot is a point. Choose a defocused column to compare the shapes of the two spots.
+
+- Set **Inner height** and **Outer height** between 0 and 1. The default 0–1 uses the whole pupil. A zone of 0.6–0.9 samples between 60% and 90% of the current pupil radius or scaled blade outline. Click **Compare spots** or press F6 after editing the zone, lens, aperture, fields or ray count.
+- Each pair starts with identical pupil samples, wavelengths and source weights. The geometric path includes dispersion. The paraxial path uses the lens's reference wavelength for refraction. Each path clips rays independently and retains the original sample indices.
+- The edge marks indicate the paraxial energy centroid in both cells. **ΔX** and **ΔY** give the geometric centroid's displacement in µm, positive to the right and up. Hover for the RMS radius about each spot's own centroid. If no paraxial rays survive, the unclipped paraxial pupil-center ray sets the origin and the shift is unavailable.
+- **Offset** moves both detectors together and follows the paraxial centroid without retracing. **Region** sets one width for all cells. Auto includes the geometric displacement. The comparison has its own detector settings, zoom, **Copy** and **Save image**.
+
 ## Scope and tests
 
 The Workbench targets centered, converging STANDARD and EVENASPH refractive prescriptions supported by ISS. A failed lens load leaves the current study open. Scene rendering is outside this version.

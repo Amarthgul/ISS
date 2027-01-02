@@ -57,6 +57,7 @@ class MainWindow(QMainWindow):
         self.analysis = AnalysisPanel(self.settings)
         self.aperture = AperturePanel(self.settings)
         self.spots = SpotPanel(self.settings, self.aperture)
+        self.comparison = None
         self.controlsDock = self.Dock("Lens settings", scroll)
         self.apertureDock = self.Dock("Aperture", self.aperture)
         self.analysisDock = self.Dock("Layout & aberrations", self.analysis)
@@ -99,6 +100,7 @@ class MainWindow(QMainWindow):
         analysis.addAction("Switch 2D / 3D", self.analysis.threeD.click, "Ctrl+3")
         analysis.addAction("Through-focus columns…", self.spots.EditDistances)
         analysis.addAction("Update spots", self.spots.updateButton.click, "F5")
+        analysis.addAction("Spot comparison", self.ShowComparison, "F6")
         window = bar.addMenu("&Window")
         for dock in self.docks:
             window.addAction(dock.toggleViewAction())
@@ -115,6 +117,17 @@ class MainWindow(QMainWindow):
     def ShowAperture(self):
         self.apertureDock.show()
         self.apertureDock.raise_()
+
+    def ShowComparison(self):
+        if self.comparison is None:
+            self.comparison = SpotPanel(self.settings, self.aperture, self.spots)
+            self.comparisonDock = self.Dock("Spot comparison", self.comparison)
+            if not self.restoreDockWidget(self.comparisonDock):
+                self.tabifyDockWidget(self.spotsDock, self.comparisonDock)
+        self.comparisonDock.show()
+        self.comparisonDock.raise_()
+        if not self.comparison.running:
+            self.comparison.Calculate()
 
     def ShowReport(self, title, text):
         if title not in self.reports:
@@ -174,6 +187,10 @@ class MainWindow(QMainWindow):
             dock.hide()
             dock.setFloating(False)
             self.tabifyDockWidget(self.analysisDock, dock)
+        if self.comparison is not None:
+            self.comparisonDock.hide()
+            self.comparisonDock.setFloating(False)
+            self.tabifyDockWidget(self.spotsDock, self.comparisonDock)
         self.resizeDocks([self.controlsDock, self.analysisDock, self.spotsDock],
                          [238, 625, 550], Qt.Horizontal)
 

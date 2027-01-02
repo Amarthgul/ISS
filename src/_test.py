@@ -178,14 +178,12 @@ def MaterialLookUp():
 
     line = 'D'
     stats = [
-        [1.5038  ,  66.7],
-        [1.48697 ,   70.3],
-        [1.7205  ,  50.3],
-        [1.60739 ,   59.5],
-        [1.56993 ,   57.5],
-        [1.625   , 53.3],
-        [1.71966 ,   29.3],
-        [1.642   , 58.1]
+        [1.62139  ,  60.3],
+        [1.65953  ,  57],
+        [1.64691  ,  33.9],
+        [1.63652  ,  35.5],
+        [1.69347  ,  53.5],
+        [1.72381  ,  38]
     ]
 
     result_df = FindClosestMaterialsBatch(excel_file, line, stats, top_k=12, writePath=RectPath("resources/")).to_string(index=False)
@@ -217,7 +215,7 @@ def EFL():
     # lens = ZeissHologon15mmf8()
     from Util.Analysis.SurfaceData import displayConfigAberrations, displayConfigAberrations4thOrder, displayConfigAberrations6thOrder, displayConfigAberrations8thOrder
 
-    lens = LensFromZmx(RectPath(r"resources/Zmx/Retina‑XenonC50f2.zmx")).GetLens()
+    lens = LensFromZmx(RectPath(r"resources/Zmx/ZeissSuperDynarex200f4.zmx")).GetLens()
 
     print(lens.GetInfo())
 
@@ -233,7 +231,7 @@ def EFL():
     lens.PlotSurfaceData(
         # DisplayConfig=displayConfigAberrations,
         SeidelReferenceField=15.0,
-        PlotTrackLength=74,
+        # PlotTrackLength=74,
         DataTrackHeight=0.9
     )
 

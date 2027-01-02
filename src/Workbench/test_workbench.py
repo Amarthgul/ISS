@@ -26,7 +26,8 @@ from Util.Globals import Channels
 from Workbench.MainWindow import MainWindow
 from Workbench.Optics import (
     Aberrations, DEFAULT_OFFSETS, DefaultFields, ReferenceField, SourceBundle, SourceDistances,
-    Detector, FitDiaphragm, IntegrateSpot, ProjectSpots, SeidelRows, SpectralSamples, SpotTrace, TraceSpots,
+    Detector, FitDiaphragm, IntegrateSpot, ProjectSpots, SeidelRows, SpectralSamples, SpotTrace,
+    TraceComparison, TraceSpots, ZonalTargets,
 )
 from Workbench.Settings import DistanceEditor, LENSES, LoadLens
 
@@ -154,6 +155,77 @@ class OpticsTests(unittest.TestCase):
         self.assertEqual(indices, [1, 2])
         self.assertNotEqual(first.focalLength, second.focalLength)
 
+    def test_comparison_uses_one_launch_and_one_centroid_per_field(self):
+        lens = deepcopy(self.lens)
+        lens.SetAperture(2, useDiaphragm=False)
+        fields = [(4, 17), (0, 0)]
+        launches, outputs = [], []
+        paraxial, geometric = lens.PropagateParaxial, lens.Propagate
+
+        def capture_ideal(incident, matrices):
+            launches.append(incident.value.copy())
+            output = paraxial(incident, matrices)
+            outputs.append(output)
+            return output
+
+        def capture_real(incident):
+            np.testing.assert_array_equal(launches[-1], incident.value)
+            result = geometric(incident)
+            outputs.append(result[0])
+            return result
+
+        with patch.object(lens, "PropagateParaxial", capture_ideal), \
+                patch.object(lens, "Propagate", capture_real):
+            grid = TraceComparison(lens, fields, 1.2, .7, 2048, zonal=(.2, .9))
+        self.assertEqual(len(launches), len(fields))
+        self.assertEqual(grid.images.shape, (2, 2, 160, 160, 3))
+        self.assertAlmostEqual(grid.nominalZ, lens.totalAxialLength + lens.ParaxialBFD(1200))
+        self.assertFalse(np.array_equal(*grid.comparison.sampleIds[0]))
+        for projected in (grid, ProjectSpots(grid, Detector(offset=250))):
+            self.assertIs(projected.comparison, grid.comparison)
+            for i, row in enumerate(projected.rows):
+                for j, (intercept, slope, rgb) in enumerate(row):
+                    rays = outputs[2 * i + j]
+                    np.testing.assert_array_equal(grid.comparison.sampleIds[i][j], rays.GetAoV()[:, 0])
+                    p, v = rays.Position(), rays.Direction()
+                    z = projected.detectorZ
+                    hits = 1000 * (p[:, :2] + (z - p[:, 2:]) * v[:, :2] / v[:, 2:])
+                    energy = rgb.sum(axis=1)
+                    center = np.average(hits, axis=0, weights=energy)
+                    if j == 0:
+                        reference = center
+                    else:
+                        np.testing.assert_allclose(projected.shift[i], center - reference, atol=1e-9)
+                    np.testing.assert_allclose(intercept + z * slope, hits - reference, atol=1e-9)
+                    self.assertLess(np.max(np.abs(hits - reference)), projected.width / 2)
+                    rms = np.sqrt(np.average(((hits - center) ** 2).sum(axis=1), weights=energy))
+                    self.assertAlmostEqual(projected.rms[i, j], rms)
+
+    def test_comparison_conjugates(self):
+        fields = [(0, 12), (-3, 0), (0, 0)]
+        focused = TraceComparison(self.lens, fields, 1.2, 1.2, 2048)
+        np.testing.assert_allclose(focused.rms[:, 0], 0, atol=1e-8)
+        self.assertTrue((focused.rms[:, 1] > 0).all())
+        virtual = TraceComparison(self.lens, fields, 1.2, -2, 2048)
+        self.assertTrue((virtual.rms > 0).all())
+        empty = TraceComparison(self.lens, fields, 1.2, 0, 2048)
+        self.assertTrue(np.isnan(empty.rms).all())
+        self.assertFalse(empty.images.any())
+
+    def test_comparison_zonal_budget_and_outline(self):
+        pupil = deepcopy(self.lens.entrancePupil)
+        points = ZonalTargets(pupil, 2048, (.6, .9))
+        radius = np.linalg.norm(points[:, :2], axis=1) / pupil.clearSemiDiameter
+        bins = 2048 * (radius ** 2 - .6 ** 2) / (.9 ** 2 - .6 ** 2)
+        np.testing.assert_array_equal(np.sort(bins.astype(int)), np.arange(2048))
+        mask = np.zeros((100, 100), dtype=bool)
+        mask[30:70, 30:70] = True
+        pupil.SetPupilShape(mask, cacheSamples=False)
+        points = ZonalTargets(pupil, 2048, (.6, .9))
+        self.assertEqual(points.shape, (2048, 3))
+        extent = np.max(np.abs(points[:, :2]), axis=1) / pupil.clearSemiDiameter
+        self.assertTrue(((extent >= .6 * .4) & (extent <= .9 * .4)).all())
+
     def test_detector_region(self):
         # A ray just outside the negative edge must not round into pixel zero.
         xy = np.array([[-50, 0], [-50.01, 0], [50, 0], [0, -51], [0, 100]])
@@ -192,6 +264,72 @@ class WindowTests(unittest.TestCase):
     def setUpClass(cls):
         os.environ["QT_QPA_PLATFORM"] = "offscreen"
         cls.app = QApplication.instance() or QApplication([])
+
+    def test_comparison_columns_zones_and_export(self):
+        with tempfile.TemporaryDirectory() as directory:
+            prefs = QSettings(str(Path(directory) / "workspace.ini"), QSettings.IniFormat)
+            with patch("Workbench.MainWindow.QSettings", return_value=prefs):
+                window = MainWindow()
+            window.show()
+            menu = next(item.menu() for item in window.menuBar().actions() if item.text() == "&Analysis")
+            action = next(item for item in menu.actions() if item.text() == "Spot comparison")
+            action.trigger()
+            panel = window.comparison
+            while panel.running:
+                QTest.qWait(20)
+            self.assertTrue(window.comparisonDock.isVisible())
+            self.assertEqual(panel.source.currentIndex(), 2)
+            self.assertEqual(panel.grid.distances, (1.2,))
+            self.assertEqual(panel.grid.rms.shape, (5, 2))
+            self.assertEqual(panel.grid.comparison.zonal, (0, 1))
+            original = window.spots.grid
+            window.settings.focus.setValue(2)
+            window.settings.AddField()
+            window.settings.aperture.setValue(4)
+
+            def edit(editor):
+                editor.count.setValue(2)
+                editor.table.cellWidget(0, 0).setValue(-.75)
+                return editor.Accepted
+
+            with patch.object(DistanceEditor, "exec", edit):
+                window.spots.EditDistances()
+            self.assertEqual(panel.source.count(), 2)
+            self.assertEqual(panel.source.itemData(0), 1.25)
+            panel.inner.setValue(.6)
+            panel.outer.setValue(.9)
+            panel.samples.setCurrentIndex(0)
+            self.assertTrue(panel.stale)
+            panel.source.setCurrentIndex(0)
+            panel.source.activated.emit(0)
+            while panel.running:
+                QTest.qWait(20)
+            self.assertFalse(panel.stale)
+            self.assertIs(window.spots.grid, original)
+            self.assertEqual(panel.grid.distances, (1.25,))
+            self.assertEqual(panel.grid.comparison.zonal, (.6, .9))
+            self.assertEqual(panel.grid.rms.shape, (6, 2))
+            self.assertEqual(len(panel.figure.axes[0].images), 12)
+            self.assertIn("Zone 0.6–0.9", panel.figure.texts[1].get_text())
+            self.assertIn("diaphragmL", panel.iris)
+            traced = panel.grid
+            panel.offset.setValue(50)
+            while panel.running:
+                QTest.qWait(20)
+            self.assertIs(panel.grid.rows, traced.rows)
+            self.assertAlmostEqual(panel.grid.detectorZ, traced.nominalZ + .05)
+            panel.canvas.draw()
+            ax = panel.figure.axes[0]
+            self.assertIn("Paraxial", [label.get_text() for label in ax.texts])
+            x, y = ax.transData.transform((1.5, 5.5))
+            panel.Hover(MouseEvent("motion_notify_event", panel.canvas, x, y))
+            self.assertIn("Geometric", panel.message.text())
+            path = Path(directory) / "comparison.png"
+            panel.SaveFigure(path)
+            self.assertGreater(path.stat().st_size, 1000)
+            window.DefaultLayout()
+            self.assertTrue(window.comparisonDock.isHidden())
+            window.close()
 
     def test_controls_docks_and_exports(self):
         with tempfile.TemporaryDirectory() as directory:

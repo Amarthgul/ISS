@@ -8,7 +8,10 @@ from PyQt5.QtWidgets import QGridLayout, QLabel, QMenu, QPushButton, QSpinBox, Q
 
 from Util.Analysis import SurfaceData as SD
 from . import Plots
-from .Optics import Aberrations, DEFAULT_OFFSETS, Detector, ProjectSpots, ReferenceField, SourceDistances, TraceSpots
+from .Optics import (
+    Aberrations, DEFAULT_OFFSETS, Detector, ProjectSpots, ReferenceField,
+    SourceDistances, TraceComparison, TraceSpots,
+)
 from .Settings import DistanceEditor
 from .Widgets import Button, Choice, FigurePanel, Number
 
@@ -175,17 +178,24 @@ class AnalysisPanel(FigurePanel):
 
 class SpotPanel(FigurePanel):
     finished = pyqtSignal(object)
+    columnsChanged = pyqtSignal()
 
-    def __init__(self, settings, aperture):
+    def __init__(self, settings, aperture, throughFocus=None):
         super().__init__()
         self.settings = settings
         self.aperture = aperture
-        self.offsets = DEFAULT_OFFSETS
-        self.updateButton = Button("Update spots", lambda: self.Calculate())
+        self.throughFocus = throughFocus
+        self.updateLabel = "Compare spots" if throughFocus else "Update spots"
+        self.updateButton = Button(self.updateLabel, lambda: self.Calculate())
         self.updateButton.setObjectName("primary")
-        self.columns = Button("5 columns…", self.EditDistances)
         self.tools.addWidget(self.updateButton)
-        self.tools.addWidget(self.columns)
+        if throughFocus is None:
+            self.offsets = DEFAULT_OFFSETS
+            self.columns = Button("5 columns…", self.EditDistances)
+            self.tools.addWidget(self.columns)
+        else:
+            self.tools.addWidget(Button("Columns…", throughFocus.EditDistances))
+            self.AddComparisonControls()
         self.fit = Button("Fit", self.Fit)
         self.fit.setToolTip("Show the full spot grid (double-click the diagram)")
         self.tools.addWidget(self.fit)
@@ -207,7 +217,7 @@ class SpotPanel(FigurePanel):
         self.pixels.setToolTip("Pixel count along each side of one square detector")
         self.region = Number(0, 0, 100000, 2, 25)
         self.region.setSpecialValueText("Auto")
-        self.region.setToolTip("Full width around each centroid. Set to zero to fit the grid automatically.")
+        self.region.setToolTip("Full cell width. Set to zero to fit all spots automatically.")
         self.exposure = Number(0, -16, 16, 2, .5)
         self.exposure.setToolTip("Each additional stop doubles the light before display compression.")
         controls = QGridLayout()
@@ -219,7 +229,7 @@ class SpotPanel(FigurePanel):
             controls.addWidget(box, 1, column)
             controls.setColumnStretch(column, 1)
             box.valueChanged.connect(self.AdjustDetector)
-        self.layout().insertLayout(1, controls)
+        self.layout().insertLayout(2 if throughFocus else 1, controls)
         self.running = False
         self.samples.currentIndexChanged.connect(self.MarkStale)
         self.finished.connect(self.Finish, Qt.QueuedConnection)
@@ -228,6 +238,46 @@ class SpotPanel(FigurePanel):
         aperture.changed.connect(self.MarkStale)
         self.zoom = 1
         self.drag = None
+        self.grid = None
+        self.setEnabled(False)
+
+    def AddComparisonControls(self):
+        self.source = Choice([])
+        self.source.setToolTip("Through-focus column, distance from the lens and offset from focus")
+        self.inner = Number(0, 0, .999, step=.05)
+        self.outer = Number(1, .001, 1, step=.05)
+        for box in (self.inner, self.outer):
+            box.setToolTip("Normalized entrance-pupil height, measured relative to the blade outline")
+            box.valueChanged.connect(self.MarkStale)
+        self.inner.valueChanged.connect(lambda value: self.outer.setMinimum(value + .001))
+        self.outer.valueChanged.connect(lambda value: self.inner.setMaximum(value - .001))
+        controls = QGridLayout()
+        controls.setVerticalSpacing(2)
+        for column, (label, box) in enumerate((
+                ("Column · from lens (offset)", self.source), ("Inner height", self.inner),
+                ("Outer height", self.outer))):
+            controls.addWidget(QLabel(label), 0, column)
+            controls.addWidget(box, 1, column)
+            controls.setColumnStretch(column, 1 if column else 2)
+        self.layout().insertLayout(1, controls)
+        self.RefreshColumns()
+        self.throughFocus.columnsChanged.connect(self.RefreshColumns)
+        self.throughFocus.columnsChanged.connect(self.MarkStale)
+        self.settings.focus.valueChanged.connect(self.RefreshColumns)
+        self.source.activated.connect(self.updateButton.click)
+
+    def RefreshColumns(self):
+        offsets = self.throughFocus.offsets
+        distances = SourceDistances(self.settings.focus.value(), offsets)
+        index = self.source.currentIndex()
+        if index < 0 or index >= len(offsets):
+            index = min(range(len(offsets)), key=lambda i: abs(offsets[i]))
+        self.source.clear()
+        for i, (distance, offset) in enumerate(zip(distances, offsets)):
+            self.source.addItem(f"{i + 1}  ·  {distance:g} m  ({offset:+g} m)", distance)
+        self.source.setCurrentIndex(index)
+
+    def ConnectCanvas(self):
         self.canvas.mpl_connect("resize_event", self.Resize)
         self.canvas.mpl_connect("scroll_event", self.Zoom)
         self.canvas.mpl_connect("button_press_event", self.Press)
@@ -291,6 +341,7 @@ class SpotPanel(FigurePanel):
             self.offsets = editor.Offsets()
             self.columns.setText(f"{len(self.offsets)} columns…")
             self.MarkStale()
+            self.columnsChanged.emit()
         editor.deleteLater()
 
     def MarkStale(self):
@@ -314,7 +365,8 @@ class SpotPanel(FigurePanel):
             radius = self.grid.rms[i, j]
             value = f"{radius:.2f} µm RMS" if math.isfinite(radius) else "No spot"
             prefix = "Previous · " if self.stale else ""
-            self.message.setText(f"{prefix}Field {i + 1}  ·  {self.grid.distances[j]:g} m  ·  {value}")
+            column = ("Paraxial", "Geometric")[j] if self.grid.comparison else f"{self.grid.distances[j]:g} m"
+            self.message.setText(f"{prefix}Field {i + 1}  ·  {column}  ·  {value}")
         else:
             self.message.setText(self.hint)
 
@@ -329,6 +381,8 @@ class SpotPanel(FigurePanel):
     def Submit(self, label, operation, *args):
         self.running = True
         self.updateButton.setEnabled(False)
+        if self.throughFocus:
+            self.source.setEnabled(False)
         self.updateButton.setText(label)
         task = self.settings.worker.submit(operation, *args)
         task.add_done_callback(self.finished.emit)
@@ -344,14 +398,22 @@ class SpotPanel(FigurePanel):
                             f"f{state.aperture.value():g}_max{self.aperture.nominal.value():g}_"
                             f"{label}_focus{focus:g}m_Spots")
         samples = self.samples.currentData()
-        args = state.angles, focus, SourceDistances(focus, self.offsets), samples, self.DetectorSettings()
+        if self.throughFocus:
+            operation = TraceComparison
+            distance = self.source.currentData()
+            zonal = self.inner.value(), self.outer.value()
+            args = state.angles, focus, distance, samples, self.DetectorSettings(), zonal
+            self.pendingName += f"_Comparison_{distance:g}m_zone{zonal[0]:g}-{zonal[1]:g}"
+        else:
+            operation = TraceSpots
+            args = state.angles, focus, SourceDistances(focus, self.offsets), samples, self.DetectorSettings()
         self.stale = False
         if background:
-            self.Submit("Tracing…", TraceSpots, self.aperture.lens, *args)
+            self.Submit("Tracing…", operation, self.aperture.lens, *args)
         else:
             if self.aperture.task is not None:
                 self.aperture.task.result()
-            self.Draw(TraceSpots(self.aperture.lens, *args))
+            self.Draw(operation(self.aperture.lens, *args))
 
     def Finish(self, task):
         grid = task.result()
@@ -362,10 +424,15 @@ class SpotPanel(FigurePanel):
             return
         self.running = False
         self.updateButton.setEnabled(True)
-        self.updateButton.setText("Update spots")
+        self.updateButton.setText(self.updateLabel)
+        if self.throughFocus:
+            self.source.setEnabled(True)
         self.Draw(grid)
 
     def Draw(self, grid):
+        if self.grid is None:
+            self.ConnectCanvas()
+            self.setEnabled(True)
         self.grid = grid
         self.focus = self.pendingFocus
         self.title = self.pendingTitle
@@ -378,8 +445,11 @@ class SpotPanel(FigurePanel):
             self.Fit()
         else:
             self.SetView(self.origin, self.zoom)
-        self.canvas.setMinimumSize(max(430, 80 + 73 * len(grid.distances)),
-                                   145 + 67 * len(grid.fields))
+        if grid.comparison:
+            self.canvas.setMinimumSize(470, 195 + 74 * len(grid.fields))
+        else:
+            self.canvas.setMinimumSize(max(430, 80 + 73 * len(grid.distances)),
+                                       145 + 67 * len(grid.fields))
         self.Resize()
         self.filename = f"{self.pendingName}_{grid.detector.pixels}px"
         self.Status()

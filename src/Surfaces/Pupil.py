@@ -215,6 +215,11 @@ class Pupil(VirtualSurface):
             return samples[(heights >= minHeight * self.clearSemiDiameter) &
                            (heights <= maxHeight * self.clearSemiDiameter)]
 
+        return self.FilterShapedZone(samples, minHeight, maxHeight)
+
+
+    def FilterShapedZone(self, samples, minHeight, maxHeight):
+        """Keep points between two scaled blade outlines inside the open pupil."""
         # Inverse-map coordinates to scale the image without resampling it.
         gray = bd.asarray(self._alphaShape, dtype=float)
         if gray.ndim == 3:

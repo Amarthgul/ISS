@@ -290,7 +290,7 @@ def ISSphericalTest():
     from Util.Globals import RefreshRNG
     from Imagers.PDA import PDA
 
-    lens = LensFromZmx(RectPath(r"resources/Zmx/SummicronM50f2.zmx")).GetLens() # Batis85f1.8 Helios-44 Vivitar28mmf2Pt
+    lens = LensFromZmx(RectPath(r"resources/Zmx/RetinaHeligon35f5.6.zmx")).GetLens() # Batis85f1.8 Helios-44 Vivitar28mmf2Pt
     # lens = ZeissHologon15mmf8()
     lens.AddSurfaceDefect()
 
@@ -324,7 +324,7 @@ def ISSphericalTest():
 
     RefreshRNG(3452345)
     # Render the scene into an image
-    IS.Render(focusDistance=1350, renderTime=32*60, fileName="Summicro50M_32min", realTimeUpdate=False, flareGlare=False)
+    IS.Render(focusDistance=880, renderTime=48*60, fileName="RetinaRod35_48min", realTimeUpdate=False, flareGlare=False)
     # IS.SpotGrid(objectDistance=1500, focusDistance=1500, renderTime=4*60, fileName="SummicronNewPDF")
     # IS.T_Lightfield(maxRayCount=300000, fileName="docs/LightFieldJupiter.lfb")
     # IS.RenderFlareOnly(focusDistance=1000, renderTime= 40 * 60, fileName="AnamorphicBlueShort", realTimeUpdate=False, flareGlare=True)
