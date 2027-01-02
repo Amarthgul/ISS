@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Small Web Apps</title>
+<style>
+  * { box-sizing: border-box }
+  body { margin: 0; background: #f5f8fa; color: #172b3e; font: 16px/1.5 "Segoe UI", system-ui, sans-serif }
+  main { width: min(1120px, 92%); margin: clamp(36px, 7vw, 88px) auto }
+  h1, h2, p { margin: 0 }
+  h1 { font-size: clamp(30px, 4vw, 42px); letter-spacing: -.04em; font-weight: 650 }
+  .apps { margin: 26px 0; padding: 0; list-style: none; display: grid; gap: 22px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 330px), 1fr)) }
+  .app { display: block; height: 100%; color: inherit; text-decoration: none; overflow: hidden; border-radius: 16px; border: 1px solid #dce5eb; background: white; box-shadow: 0 2px 6px #21384a08 }
+  .app:hover, .app:focus-visible { border-color: #4aa7ad; box-shadow: 0 6px 20px #163b4b10 }
+  .preview { display: block; width: 100%; background: radial-gradient(circle, #cce2e5 1px, transparent 1.2px) center / 16px 16px, #eef9fa; border-bottom: 1px solid #dce5eb }
+  .description { padding: 20px 22px 24px }
+  .category { font-size: 13px; font-weight: 600; color: #007a80 }
+  h2 { display: flex; align-items: center; justify-content: space-between; font-size: 21px; letter-spacing: -.025em; font-weight: 630; margin: 4px 0 6px }
+  h2::after { content: "→"; color: #007a80 }
+  p { color: #566c7f; font-size: 15px }
+</style>
+</head>
+<body>
+<main>
+  <h1>Small Web Apps</h1>
+  <ul class="apps">
+    <li>
+      <a class="app" href="Apps/CylindricalTiltSag.html">
+        <svg class="preview" viewBox="0 0 360 184" aria-hidden="true">
+          <g stroke="#528591" stroke-linejoin="round" stroke-width="1.3">
+            <path d="M66 94L143 17Q212 63 294 55L217 132Q135 140 66 94Z" fill="#e1f1f3"/>
+            <path d="M66 94Q135 140 217 132V162L66 124Z" fill="#bcdde2"/>
+            <path d="M217 132L294 55V85L217 162Z" fill="#96c5ce"/>
+          </g>
+          <path d="M94 96Q165 99 266 71L266 91L94 116Z" fill="#fa984f" fill-opacity=".29" stroke="#dc6926" stroke-dasharray="3 3"/>
+          <g stroke="#ed681f" stroke-width="2.6" fill="white">
+            <path d="M94 96Q165 99 266 71" fill="none"/>
+            <circle cx="94" cy="96" r="4.5"/><circle cx="266" cy="71" r="4.5"/>
+          </g>
+        </svg>
+        <div class="description">
+          <span class="category">Optics</span>
+          <h2>Cylindrical lens sag</h2>
+          <p>Rotate a section through a plano-concave lens and compare its sag and optical power at different angles.</p>
+        </div>
+      </a>
+    </li>
+    <li>
+      <a class="app" href="Apps/PowerPupil.html">
+        <svg class="preview" viewBox="0 0 360 184" aria-hidden="true">
+          <path d="M28 92H332" stroke="#528591" stroke-dasharray="5 4"/>
+          <g fill="#bcdde2" stroke="#528591" stroke-width="1.5">
+            <path d="M104 28Q66 92 104 156Q142 92 104 28Z"/>
+            <path d="M234 44Q208 92 234 140Q260 92 234 44Z"/>
+          </g>
+          <path d="M174 35V61m-8 0h16M174 149V123m-8 0h16" stroke="#345964" stroke-width="4"/>
+          <path d="M36 44H104L234 73L315 92L234 111L104 140H36" fill="#fa984f" fill-opacity=".16"/>
+          <path d="M36 44H104L234 73L315 92L234 111L104 140H36M36 68H104L234 82.5L315 92L234 101.5L104 116H36" fill="none" stroke="#ed681f" stroke-width="2"/>
+        </svg>
+        <div class="description">
+          <span class="category">Optics</span>
+          <h2>Power &amp; pupils</h2>
+          <p>Adjust lens groups on either side of the stop to explore focal length, pupil size and position, and vignetting.</p>
+        </div>
+      </a>
+    </li>
+    <li>
+      <a class="app" href="Flange/FlangeNode.html">
+        <svg class="preview" viewBox="0 0 360 184" aria-hidden="true">
+          <g fill="none" stroke="#528591" stroke-width="2">
+            <path d="M76 93L155 43L274 68L199 139L76 93L274 68M155 43L199 139"/>
+            <path d="M76 93L155 43L274 68" stroke="#ed681f" stroke-width="3"/>
+            <g fill="#bcdde2">
+              <circle cx="76" cy="93" r="22"/><circle cx="155" cy="43" r="16"/>
+              <circle cx="274" cy="68" r="25"/><circle cx="199" cy="139" r="19"/>
+            </g>
+            <g fill="white">
+              <circle cx="76" cy="93" r="14"/><circle cx="155" cy="43" r="9"/>
+              <circle cx="274" cy="68" r="16"/><circle cx="199" cy="139" r="12"/>
+            </g>
+          </g>
+        </svg>
+        <div class="description">
+          <span class="category">Camera systems</span>
+          <h2>Flange network</h2>
+          <p>Compare flange distances across camera systems and explore which adapters connect different lens mounts.</p>
+        </div>
+      </a>
+    </li>
+  </ul>
+</main>
+</body>
+</html>

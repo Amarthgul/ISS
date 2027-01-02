@@ -1226,7 +1226,7 @@ const adapters = {
   },
 
   "Icarex BM": {
-    "Leica M": { line: "solid", product: null, url: null, note: null },
+    "Leica M": { line: "solid", product: null, url: null, note: "No known adapter has rangefinder coupling, although it can be achieve by routing to Canon EF (only works for 50mm)." },
     "Canon EF": { line: "solid", product: null, url: null, note: null },
     "Canon RF": { line: "solid", product: null, url: null, note: null },
     "Canon EFM": { line: "solid", product: null, url: null, note: null },

@@ -1,0 +1,598 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cylindrical lens sag · Optics Lab</title>
+<style>
+  :root {
+    font: 16px/1.45 "Segoe UI", system-ui, sans-serif;
+    color: #172b3e;
+    background: #f5f8fa;
+    --line: #dce5eb;
+    --muted: #566c7f;
+    --teal: #007a80;
+    --orange: #e96320;
+    --ink-orange: #ba460d;
+  }
+  * { box-sizing: border-box }
+  body, h1, h2, p { margin: 0 }
+  button, input { font: inherit; color: inherit }
+  button, a, summary { cursor: pointer; touch-action: manipulation }
+  button { background: none; border: 0; padding: 0 }
+  a { color: inherit; text-decoration: none }
+  :focus-visible { outline: 3px solid #1485b0; outline-offset: 3px }
+  .row, button, .brand, nav a, h2 { display: flex; align-items: center; gap: 9px }
+  .between { justify-content: space-between }
+  .icon { width: 18px; height: 18px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round }
+  .wrap { width: min(1216px, 93%); margin: auto }
+  header { background: white; border-bottom: 1px solid var(--line) }
+  nav { height: 66px }
+  .brand { font-size: 19px; font-weight: 680; letter-spacing: -.6px }
+  nav .links { gap: 24px }
+  nav .links, .reset { font-size: 14px; font-weight: 550; color: #41576a }
+  nav .links > :hover, .reset:hover { color: var(--teal) }
+  nav .links a { border-left: 1px solid var(--line); padding-left: 24px }
+  .intro { margin: 30px 0 24px }
+  h1 { font-size: clamp(28px, 3vw, 36px); letter-spacing: -.04em; font-weight: 650; line-height: 1.2 }
+  .intro p { color: var(--muted); font-size: 15px; margin-top: 7px }
+  .reset, .field, .play {
+    border: 1px solid #cedae2; border-radius: 8px; background: white;
+    box-shadow: 0 1px 2px #172b3e08; padding: 8px 14px;
+  }
+  .reset:hover, .play:hover { border-color: #9abcc5; background: #f5fafb }
+  .dashboard { display: grid; grid-template-columns: 1.48fr 1fr; gap: 20px }
+  .card { min-width: 0; background: white; border-radius: 16px; border: 1px solid var(--line); box-shadow: 0 2px 6px #21384a05, 0 1px 2px #21384a05 }
+  .viewer { display: flex; flex-direction: column; grid-row: span 2; overflow: hidden }
+  .head { padding: 20px 24px 0 }
+  h2, .angle-label { font-size: 17px; font-weight: 630; letter-spacing: -.025em }
+  h2 .icon { color: var(--teal); width: 21px; height: 21px }
+  .tabs { background: #eef3f6; padding: 3px; border-radius: 9px; gap: 0 }
+  .tabs button { font-size: 13px; font-weight: 600; color: var(--muted); padding: 6px 13px; border-radius: 7px }
+  .tabs [aria-pressed=true] { color: #143747; background: white; box-shadow: 0 1px 4px #1a385525 }
+  .stage { position: relative; flex: 1; min-height: 330px; margin: 4px 0 0; isolation: isolate }
+  .stage::before {
+    content: ""; position: absolute; inset: 0; z-index: -1;
+    background: radial-gradient(circle, #dce6ec 1px, transparent 1.2px) center / 20px 20px;
+    mask-image: linear-gradient(transparent, black 14%, black 86%, transparent);
+  }
+  svg { display: block }
+  .graphic { width: 100%; user-select: none; overflow: visible; font-variant-numeric: tabular-nums }
+  #lens { position: absolute; height: 100%; overflow: hidden; touch-action: pan-y }
+  #handles { cursor: grab; touch-action: none }
+  #handles:active { cursor: grabbing }
+  .hint { justify-content: center; margin: 0 0 18px; color: var(--muted); font-size: 13px; gap: 6px }
+  .controls { border-top: 1px solid var(--line); padding: 18px 26px 21px }
+  .field { font-variant-numeric: tabular-nums; gap: 2px; padding: 6px 10px; height: 39px }
+  .field input { width: 4em; border: none; background: transparent; padding: 0; text-align: right; font-weight: 600; appearance: textfield }
+  .field input::-webkit-inner-spin-button, .field input::-webkit-outer-spin-button { appearance: none }
+  .field:focus-within { outline: 2px solid #1485b0 }
+  .field input:focus { outline: none }
+  .field.angle { font-size: 18px; color: var(--ink-orange); border-color: #f1d0bc; background: #fff9f5; font-weight: 600 }
+  #angle { width: 2.6em }
+  .play { height: 39px; width: 39px; justify-content: center; padding: 0 }
+  .play .icon { fill: currentColor; width: 16px }
+  .slider { width: 100%; appearance: none; margin: 14px 0 0; height: 24px; cursor: pointer; display: block; background: transparent; --track: linear-gradient(to right, var(--orange) var(--progress), #e1e8ed var(--progress)) }
+  .slider::-webkit-slider-runnable-track { height: 6px; background: var(--track); border-radius: 5px }
+  .slider::-moz-range-track { height: 6px; background: var(--track); border-radius: 5px }
+  .slider::-webkit-slider-thumb { appearance: none; width: 21px; height: 21px; margin-top: -7.5px; background: var(--orange); border-radius: 50%; border: 3px solid white; box-shadow: 0 0 0 1px #e9632040, 0 2px 5px #90491f50 }
+  .slider::-moz-range-thumb { width: 15px; height: 15px; background: var(--orange); border-radius: 50%; border: 3px solid white; box-shadow: 0 2px 5px #90491f50 }
+  .ticks { display: flex; justify-content: space-between; margin: 3px 10.5px 0; color: var(--muted) }
+  .ticks button { font-size: 13px; flex-direction: column; width: 36px; margin-inline: -18px; gap: 4px }
+  .ticks button::before { content: ""; width: 1px; height: 6px; background: #b6c4ce }
+  .ticks button:hover, .ticks [aria-current] { color: var(--ink-orange); font-weight: 650 }
+  .ends { margin-top: 4px; font-size: 13px; color: #344c60; font-weight: 550 }
+  .tag { font-size: 13px; font-weight: 600; background: #e8f7f6; color: #006f74; padding: 4px 10px; border-radius: 6px; font-variant-numeric: tabular-nums }
+  .tag.section { color: var(--ink-orange); background: #fff1e8 }
+  .section::before { content: ""; display: inline-block; vertical-align: middle; width: 17px; border-top: 2px solid var(--orange); margin: 0 7px 2px 0 }
+  .plot { margin: 6px 20px 14px }
+  .metrics { display: grid; grid-template-columns: 1fr 1fr; border-top: 1px solid var(--line); padding: 18px 0 21px; margin: 0 24px }
+  .metrics > div + div { border-left: 1px solid var(--line); padding-left: 22px }
+  .metrics p { font-size: 14px; color: var(--muted); font-weight: 500; margin-bottom: 3px }
+  .value { color: var(--muted); font-size: 17px; font-weight: 500; line-height: 1.25; white-space: nowrap }
+  .value span { font-size: clamp(25px, 2.6vw, 33px); font-weight: 630; letter-spacing: -.035em; font-variant-numeric: tabular-nums; color: var(--teal) }
+  #sag { color: #d65313 }
+  .graph { margin: 14px 22px 16px }
+  #chart { cursor: crosshair; touch-action: pan-y }
+  .settings { margin: 20px 0 32px }
+  summary { display: flex; align-items: center; padding: 19px 24px; gap: 20px; list-style: none }
+  summary::-webkit-details-marker { display: none }
+  summary .chevron { margin-left: auto }
+  details[open] .chevron { transform: rotate(180deg) }
+  #specs { font-size: 14px; color: var(--muted) }
+  .parameters { border-top: 1px solid var(--line); display: grid; grid-template-columns: repeat(4,1fr); gap: 20px; padding: 20px 24px 24px; font-size: 14px }
+  .parameters .field { margin-top: 6px; justify-content: space-between; color: var(--muted) }
+  .parameters input { text-align: left; color: #172b3e; flex: 1; min-width: 0 }
+  dialog { border: 0; color: inherit; border-radius: 16px; padding: 26px; width: min(92%, 540px); box-shadow: 0 20px 80px #12213733 }
+  dialog::backdrop { background: #10253860 }
+  dialog h2 { font-size: 22px }
+  dialog p { margin-top: 15px; font-size: 15px; color: #40586b }
+  .formula { background: #ecf8f8; padding: 10px 12px; color: #12646b; font-size: 16px; border-radius: 6px; font-weight: 550 }
+  @media(min-width: 761px) and (max-height: 830px) {
+    nav { height: 55px }
+    .intro { margin: 18px 0 }
+    h1 { font-size: 30px }
+    .head { padding-top: 15px }
+    .plot, .graph { width: min(91%, 390px); margin: 6px auto 10px }
+    .metrics { padding-block: 12px }
+    .controls { padding-block: 12px 14px }
+    .stage { min-height: 305px }
+    .hint { margin-bottom: 10px }
+  }
+  @media(max-width: 960px) {
+    .dashboard { grid-template-columns: 1.2fr 1fr; gap: 14px }
+    .head { padding: 16px 16px 0 }
+    .metrics { margin: 0 16px }
+    .metrics > div + div { padding-left: 14px }
+    .graph, .plot { margin-inline: 14px }
+    .stage { min-height: 290px }
+    .controls { padding-inline: 20px }
+    .parameters { grid-template-columns: repeat(2, 1fr) }
+    #specs { font-size: 12px }
+  }
+  @media(max-width: 760px) {
+    .wrap { max-width: 580px }
+    nav { height: 56px }
+    nav .links { gap: 14px }
+    nav .links a { padding-left: 14px }
+    .brand { font-size: 17px; gap: 6px }
+    .intro { margin: 22px 0 16px; align-items: start; position: relative }
+    .intro p { font-size: 14px }
+    .reset { position: absolute; top: 0; right: 0; padding: 7px }
+    .reset span, #specs { display: none }
+    .dashboard { grid-template-columns: 1fr }
+    .stage { min-height: 0; flex: auto; aspect-ratio: 1.62 }
+    .hint { font-size: 12px; margin-bottom: 13px }
+    .controls { padding: 14px 17px 16px }
+    .metrics { padding: 14px 0 }
+    .value span { font-size: 28px }
+    .settings { margin-top: 14px }
+    summary, .parameters { padding: 16px }
+  }
+  @media(max-width: 480px) {
+    #lens text { font-size: 21px }
+    #profile text { font-size: 17px }
+    #chart text { font-size: 15px }
+    nav button span { display: none }
+    nav button .icon { width: 21px; height: 21px }
+    h1 { font-size: clamp(22px,6.6vw,28px) }
+    .tabs button { padding: 6px 10px }
+    h2, .angle-label { font-size: 16px }
+    .tag { font-size: 12px; padding: 4px 7px }
+    .parameters { grid-template-columns: 1fr }
+    .value span { font-size: 24px }
+  }
+</style>
+</head>
+<body>
+<header>
+  <nav class="wrap row between">
+    <div class="brand">
+      <svg width="35" height="35" viewBox="0 0 36 36" aria-hidden="true">
+        <g transform="rotate(32 18 18)">
+          <ellipse cx="12" cy="18" rx="8" ry="15" fill="#6ed4d6"/>
+          <ellipse cx="23" cy="18" rx="8" ry="15" fill="#00888f"/>
+          <path d="M17.5 7.1a8 15 0 0 1 0 21.8 8 15 0 0 1 0-21.8" fill="#10465a"/>
+        </g>
+      </svg>
+      Optics Lab
+    </div>
+    <div class="row links">
+      <button id="help" aria-label="How it works">
+        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M9 9a3 3 0 1 1 4.5 2.6Q12 12.4 12 14m0 3h.01"/></svg>
+        <span>How it works</span>
+      </button>
+      <a href="../WebApps.html">
+        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+        All apps
+      </a>
+    </div>
+  </nav>
+</header>
+<main class="wrap">
+  <div class="intro row between">
+    <div>
+      <h1>Cylindrical lens sag</h1>
+      <p>Rotate the cross section to explore sag and optical power in a plano-concave cylindrical lens.</p>
+    </div>
+    <button class="reset" id="reset" aria-label="Reset to defaults">
+      <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4v6h6M3.3 10a9 9 0 1 1 1 7"/></svg>
+      <span>Reset</span>
+    </button>
+  </div>
+  <div class="dashboard">
+    <section class="card viewer">
+      <div class="head row between">
+        <h2><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m12 2 9 5v10l-9 5-9-5V7zM3 7l9 5 9-5m-9 5v10"/></svg>Lens view</h2>
+        <div class="tabs row" role="group" aria-label="Lens projection">
+          <button id="perspective" aria-pressed="true">3D view</button>
+          <button id="top" aria-pressed="false">Top view</button>
+        </div>
+      </div>
+      <div class="stage">
+        <svg class="graphic" id="lens" viewBox="0 0 700 410" role="img" aria-label="Plano-concave cylindrical glass lens with a rotating orange section"></svg>
+      </div>
+      <p class="hint row">
+        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 11V5a1.6 1.6 0 0 1 3.2 0v6-3a1.6 1.6 0 0 1 3.2 0v4-2a1.6 1.6 0 0 1 3.2 0v3-1a1.6 1.6 0 0 1 3.2 0v3c0 4-2 7-6 7h-1c-3 0-5-2-6-4l-3-5c-1-2 1-3 2-2l1.2 1z"/></svg>
+        Drag the orange handles to rotate the section
+      </p>
+      <div class="controls">
+        <div class="row between">
+          <label for="angle" class="angle-label">Section angle</label>
+          <div class="row">
+            <div class="field angle"><input type="number" id="angle" min="0" max="90" step="0.1" value="45" inputmode="decimal">°</div>
+            <button class="play" id="play" title="Play angle sweep" aria-label="Play angle sweep">
+              <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path id="playIcon" d="M6 4v16l13-8z"/></svg>
+            </button>
+          </div>
+        </div>
+        <input class="slider" type="range" min="0" max="90" step="0.1" value="45" id="slider" aria-label="Section angle in degrees">
+        <div class="ticks" id="ticks"></div>
+        <div class="row between ends"><span>Power axis</span><span>Non-power axis</span></div>
+      </div>
+    </section>
+    <section class="card">
+      <div class="head row between">
+        <h2><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 5q10 10 20 0v14H2z"/></svg>Cross section</h2>
+        <span class="tag section" id="sectionAngle"></span>
+      </div>
+      <div class="plot">
+        <svg class="graphic" id="profile" viewBox="0 0 430 170" role="img" aria-label="Section profile with edge-to-center sag and aperture width"></svg>
+      </div>
+      <div class="metrics" aria-live="polite">
+        <div><p>Surface sag</p><div class="value"><span id="sag"></span> mm</div></div>
+        <div><p>Optical power</p><div class="value"><span id="power"></span> D</div></div>
+      </div>
+    </section>
+    <section class="card">
+      <div class="head row between">
+        <h2><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3v18h18M6 16c8 0 6-10 15-10"/></svg>Power vs. angle</h2>
+        <span id="fraction" class="tag"></span>
+      </div>
+      <div class="graph">
+        <svg class="graphic" id="chart" viewBox="0 0 430 186" role="img" aria-label="Optical power in diopters from the power axis to the non-power axis"></svg>
+      </div>
+    </section>
+  </div>
+  <details class="card settings">
+    <summary>
+      <h2><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h3m5 0h10M3 12h10m5 0h3M3 18h5m5 0h8"/><circle cx="8.5" cy="6" r="2.4"/><circle cx="15.5" cy="12" r="2.4"/><circle cx="10.5" cy="18" r="2.4"/></svg>Lens parameters</h2>
+      <span id="specs"></span>
+      <svg class="icon chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+    </summary>
+    <div class="parameters">
+      <label>Radius of curvature<div class="field"><input type="number" id="radius" value="50" min="35" max="500" step="0.01"> mm</div></label>
+      <label>Clear aperture<div class="field"><input type="number" id="diameter" value="40" min="20" max="50" step="0.01"> mm</div></label>
+      <label>Center thickness<div class="field"><input type="number" id="thickness" value="4" min="1" max="8" step="0.01"> mm</div></label>
+      <label>Refractive index<div class="field"><input type="number" id="index" value="1.50" min="1.3" max="2" step="0.0001"></div></label>
+    </div>
+  </details>
+</main>
+<dialog id="guide" aria-labelledby="guideTitle">
+  <form method="dialog" class="row between">
+    <h2 id="guideTitle">How it works</h2>
+    <button aria-label="Close"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 5 14 14M5 19 19 5"/></svg></button>
+  </form>
+  <p>The orange line traces a section through the center of the lens. The angle θ is measured in the aperture plane from the curved power axis (0°) toward the straight cylinder axis (90°). The lens stays fixed.</p>
+  <p><strong>Sag</strong> is the height difference between the center and either end of the section. Every section spans the same clear diameter. For half the diameter <i>a</i> and cylinder radius <i>R</i>, the exact sag is</p>
+  <p class="formula">s = R − √(R² − a² cos² θ)</p>
+  <p><strong>Optical power</strong> is the paraxial power within this section, in diopters (D). For glass of index <i>n</i> in air and <i>R</i> in millimeters,</p>
+  <p class="formula">P(θ) = −1000 (n − 1) cos² θ / R</p>
+  <p>At 45° the power is exactly half its value at 0°. Sag is only approximately halved. At 90° the section is flat and both values are zero.</p>
+</dialog>
+<script>
+'use strict';
+const byId = id => document.getElementById(id);
+const rad = Math.PI / 180;
+const state = { angle: 45, top: false };
+const inputs = ['radius', 'diameter', 'thickness', 'index'].map(byId);
+const clamp = (x, min, max) => Math.min(max, Math.max(min, x));
+const round = x => Math.round(x * 100) / 100;
+const percentAt = angle => angle === 90 ? 0 : Math.cos(angle * rad) ** 2;
+const powerAt = angle => -1000 * (state.index - 1) / state.radius * percentAt(angle);
+// Only the coordinate across the cylinder contributes to sag. Rationalize
+// the circular sag formula to preserve small values near the straight axis.
+function sagAt(distance, angle = 0) {
+  const x2 = distance ** 2 * percentAt(angle);
+  return x2 / (state.radius + Math.sqrt(state.radius ** 2 - x2));
+}
+function pathFor(count, sample) {
+  return 'M' + Array.from({length: count + 1}, (_, i) => sample(i / count).join(',')).join(' L');
+}
+function line(a, b, attrs = '') {
+  return `<path d="M${a}L${b}" fill="none" ${attrs}/>`;
+}
+function label(x, y, value, attrs = '') {
+  return `<text x="${x}" y="${y}" text-anchor="middle" ${attrs}>${value}</text>`;
+}
+function gradient(id, colors, direction = '') {
+  return `<linearGradient id="${id}" ${direction}>${colors.map(([pos,color,opacity=1]) =>
+    `<stop offset="${pos}%" stop-color="${color}" stop-opacity="${opacity}"/>`).join('')}</linearGradient>`;
+}
+function svgPoint(svg, event) {
+  return new DOMPoint(event.clientX, event.clientY).matrixTransform(svg.getScreenCTM().inverse());
+}
+
+// Orthographic projection. Lens coordinates are in mm, with z = 0 at the vertex.
+const lens = byId('lens');
+let half, scale, centerY, phi, elevation;
+function project(x, y, z) {
+  const u = x * Math.cos(phi) + y * Math.sin(phi);
+  const v = x * Math.sin(phi) - y * Math.cos(phi);
+  return [round(350 + u * scale), round(centerY + scale * (v * Math.sin(elevation) - z * Math.cos(elevation)))];
+}
+const surface = (x, y) => project(x, y, sagAt(x));
+const base = (x, y) => project(x, y, -state.thickness);
+const along = (angle, distance) => [distance * Math.cos(angle * rad), distance * Math.sin(angle * rad)];
+const onLens = (angle, distance) => surface(...along(angle, distance));
+
+function drawGlass() {
+  half = state.diameter / 2;
+  phi = state.top ? 0 : 26 * rad;
+  elevation = state.top ? Math.PI/2 : 32 * rad;
+  const edgeSag = sagAt(half);
+  const height = 2 * half * (Math.cos(phi) + Math.sin(phi)) * Math.sin(elevation)
+    + (state.thickness + edgeSag) * Math.cos(elevation);
+  scale = Math.min(187 / half, (state.top ? 314 : 335) / height);
+  centerY = 203 + (edgeSag - state.thickness) * scale * Math.cos(elevation) / 2;
+  const a = half;
+  const right = surface(a, a), front = surface(a, -a);
+  const A = base(-a, a), B = base(a, a), C = base(a, -a), D = base(-a, -a);
+  const rim = (y, direction=1) => pathFor(80, t => surface((2*t-1)*a*direction, y));
+  const upper = rim(a) + 'L' + rim(-a,-1).slice(1) + 'Z';
+  let glass;
+  if (!state.top) {
+    // Use one matte color per face so the section stands out.
+    glass = `<g stroke="#528591" stroke-linejoin="round" stroke-width="1.6">
+      <path d="${rim(-a)}L${C}L${D}Z" fill="#bcdde2"/>
+      <path d="M${front}L${right}L${B}L${C}Z" fill="#96c5ce"/>
+      <path d="${upper}" fill="#e1f1f3"/>
+    </g>`;
+  } else {
+    const bottom = `M${A}L${B}L${C}L${D}Z`;
+    const [x0,y0] = surface(-a,0), [x1,y1] = surface(a,0);
+    const across = `gradientUnits="userSpaceOnUse" x1="${x0}" y1="${y0}" x2="${x1}" y2="${y1}"`;
+    glass = `<defs>
+      ${gradient('pane', [[0,'#2ea3b6',.6],[3,'#89e3ef',.53],[12,'#dcfaff',.61],[24,'#adedea',.6],
+        [48,'#45bdcb',.48],[68,'#86dee2',.52],[82,'#d7faff',.68],[96,'#83deec',.7],[100,'#2d9fb6',.72]], across)}
+      ${gradient('reflection', [[0,'white',0],[15,'white',.48],[16,'white',.08],[31,'white',0],
+        [40,'white',.12],[41,'white',.44],[52,'white',.16],[69,'#61baca',.06],[100,'#117790',.24]],'x1="0" y1="0" x2="0.9" y2="0.6"')}
+      <filter id="blur" x="-35%" y="-50%" width="180%" height="210%"><feGaussianBlur stdDeviation="13"/></filter>
+      <clipPath id="upper"><path d="${upper}"/></clipPath>
+    </defs>
+    <path d="${bottom}" fill="#186779" opacity=".22" transform="translate(2 12)" filter="url(#blur)"/>
+    <g stroke="#197d94" stroke-linejoin="round" stroke-width="1.4">
+      <path d="${bottom}" fill="#b9f1f8" fill-opacity=".52"/>
+      <path d="${upper}" fill="url(#pane)"/>
+      <path d="${upper}" fill="url(#reflection)"/>
+    </g>
+    <g fill="none" stroke="#fff" stroke-linejoin="round">
+      <path d="${upper}" transform="translate(350 ${centerY}) scale(.987) translate(-350 -${centerY})" stroke-width="1.8" opacity=".74"/>
+    </g>
+    <g clip-path="url(#upper)" stroke="#247f92" stroke-opacity=".20" stroke-width="1" fill="none">`;
+    for (let i=-4; i<=4; i++) {
+      if (!i) continue;
+      const d = a*i/5;
+      glass += line(surface(d,-a), surface(d,a)) + `<path d="${rim(d)}"/>`;
+    }
+    glass += '</g>';
+  }
+  glass += `<path d="${pathFor(160,t=>onLens(360*t,a))}Z" fill="none" stroke="#116b7c" opacity=".44" stroke-dasharray="4 5" stroke-width="1.4"/>`;
+  // Continue the axis guides beyond the glass in the local aperture plane.
+  for (const axis of [0,90]) {
+    const point = f => project(...along(axis, f*a), sagAt(a*clamp(f,-1,1),axis));
+    const length = state.top ? (axis ? 1.12 : 1.35) : (axis ? 1.67 : 1.39);
+    const [x,y] = point(length);
+    glass += `<path d="${pathFor(120,t=>point((2*t-1)*length))}" stroke="#225666" stroke-width="1.9" stroke-dasharray="7 6" fill="none"/>
+      <circle cx="${x}" cy="${y}" r="3.2" fill="#225666"/>`;
+    const tx = axis ? x : Math.min(x+24,630);
+    const ty = axis ? Math.max(22,y-11) : y+26;
+    glass += label(tx, ty, axis ? 'Non-power axis' : 'Power axis',
+      'fill="#284958" font-size="16" font-weight="600" stroke="white" stroke-width="5" paint-order="stroke"');
+  }
+  lens.innerHTML = glass + '<g id="slice"></g>';
+}
+function drawSlice() {
+  const theta = state.angle;
+  const a = half;
+  const start = onLens(theta,-a), end = onLens(theta,a);
+  const trace = pathFor(80,t=>onLens(theta,(2*t-1)*a));
+  const section = trace + 'L' + base(...along(theta,a)) + 'L' + base(...along(theta,-a)) + 'Z';
+  const arc = pathFor(36, t=>onLens(theta*t,a*.46));
+  const [tx,ty] = onLens(theta/2,a*.71);
+  byId('slice').innerHTML = `
+    <path d="${section}" fill="#ff9c46" fill-opacity=".2" stroke="#d7621b" stroke-width="1.4" stroke-dasharray="5 4"/>
+    <path d="${arc}L350,${centerY}Z" fill="#ffad4d" opacity=".35"/>
+    <path d="${arc}" fill="none" stroke="#df5b0d" stroke-width="2.4"/>
+    <path d="${trace}" stroke="white" stroke-opacity=".86" stroke-width="6" fill="none"/>
+    <path d="${trace}" stroke="#f46a1e" stroke-width="3.8" fill="none"/>
+    <circle cx="350" cy="${centerY}" r="4.8" fill="#ce4a0d" stroke="white" stroke-width="2"/>
+    ${theta >= 25 ? label(tx,ty+6,theta+'°','fill="#b74009" font-size="18" font-weight="680" stroke="white" stroke-width="4" paint-order="stroke"') : ''}
+    <g id="handles">
+      ${[start,end].map(([x,y],i)=>`<circle cx="${x}" cy="${y}" r="8" fill="white" stroke="#f0651c" stroke-width="4"/>
+        <circle cx="${x}" cy="${y}" r="23" fill="transparent" data-end="${i ? 1 : -1}"/>`).join('')}
+    </g>`;
+}
+
+function drawProfile() {
+  const scale = Math.min(365/state.diameter, 80/(state.thickness + sagAt(half)));
+  const x = 215 - half*scale, right = 430-x;
+  const bottom = 115, center = bottom - state.thickness*scale;
+  const sag = sagAt(half, state.angle);
+  const y = center - sag*scale;
+  const profile = pathFor(100, t => [round(x+t*(right-x)), round(center-sagAt((2*t-1)*half,state.angle)*scale)]);
+  byId('profile').innerHTML = `<defs>
+    ${gradient('sectionGlass', [[0,'#defafa'],[50,'#b8edf1'],[100,'#85d5df']], 'x1="0" x2="0" y1="0" y2="1"')}
+    ${gradient('shine', [[0,'white',0],[15,'white',.6],[40,'white',0],[90,'white',.4],[100,'white',0]])}
+    </defs>
+    <path d="${profile}L${right} ${bottom}H${x}Z" fill="url(#sectionGlass)" stroke="#238697" stroke-width="1.6"/>
+    <path d="${profile}L${right} ${bottom}H${x}Z" fill="url(#shine)"/>
+    <path d="M${x+2} ${y+4}V${bottom-2}H${right-2}V${y+4}" stroke="white" opacity=".8" fill="none"/>
+    <path d="M${x} ${y}H${right}" fill="none" stroke="#718494" stroke-width="1.4" stroke-dasharray="5 5"/>
+    <path d="${profile}" fill="none" stroke="#ed681f" stroke-width="3.2" stroke-linecap="round"/>
+    <path d="M215 ${y-15}V${center+Math.min(14, bottom-center-1)}" stroke="#d55714" stroke-width="1.6"/>
+    <path d="M211 ${y-7}h8l-4 7z M211 ${center+7}h8l-4 -7z" fill="#d55714"/>
+    ${label(215,y-20,sag === 0 ? 'Zero sag' : 'Sag','fill="#bf4a0f" font-size="15" font-weight="600"')}
+    <g fill="none" stroke="#748697" stroke-width="1.2">
+      <path d="M${x} 122v28M${right} 122v28M${x} 140H178M252 140H${right}"/>
+      <path d="M${x+7} 136l-7 4 7 4M${right-7} 136l7 4-7 4"/>
+    </g>
+    ${label(215,145,state.diameter+' mm','font-size="15" fill="#455e72" font-weight="550"')}`;
+}
+const chart = byId('chart');
+const chartX = angle => 61 + angle*351/90;
+const chartY = angle => 14 + 134*percentAt(angle);
+const signed = (value, places) => (Math.abs(value) < .5*10**(-places) ? 0 : value).toFixed(places).replace('-', '−');
+function drawChart() {
+  let html = `<defs>${gradient('area', [[0,'#55c6c7',.3],[100,'#55c6c7',.04]], 'x1="0" x2="0" y1="0" y2="1"')}</defs>
+    <g font-size="13.5" fill="#526a7c">`;
+  for (let i=0; i<=4; i++) {
+    const y = 14 + i*134/4;
+    const power = powerAt(0)*i/4;
+    html += line([61,y],[412,y], 'stroke="#dbe4e9"') +
+      `<text x="51" y="${y+5}" text-anchor="end">${Number(power.toFixed(2)).toString().replace('-', '−')} D</text>`;
+  }
+  for (let i=0; i<=90; i+=15) {
+    html += line([chartX(i),14],[chartX(i),148], 'stroke="#dbe4e9" stroke-dasharray="3 4"') +
+      label(chartX(i),173,i+'°');
+  }
+  const curve = pathFor(120,t=>[round(chartX(t*90)),round(chartY(t*90))]);
+  chart.innerHTML = html + `</g>
+    <path d="${curve}V148Z" fill="url(#area)"/>
+    <path d="${curve}" stroke="#008388" stroke-width="3" fill="none" stroke-linecap="round"/>
+    <g id="marker"></g>`;
+}
+function render() {
+  const value = state.angle;
+  if (document.activeElement !== byId('angle')) byId('angle').value = value;
+  byId('slider').value = value;
+  byId('slider').style.setProperty('--progress', 100 * value/90 + '%');
+  byId('slider').setAttribute('aria-valuetext', value + ' degrees');
+  for (const tick of byId('ticks').children) {
+    if (+tick.value === value) tick.setAttribute('aria-current','true');
+    else tick.removeAttribute('aria-current');
+  }
+  byId('sectionAngle').textContent = value + '°';
+  byId('sag').textContent = sagAt(half, value).toFixed(3);
+  byId('power').textContent = signed(powerAt(value), 2);
+  byId('fraction').textContent = round(percentAt(value)*100) + '% of full power';
+  const x = chartX(value), y = chartY(value);
+  byId('marker').innerHTML = `<path d="M61 ${y}H${x}V148" stroke="#ec712b" stroke-width="1.5" stroke-dasharray="5 4" fill="none"/>
+    <circle cx="${x}" cy="${y}" r="11" fill="#ff864b" opacity=".2"/>
+    <circle cx="${x}" cy="${y}" r="6.3" stroke="white" stroke-width="2.5" fill="#ef661d"/>`;
+  drawSlice();
+  drawProfile();
+}
+function updateLens() {
+  for (const field of inputs) state[field.id] = field.valueAsNumber;
+  const index = state.index.toLocaleString('en-US', {minimumFractionDigits: 2, maximumFractionDigits: 4});
+  byId('specs').textContent = `Radius ${state.radius} mm　 ·　 Aperture ${state.diameter} mm　 ·　 Thickness ${state.thickness} mm　 ·　 n = ${index}`;
+  byId('top').setAttribute('aria-pressed',state.top);
+  byId('perspective').setAttribute('aria-pressed',!state.top);
+  drawGlass();
+  drawChart();
+  render();
+}
+let frame = null;
+function stopSweep() {
+  if (frame === null) return;
+  cancelAnimationFrame(frame);
+  frame = null;
+  byId('playIcon').setAttribute('d','M6 4v16l13-8z');
+  byId('play').title = 'Play angle sweep';
+  byId('play').setAttribute('aria-label','Play angle sweep');
+}
+byId('play').onclick = () => {
+  if (frame !== null) return stopSweep();
+  byId('playIcon').setAttribute('d','M6 4h4v16H6zM14 4h4v16h-4z');
+  byId('play').title = 'Pause angle sweep';
+  byId('play').setAttribute('aria-label','Pause angle sweep');
+  const start = performance.now(), initial = state.angle;
+  function sweep(time) {
+    const position = (initial + (time-start)*.012) % 180;
+    const next = Math.round((90 - Math.abs(90-position))*10)/10;
+    if (next !== state.angle) { state.angle = next; render(); }
+    frame = requestAnimationFrame(sweep);
+  }
+  frame = requestAnimationFrame(sweep);
+};
+function choose(value) {
+  stopSweep();
+  state.angle = clamp(Math.round(value*10)/10,0,90);
+  render();
+}
+for (let i=0;i<=90;i+=15) {
+  const button = document.createElement('button');
+  button.textContent = i + '°';
+  button.value = i;
+  button.onclick = () => choose(i);
+  byId('ticks').append(button);
+}
+byId('angle').onfocus = stopSweep;
+byId('angle').oninput = e => {
+  if (e.target.value !== '' && e.target.validity.valid) choose(e.target.valueAsNumber);
+};
+byId('angle').onblur = e => {
+  const value = e.target.valueAsNumber;
+  choose(Number.isFinite(value) ? value : state.angle);
+  e.target.value = state.angle;
+};
+byId('slider').oninput = e => choose(e.target.valueAsNumber);
+for (const field of inputs) {
+  field.oninput = () => {
+    if (inputs.every(input => input.value && input.validity.valid)) updateLens();
+  };
+  field.onblur = () => {
+    const value = Number.isFinite(field.valueAsNumber) ? field.valueAsNumber : state[field.id];
+    const bounded = clamp(value,+field.min,+field.max);
+    field.value = (Math.round(bounded / field.step) * field.step).toFixed(field.step.split('.')[1]?.length || 0);
+    updateLens();
+  };
+}
+for (const field of [...inputs,byId('angle')]) {
+  field.onkeydown = e => { if (e.key === 'Enter') field.blur(); };
+}
+byId('top').onclick = () => { state.top = true; updateLens(); };
+byId('perspective').onclick = () => { state.top = false; updateLens(); };
+byId('help').onclick = () => { stopSweep(); byId('guide').showModal(); };
+byId('reset').onclick = () => {
+  stopSweep();
+  for (const field of inputs) field.value = field.defaultValue;
+  state.top = false;
+  state.angle = 45;
+  updateLens();
+};
+
+// An endpoint follows a curved path in the projected view. Select the
+// closest point on that path so dragging stays aligned even at large sags.
+let dragEnd;
+function handleDrag(e) {
+  const {x,y} = svgPoint(lens,e);
+  let nearest = 0, best = Infinity;
+  for (let i=0; i<=900; i++) {
+    const [u,v] = onLens(i/10,dragEnd*half);
+    const d = (x-u)**2 + (y-v)**2;
+    if (d < best) { best = d; nearest = i/10; }
+  }
+  choose(nearest);
+}
+lens.onpointerdown = e => {
+  if (!e.target.dataset.end || !e.isPrimary || e.button !== 0) return;
+  stopSweep();
+  dragEnd = Number(e.target.dataset.end);
+  lens.setPointerCapture(e.pointerId);
+};
+lens.onpointermove = e => { if (lens.hasPointerCapture(e.pointerId)) handleDrag(e); };
+function chartDrag(e) {
+  choose((svgPoint(chart,e).x-chartX(0))*90/351);
+}
+chart.onpointerdown = e => {
+  if (!e.isPrimary || e.button !== 0) return;
+  chart.setPointerCapture(e.pointerId);
+  chartDrag(e);
+};
+chart.onpointermove = e => { if (chart.hasPointerCapture(e.pointerId)) chartDrag(e); };
+updateLens();
+</script>
+</body>
+</html>

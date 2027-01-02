@@ -1,7 +1,9 @@
 // Public page settings. Add acknowledgements as "link label": "URL".
 const SHOW_PURCHASE_LINKS = false;
 const ACKNOWLEDGEMENTS = {
-  "Wikipedia · Flange focal distance": "https://en.wikipedia.org/wiki/Flange_focal_distance"
+  "Wikipedia · Flange focal distance": "https://en.wikipedia.org/wiki/Flange_focal_distance",
+  "Fotodiox adapters": "https://fotodioxpro.com/collections/lens-mount-adapters",
+  "Laina adapters": "https://kongfulaina.com/collections/laina-adapter"
 };
 
 const $ = selector => document.querySelector(selector);
