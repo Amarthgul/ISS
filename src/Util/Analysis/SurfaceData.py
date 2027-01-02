@@ -74,6 +74,8 @@ def PlotSurfaceData(
         SeidelObjectDistance=math.inf,
         SeidelFocusDistance=math.inf,
         DataTrackHeight=None,
+        LeftPadding=0.0,
+        RightPadding=0.0,
 ):
     """
     Plot an optical layout and the tracks selected by ``displayConfig``.
@@ -86,7 +88,9 @@ def PlotSurfaceData(
     overlays. Plane positions use the recorded near-axis intersections and
     are measured from the first vertex. ``PlotTrackLength`` frames every aligned axis
     from the focal point back toward object space. When omitted, the lens total
-    axial track length is used. ``PlotTrackHeight`` optionally fixes the layout
+    axial track length is used. ``LeftPadding`` and ``RightPadding`` extend the
+    visible range of every track by nonnegative distances in millimeters.
+    ``PlotTrackHeight`` optionally fixes the layout
     height in millimeters when it is no greater than half ``PlotTrackLength``.
     ``PlotAllPupilPoints`` draws the complete traced profile for each selected
     pupil instead of its near-axis plane.
@@ -226,6 +230,9 @@ def PlotSurfaceData(
                              showSigned=showSeidelSigned)
 
     _ConfigureAlignment(axes, vertices, plotBounds)
+    if LeftPadding or RightPadding:
+        left, right = layoutAxis.get_xlim()
+        layoutAxis.set_xlim(left - LeftPadding, right + RightPadding)
     _SetLayoutScale(layoutAxis, layoutTrackHeight)
     fig.suptitle("Lens Layout and Surface Data")
     if seidelData is not None:

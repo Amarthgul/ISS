@@ -259,7 +259,12 @@ const adapters = {
     "Hasselblad X": {
       line: "solid", product: "Fotodiox HBV-XCD-SHT",
       url: "https://fotodioxpro.com/products/hbv-xcd-sht",
-      note: "This can be done either by a direct adapter or using a whole V mount camera as the intermediate. The latter would allow flash sync. "
+      note: "This can be done either by a direct adapter or using a whole V mount camera as the intermediate. The latter would allow flash sync. Additionally, some of the adapters supports technical movements and are tilt shift adapters. "
+    },
+    "Hasselblad H": {
+      line: "solid", product: "Fotodiox HBV-XCD-SHT",
+      url: "https://fotodioxpro.com/products/hbv-xcd-sht",
+      note: "Very expensive and bulky since the adapter needs a mechanism to wind the mechanical leaf shutter in V mount lenses. CFE lenses should be used. "
     },
     "Sony E": {
       line: "solid", product: "Fotodiox HBV-SNE-P",
@@ -425,6 +430,11 @@ const adapters = {
       line: "solid", product: "Fotodiox M7-L-FSN",
       url: "https://fotodioxpro.com/products/m7-l-fsn",
       note: "Electronic aperture control is available with compatible Mamiya 7 lenses. Focus manually."
+    },
+    "Hasselblad X": {
+      line: "solid", product: null,
+      url: null,
+      note: "Boryoza version supports aperture exif info."
     }
   },
 
@@ -812,7 +822,17 @@ const adapters = {
     "Arri PL": {
       line: "solid", product: null,
       url: null,
-      note: "The lens has to \"sink\" into the adapter. As such, the applicability is very limited; only some lenses with small rear (such as Helios-44-2) can be fitted in."
+      note: "The lens has to \"sink\" into the adapter. As such, the applicability is very limited; only some lenses with small rear (such as Helios-44 and 44-2) can be fitted in."
+    },
+    "Olympus OM": {
+      line: "solid", product: null,
+      url: null,
+      note: "Very rare to find, corrective glass needed for infinity focus."
+    },
+    "Hasselblad X": {
+      line: "solid", product: null,
+      url: null,
+      note: "The large distance allows some of these adapters to also become tilt-shift."
     }
   },
 
@@ -1113,6 +1133,21 @@ const adapters = {
       line: "solid", product: "Urth M39 to Nikon Z Lens Mount Adapter",
       url: "https://urth.co/products/m39-lens-mount-to-nikon-z-camera-mount",
       note: "For Leica thread mount rangefinder lenses (LTM)."
+    },
+    "Canon RF": {
+      line: "solid", product: null,
+      url: null,
+      note: "For Leica thread mount rangefinder lenses (LTM)."
+    },
+    "Leica L": {
+      line: "solid", product: null,
+      url: null,
+      note: "For Leica thread mount rangefinder lenses (LTM)."
+    },
+    "MFT": {
+      line: "solid", product: null,
+      url: null,
+      note: "For Leica thread mount rangefinder lenses (LTM)."
     }
   },
 
@@ -1120,7 +1155,7 @@ const adapters = {
     "MFT": {
       line: "solid", product: "Urth C-Mount Lens to Micro Four Thirds Camera",
       url: "https://urth.co/products/c-mount-lens-to-micro-four-thirds-camera",
-      note: "Check lens barrel clearance and image circle. Small-format lenses may vignette."
+      note: "The adapter and lens \"sinks\" into the MFT mount. Small-format lenses may vignette or lacks coverage."
     },
     "Fuji XF": {
       line: "solid", product: "Fotodiox C-FX",
@@ -1157,6 +1192,22 @@ const adapters = {
       line: "dashed", product:  null,
       url: null,
       note: "Requires minor modding and only works for 200/2000 series due to the lack of leaf shutter. "
+    }
+  },
+
+  "Fuji XF": {
+     "Nikon Z": {
+      line: "solid", product: null,
+      url: null,
+      note: "Version with electronic contacts supports aperture control and AF."
+    }
+  },
+
+  "Fuji GF": {
+     "Hasselblad X": {
+      line: "solid", product: null,
+      url: null,
+      note: "Boryoza offers two adapter models that supports aperture and AF control. Although due to the lack of a leaf shutter, GFX lenses does not support flash sync on Hasselblad X bodies."
     }
   },
 

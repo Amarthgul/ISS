@@ -727,6 +727,8 @@ class Lens:
             SeidelObjectDistance=float("inf"),
             SeidelFocusDistance=float("inf"),
             DataTrackHeight=None,
+            LeftPadding=0.0,
+            RightPadding=0.0,
     ):
 
         return PlotSurfaceData(
@@ -740,6 +742,8 @@ class Lens:
             SeidelObjectDistance=SeidelObjectDistance,
             SeidelFocusDistance=SeidelFocusDistance,
             DataTrackHeight=DataTrackHeight,
+            LeftPadding=LeftPadding,
+            RightPadding=RightPadding,
         )
 
 
